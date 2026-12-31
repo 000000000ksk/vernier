@@ -1,5 +1,13 @@
 # VERNIER Changelog
 
+## v0.6.0 (2026-12-31)
+- **Android**: `versionCode = 8` / `versionName = "0.6.0"` / `cacheEpoch = 8`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v060'`)
+- **変更ファイル**: `sim-hs-phys.js`, `doc-hs-phys.js`, `glossary.js`, `math-ui.js`, `sw.js`, `changelog.md`
+- **変更内容**:
+  - Step C（高校物理パック拡充）として8単元を新規追加（高校物理計10単元・全体計21単元）：斜方投射と放物軌道、斜面と静止・動摩擦力、等速円運動と向心力、理想気体のP-V図（等温・断熱）、ドップラー効果と波面圧縮、ヤングの干渉実験、ローレンツ力と円・らせん軌道、RLC直列交流回路と共振。
+  - 全新規単元に2D/3D投影・磁気スナップ臨界点・ステップ連動図解証明SVGを実装し、`glossary.js` に11語を追加（計36語）。
+
 ## v0.5.0 (2026-12-31)
 - **Android**: `versionCode = 7` / `versionName = "0.5.0"` / `cacheEpoch = 7`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v050'`)

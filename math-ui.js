@@ -27,6 +27,9 @@
       .replace(/\\(cos|sin|tan|log)(?![a-zA-Z])/g, '$1')
       .replace(/\\\{/g, '{')
       .replace(/\\\}/g, '}')
+      .replace(/\\parallel(?![a-zA-Z])/g, '∥')
+      .replace(/\\approx(?![a-zA-Z])/g, '≈')
+      .replace(/\\perp(?![a-zA-Z])/g, '⊥')
       .replace(/\\ /g, '&nbsp;');
 
     // Run 2 passes to support nested \sqrt{\frac{...}{...}} and \frac{...}{\sqrt{...}}
