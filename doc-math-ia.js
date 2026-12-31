@@ -204,24 +204,26 @@
     },
     lesson: {
       basics: [
-        { term: '余弦定理', desc: 'c^{2} = a^{2} + b^{2} - 2ab\\cos C（2辺挟角→対辺、または3辺→角）。' },
-        { term: '正弦定理', desc: '\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R（外接円半径と対角ペア）。' },
-        { term: '内接円半径', desc: '三角形を内心で3分割した面積和 S = \\frac{1}{2}r(a+b+c) から逆算する。' }
+        { sym: '余弦定理', text: 'c^{2} = a^{2} + b^{2} - 2ab\\cos C（2辺挟角→対辺、または3辺→角）。' },
+        { sym: '正弦定理', text: '\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R（外接円半径と対角ペア）。' },
+        { sym: '内接円半径', text: '三角形を内心で3分割した面積和 S = \\frac{1}{2}r(a+b+c) から逆算する。' }
       ],
+      essence: '三角形の3辺と3角は互いに独立ではなく、余弦定理（ピタゴラスの定理の一般化）と正弦定理（外接円の直径 2R との比例）という2本の幾何学法則で強く結びついています。面積 S を「2辺挟角」と「内接円による3分割」の2通りで表せば、外接円半径 R も内接円半径 r もすべて同じ図形から一気に決まります。',
       proof: {
+        title: '図解証明：余弦定理・外接円 2R・内接円 r の連動',
         svg: '<svg viewBox="0 0 300 130"><circle data-hl="R" cx="150" cy="68" r="52" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 3"/><polygon data-hl="tri" points="108,96 200,96 140,22" fill="var(--accent-vermilion-soft)" stroke="var(--ink)" stroke-width="1.8"/><circle data-hl="r" cx="148" cy="74" r="22" fill="none" stroke="var(--accent-cyan)" stroke-width="1.8"/><text x="100" y="108" font-size="10" fill="var(--ink)">C</text><text x="204" y="108" font-size="10" fill="var(--ink)">A</text><text x="136" y="16" font-size="10" fill="var(--ink)">B</text></svg>',
         steps: [
-          { hl: 'tri', math: 'c^{2} = a^{2} + b^{2} - 2ab\\cos C', note: '2辺とその間の角から対辺 c を確定する。' },
-          { hl: 'R', math: 'R = \\frac{c}{2\\sin C}', note: '円周角の定理より弦 c に対する直径 2R が定まる。' },
-          { hl: 'r', math: 'r = \\frac{2S}{a+b+c} = \\frac{ab\\sin C}{a+b+c}', note: '面積の2通りの表現を等置して内接円半径 r を得る。' }
+          { label: '1. 余弦定理で対辺c', hl: 'tri', math: 'c^{2} = a^{2} + b^{2} - 2ab\\cos C', note: '2辺とその間の角から対辺 c を確定する。' },
+          { label: '2. 正弦定理で外接円R', hl: 'R', math: 'R = \\frac{c}{2\\sin C}', note: '円周角の定理より弦 c に対する直径 2R が定まる。' },
+          { label: '3. 面積等置で内接円r', hl: 'r', math: 'r = \\frac{2S}{a+b+c} = \\frac{ab\\sin C}{a+b+c}', note: '面積の2通りの表現を等置して内接円半径 r を得る。' }
         ]
       },
       pitfalls: [
         { ng: 'sin C の値だけから角 C を1つに決めてしまう', ok: 'sin C = \\frac{1}{2} は 30° と 150° の2候補がある。鈍角の有無を必ず辺の長さで確認する。' }
       ],
       apply: [
-        { head: '直角三角形で外心が斜辺の中点に乗る確認', desc: 'C = 90° のとき 2R = c となり外接円の直径が斜辺に一致する。', params: { a: 3, b: 4, Cdeg: 90 } },
-        { head: '鈍角三角形で外心が外へ飛び出す挙動', desc: 'C = 120° にして cos C < 0 での c の伸びと外心移動を観察する。', params: { a: 3, b: 2.5, Cdeg: 120 } }
+        { title: '直角三角形で外心が斜辺の中点に乗る確認', desc: 'C = 90° のとき 2R = c となり外接円の直径が斜辺に一致する。', action: 'C = 90° で確認する', params: { a: 3, b: 4, Cdeg: 90 } },
+        { title: '鈍角三角形で外心が外へ飛び出す挙動', desc: 'C = 120° にして cos C < 0 での c の伸びと外心移動を観察する。', action: 'C = 120° で鈍角を観察', params: { a: 3, b: 2.5, Cdeg: 120 } }
       ]
     },
     quizzes: [
@@ -252,21 +254,23 @@
     },
     lesson: {
       basics: [
-        { term: '条件付き確率', desc: '分母を全事象 1 から「条件 B が起きた領域」へ絞り込む操作。' },
-        { term: 'ベイズ更新', desc: '観測データ B を得て事前確率 P(A) を事後確率 P(A|B) へ改訂する。' }
+        { sym: '条件付き確率', text: '分母を全事象 1 から「条件 B が起きた領域」へ絞り込む操作。' },
+        { sym: 'ベイズ更新', text: '観測データ B を得て事前確率 P(A) を事後確率 P(A|B) へ改訂する。' }
       ],
+      essence: '条件付き確率 P(A|B) とは、全事象の面積 1 を見るのではなく「観測 B が起きた領域（真陽性＋偽陽性）」だけを新しい分母 100% とみなして、そのうち真陽性 A∩B が占める割合を読み直す操作です。事前確率 P(A) が極端に小さいと、偽陽性の母数が膨らむため直感と大きくズレます。',
       proof: {
+        title: '図解証明：面積図で見る条件付き確率とベイズ更新',
         svg: '<svg viewBox="0 0 300 120"><rect x="30" y="15" width="140" height="90" fill="none" stroke="var(--ink)" stroke-width="1.5"/><rect data-hl="tp" x="30" y="25" width="28" height="80" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.8"/><rect data-hl="fp" x="58" y="85" width="112" height="20" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="1.8"/><text x="34" y="68" font-size="10" fill="var(--accent-vermilion)">TP</text><text x="104" y="99" font-size="10" fill="var(--accent-amber)">FP</text></svg>',
         steps: [
-          { hl: 'tp', math: 'P(A\\cap B) = P(A)\\cdot P(B|A)', note: '真陽性（朱色の面積）。' },
-          { hl: 'fp', math: 'P(B) = P(A\\cap B) + P(\\bar{A}\\cap B)', note: '陽性全体の面積＝真陽性＋偽陽性（黄色の面積）。' }
+          { label: '1. 真陽性 A∩B の面積', hl: 'tp', math: 'P(A\\cap B) = P(A)\\cdot P(B|A)', note: '真陽性（朱色の面積）。' },
+          { label: '2. 陽性全体 B の面積', hl: 'fp', math: 'P(B) = P(A\\cap B) + P(\\bar{A}\\cap B)', note: '陽性全体の面積＝真陽性＋偽陽性（黄色の面積）。' }
         ]
       },
       pitfalls: [
         { ng: 'P(B|A)=95% を見て「陽性なら95%病気だ」と混同する', ok: '事前確率 P(A) が低いと母数の大きい健常者からの偽陽性 FP が TP を上回る。' }
       ],
       apply: [
-        { head: 'ベースレート錯誤の体感', desc: '感度95%でも事前確率4%・偽陽性8%なら事後確率は33%程度に留まる。', params: { prior: 0.04, sens: 0.95, fpr: 0.08 } }
+        { title: 'ベースレート錯誤の体感', desc: '感度95%でも事前確率4%・偽陽性8%なら事後確率は33%程度に留まる。', action: 'ベースレート錯誤を実験', params: { prior: 0.04, sens: 0.95, fpr: 0.08 } }
       ]
     },
     quizzes: [
@@ -297,22 +301,24 @@
     },
     lesson: {
       basics: [
-        { term: '互除法の原理', desc: 'a = bq + r のとき gcd(a, b) = gcd(b, r) が成り立つ。' },
-        { term: '解の存在条件', desc: 'ax + by = c が整数解をもつ ⇔ c が gcd(a, b) の倍数。' }
+        { sym: '互除法の原理', text: 'a = bq + r のとき gcd(a, b) = gcd(b, r) が成り立つ。' },
+        { sym: '解の存在条件', text: 'ax + by = c が整数解をもつ ⇔ c が gcd(a, b) の倍数。' }
       ],
+      essence: '長方形 a×b から1辺 b の正方形を可能な限り切り取っても、残りの長方形 b×r をぴったり敷き詰められる最大正方形の1辺は変わりません。これが gcd(a, b) = gcd(b, r) の幾何学的な正体であり、割り算の式を逆に辿るだけで 1次不定方程式 ax + by = gcd(a, b) の特殊解が機械的に復元できます。',
       proof: {
+        title: '図解証明：正方形の敷き詰めと互除法の原理',
         svg: '<svg viewBox="0 0 300 110"><rect data-hl="sq1" x="20" y="15" width="80" height="80" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.8"/><rect data-hl="sq2" x="100" y="15" width="50" height="50" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><rect data-hl="sq3" x="100" y="65" width="30" height="30" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="1.8"/><text x="50" y="59" font-size="11" fill="var(--ink)">b×b</text><text x="115" y="44" font-size="10" fill="var(--ink)">r×r</text></svg>',
         steps: [
-          { hl: 'sq1', math: 'a = b\\cdot q + r', note: '大きい長方形から1辺 b の正方形を可能な限り切り取る。' },
-          { hl: 'sq2', math: 'gcd(a, b) = gcd(b, r)', note: '残った長方形 b×r を敷き詰められる最大正方形が元の長方形も敷き詰める。' },
-          { hl: 'sq3', math: 'r = 0 \\Rightarrow 直前の辺が gcd', note: '余りが 0 になった瞬間の正方形の1辺が最大公約数。' }
+          { label: '1. 正方形 b×b を切り取る', hl: 'sq1', math: 'a = b\\cdot q + r', note: '大きい長方形から1辺 b の正方形を可能な限り切り取る。' },
+          { label: '2. 残り b×r で繰り返す', hl: 'sq2', math: 'gcd(a, b) = gcd(b, r)', note: '残った長方形 b×r を敷き詰められる最大正方形が元の長方形も敷き詰める。' },
+          { label: '3. 余り 0 で gcd 確定', hl: 'sq3', math: 'r = 0 \\Rightarrow 直前の辺が gcd', note: '余りが 0 になった瞬間の正方形の1辺が最大公約数。' }
         ]
       },
       pitfalls: [
         { ng: 'ax + by = c で a, b が互いに素でないのにそのまま一般解を書いてしまう', ok: '両辺をまず gcd(a, b) で割って「互いに素」にしてから一般解を立てる。' }
       ],
       apply: [
-        { head: '解が存在しないケースの確認', desc: '12x + 8y = 3 は左辺が必ず4の倍数になるため整数解をもたない。', params: { a: 12, b: 8, c: 3 } }
+        { title: '解が存在しないケースの確認', desc: '12x + 8y = 3 は左辺が必ず4の倍数になるため整数解をもたない。', action: '解なしの条件を確認', params: { a: 12, b: 8, c: 3 } }
       ]
     },
     quizzes: [

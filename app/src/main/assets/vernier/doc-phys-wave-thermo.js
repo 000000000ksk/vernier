@@ -331,21 +331,23 @@
     },
     lesson: {
       basics: [
-        { term: '熱効率', desc: 'e = \\frac{W}{Q_{in}} = 1 − \\frac{Q_{out}}{Q_{in}}（必ず 0 < e < 1）。' },
-        { term: '符号の規則', desc: '時計回りサイクルなら膨張時の仕事＞圧縮時の仕事となり W > 0（熱機関）。' }
+        { sym: '熱効率', text: 'e = \\frac{W}{Q_{in}} = 1 − \\frac{Q_{out}}{Q_{in}}（必ず 0 < e < 1）。' },
+        { sym: '符号の規則', text: '時計回りサイクルなら膨張時の仕事＞圧縮時の仕事となり W > 0（熱機関）。' }
       ],
+      essence: '気体が P-V 図上で1周のサイクルを描くと、膨張時に外部へした仕事と圧縮時にされた仕事の差（囲まれたループの面積）が正味の仕事 W になります。内部エネルギーは1周で元に戻るため、吸熱量 Q_in から放熱量 Q_out を差し引いた残りが W となり、熱効率 e = W / Q_in は必ず 1 未満に抑えられます。',
       proof: {
+        title: '図解証明：P-V ループ面積と熱効率 e',
         svg: '<svg viewBox="0 0 300 110"><rect data-hl="w" x="85" y="25" width="130" height="60" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="2"/><text x="132" y="59" font-size="11" fill="var(--ink)">W &gt; 0</text></svg>',
         steps: [
-          { hl: 'w', math: 'W = (P_{2} - P_{1})(V_{2} - V_{1})', note: 'P-V 図の時計回り矩形の内部面積が正味の仕事。' },
-          { hl: 'w', math: 'e = \\frac{W}{Q_{in}} < 1', note: '熱効率が 100% に達することは熱力学第二法則により不可能。' }
+          { label: '1. ループ面積＝正味の仕事', hl: 'w', math: 'W = (P_{2} - P_{1})(V_{2} - V_{1})', note: 'P-V 図の時計回り矩形の内部面積が正味の仕事。' },
+          { label: '2. 熱効率 e = W/Q_in < 1', hl: 'w', math: 'e = \\frac{W}{Q_{in}} < 1', note: '熱効率が 100% に達することは熱力学第二法則により不可能。' }
         ]
       },
       pitfalls: [
         { ng: '分母 Q_in に吸熱と放熱の合計を入れてしまう', ok: '正味の熱量 Q_in − Q_out = W なので、分母は必ず「吸熱（Q > 0）のみ」の和にする。' }
       ],
       apply: [
-        { head: '二原子分子で効率が下がる理由', desc: '定積モル比熱 C_V が大きいと温度上昇に余分な熱を食われ効率が低下する。', params: { pr: 2.5, vr: 2.5, cv: 2.5 } }
+        { title: '二原子分子で効率が下がる理由', desc: '定積モル比熱 C_V が大きいと温度上昇に余分な熱を食われ効率が低下する。', action: '二原子分子で効率を比較', params: { pr: 2.5, vr: 2.5, cv: 2.5 } }
       ]
     },
     quizzes: [
@@ -376,21 +378,23 @@
     },
     lesson: {
       basics: [
-        { term: '節と腹の間隔', desc: '節どうし・腹どうしは \\frac{λ}{2}、節と隣の腹は \\frac{λ}{4}。' },
-        { term: '閉管の制約', desc: '片側節・片側腹なので奇数倍（1, 3, 5…倍）しか共鳴しない。' }
+        { sym: '節と腹の間隔', text: '節どうし・腹どうしは \\frac{λ}{2}、節と隣の腹は \\frac{λ}{4}。' },
+        { sym: '閉管の制約', text: '片側節・片側腹なので奇数倍（1, 3, 5…倍）しか共鳴しない。' }
       ],
+      essence: '同じ振幅・波長で逆向きに進む2つの波が重なると、波形が進まずにその場で振動する定常波が生まれます。弦や気柱では両端の境界条件（固定端＝節、自由端＝腹）にぴったり収まる波長だけが生き残るため、固有振動数はとびとびの離散的な値だけをとります。',
       proof: {
+        title: '図解証明：境界条件と固有振動数 f_m',
         svg: '<svg viewBox="0 0 300 100"><path data-hl="sw" d="M 30 50 Q 75 10 120 50 T 210 50 T 270 50" fill="none" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line x1="30" y1="50" x2="270" y2="50" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/></svg>',
         steps: [
-          { hl: 'sw', math: 'L = m\\frac{λ}{2} \\quad (m = 1, 2, 3, \…)', note: '両端が節（または両端が腹）のときの定常波条件。' },
-          { hl: 'sw', math: 'f_{m} = m\\frac{v}{2L}', note: '基本振動数の整数倍で共鳴する。' }
+          { label: '1. 管長 L と半波長 λ/2', hl: 'sw', math: 'L = m\\frac{λ}{2} \\quad (m = 1, 2, 3, \…)', note: '両端が節（または両端が腹）のときの定常波条件。' },
+          { label: '2. 固有振動数 f_m を導出', hl: 'sw', math: 'f_{m} = m\\frac{v}{2L}', note: '基本振動数の整数倍で共鳴する。' }
         ]
       },
       pitfalls: [
         { ng: '閉管でも 2倍振動が起きると思ってしまう', ok: '一端が節・他端が腹になるため、偶数倍のモードは存在しない。' }
       ],
       apply: [
-        { head: '閉管モードへの切替', desc: 'open = 1 にすると右端が腹になり、波長が長い奇数倍モードになる。', params: { m: 2, phase: 0.4, open: 1 } }
+        { title: '閉管モードへの切替', desc: 'open = 1 にすると右端が腹になり、波長が長い奇数倍モードになる。', action: '閉管モードへ切り替える', params: { m: 2, phase: 0.4, open: 1 } }
       ]
     },
     quizzes: [
@@ -421,21 +425,23 @@
     },
     lesson: {
       basics: [
-        { term: '臨界角', desc: '\\sin θ_{c} = \\frac{n_{2}}{n_{1}}（屈折角がちょうど 90° になるときの入射角）。' },
-        { term: '光ファイバー', desc: 'コア（高屈折率）からクラッド（低屈折率）への全反射で光を閉じ込める。' }
+        { sym: '臨界角', text: '\\sin θ_{c} = \\frac{n_{2}}{n_{1}}（屈折角がちょうど 90° になるときの入射角）。' },
+        { sym: '光ファイバー', text: 'コア（高屈折率）からクラッド（低屈折率）への全反射で光を閉じ込める。' }
       ],
+      essence: '光が異なる媒質の境界を通過するとき、媒質中の光速 c/n の違いによって波面が折れ曲がり、両側で n sinθ の積が保存されます（スネルの法則）。光速が遅い媒質（高屈折率）から速い媒質（低屈折率）へ出るとき、屈折角が 90° を超える入射角（臨界角以上）では透過光が存在できず 100% 反射します。',
       proof: {
+        title: '図解証明：スネルの法則と全反射の臨界角',
         svg: '<svg viewBox="0 0 300 105"><line x1="30" y1="52" x2="270" y2="52" stroke="var(--accent-cyan)" stroke-width="2"/><line x1="150" y1="10" x2="150" y2="95" stroke="var(--ink-muted)" stroke-width="1" stroke-dasharray="3 3"/><line data-hl="inc" x1="85" y1="92" x2="150" y2="52" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line data-hl="ref" x1="150" y1="52" x2="215" y2="92" stroke="var(--accent-vermilion)" stroke-width="2.4"/></svg>',
         steps: [
-          { hl: 'inc', math: 'n_{1}\\sin θ_{1} = n_{2}\\sin θ_{2}', note: 'スネルの法則（両側で積 n sinθ が保存）。' },
-          { hl: 'ref', math: 'θ_{2} = 90° \\Rightarrow \\sin θ_{c} = \\frac{n_{2}}{n_{1}}', note: 'θ₁ ≥ θ_c では透過光が消え全反射になる。' }
+          { label: '1. スネルの法則 n₁sinθ₁', hl: 'inc', math: 'n_{1}\\sin θ_{1} = n_{2}\\sin θ_{2}', note: 'スネルの法則（両側で積 n sinθ が保存）。' },
+          { label: '2. 屈折角 90° で臨界角 θ_c', hl: 'ref', math: 'θ_{2} = 90° \\Rightarrow \\sin θ_{c} = \\frac{n_{2}}{n_{1}}', note: 'θ₁ ≥ θ_c では透過光が消え全反射になる。' }
         ]
       },
       pitfalls: [
         { ng: '境界面そのものとの角度を θ として式に代入してしまう', ok: '入射角・屈折角は常に境界面に垂直な「法線」となす角で測る。' }
       ],
       apply: [
-        { head: 'ガラス→空気の臨界角 41.8° の確認', desc: 'th1 を 41° → 42° へ動かすと一瞬で全反射へ切り替わる。', params: { th1: 42, n1: 1.5, n2: 1.0 } }
+        { title: 'ガラス→空気の臨界角 41.8° の確認', desc: 'th1 を 41° → 42° へ動かすと一瞬で全反射へ切り替わる。', action: '臨界角 41.8° 付近を実験', params: { th1: 42, n1: 1.5, n2: 1.0 } }
       ]
     },
     quizzes: [

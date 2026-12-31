@@ -470,22 +470,24 @@
     },
     lesson: {
       basics: [
-        { term: '線形計画法', desc: '1次式の最大・最小は凸領域の内部ではなく必ず頂点（または辺上）で生じる。' },
-        { term: '傾き比較', desc: '境界線の傾き −\\frac{1}{2} と −2 の間に −\\frac{1}{m} があるかで最適頂点が切り替わる。' }
+        { sym: '線形計画法', text: '1次式の最大・最小は凸領域の内部ではなく必ず頂点（または辺上）で生じる。' },
+        { sym: '傾き比較', text: '境界線の傾き −\\frac{1}{2} と −2 の間に −\\frac{1}{m} があるかで最適頂点が切り替わる。' }
       ],
+      essence: '目的関数 k = x + my は「傾き −1/m の直線族の切片の大小」を測るものさしです。制約条件が作る凸多角形の上を平行移動させると、領域から最後に離れる点（または最初に触れる点）は必ず多角形の頂点になるため、境界の傾きと目的直線の傾きを比較するだけで最適解が即座に決まります。',
       proof: {
+        title: '図解証明：凸領域と目的直線の平行移動',
         svg: '<svg viewBox="0 0 300 120"><polygon data-hl="reg" points="40,100 170,100 125,55 40,20" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><line data-hl="obj" x1="60" y1="10" x2="210" y2="105" stroke="var(--accent-vermilion)" stroke-width="2.2"/><circle data-hl="vtx" cx="125" cy="55" r="4.5" fill="var(--accent-vermilion)"/></svg>',
         steps: [
-          { hl: 'reg', math: 'x + 2y ≤ L,\\quad 2x + y ≤ L', note: '制約条件をすべて満たす凸多角形領域を描く。' },
-          { hl: 'obj', math: 'y = -\\frac{1}{m}x + \\frac{k}{m}', note: 'k を増やすほど直線は右上へ平行移動する。' },
-          { hl: 'vtx', math: 'k_{max} は頂点 (\\frac{L}{3}, \\frac{L}{3}) 等で達成', note: '領域から離れる最後の共有点（頂点）が最大値を与える。' }
+          { label: '1. 凸多角形領域を描く', hl: 'reg', math: 'x + 2y ≤ L,\\quad 2x + y ≤ L', note: '制約条件をすべて満たす凸多角形領域を描く。' },
+          { label: '2. 目的直線を平行移動', hl: 'obj', math: 'y = -\\frac{1}{m}x + \\frac{k}{m}', note: 'k を増やすほど直線は右上へ平行移動する。' },
+          { label: '3. 最適頂点で k 最大', hl: 'vtx', math: 'k_{max} は頂点 (\\frac{L}{3}, \\frac{L}{3}) 等で達成', note: '領域から離れる最後の共有点（頂点）が最大値を与える。' }
         ]
       },
       pitfalls: [
         { ng: '2直線の交点だけが常に最大値だと思い込む', ok: 'm > 2 や m < 0.5 になると傾きが逆転し、軸上の頂点 (0, L/2) や (L/2, 0) が最大になる。' }
       ],
       apply: [
-        { head: '傾き逆転による最適頂点の切替', desc: 'm = 2.5 にすると交点 B ではなく y 軸上の頂点 C で最大値になる。', params: { k: 7.5, m: 2.5, lim: 6 } }
+        { title: '傾き逆転による最適頂点の切替', desc: 'm = 2.5 にすると交点 B ではなく y 軸上の頂点 C で最大値になる。', action: '傾き逆転 m = 2.5 で実験', params: { k: 7.5, m: 2.5, lim: 6 } }
       ]
     },
     quizzes: [
@@ -516,22 +518,24 @@
     },
     lesson: {
       basics: [
-        { term: '逆像法', desc: '「(x, y) を固定したとき、そこを通る実数 t が存在するか？」と言い換える最強定石。' },
-        { term: '包絡線', desc: 'すべての直線が接する境界曲線（ここでは放物線 y = ax^{2}）。' }
+        { sym: '逆像法', text: '「(x, y) を固定したとき、そこを通る実数 t が存在するか？」と言い換える最強定石。' },
+        { sym: '包絡線', text: 'すべての直線が接する境界曲線（ここでは放物線 y = ax^{2}）。' }
       ],
+      essence: '動く直線群の通過領域は「パラメータ t を動かして全直線を塗る（順像法）」よりも、「点 (x, y) を固定し、そこを通る実数 t が存在するか？（逆像法）」へ視点を反転させると、ただの2次方程式の判別式 D ≥ 0 に帰着します。重解 D = 0 がそのまま全直線の接する境界（包絡線）を描き出します。',
       proof: {
+        title: '図解証明：逆像法（判別式 D ≥ 0）と包絡線',
         svg: '<svg viewBox="0 0 300 120"><path data-hl="env" d="M 40 20 Q 150 155 260 20" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><line data-hl="tan" x1="70" y1="95" x2="250" y2="35" stroke="var(--accent-vermilion)" stroke-width="2"/><circle data-hl="pt" cx="188" cy="56" r="4" fill="var(--accent-vermilion)"/></svg>',
         steps: [
-          { hl: 'tan', math: 'at^{2} - 2axt + y = 0', note: '変数 t を主役にした2次方程式と見直す。' },
-          { hl: 'env', math: 'D/4 = a^{2}x^{2} - ay ≥ 0 \\iff y ≤ ax^{2}', note: '実数解 t が存在する範囲がそのまま通過領域になる。' },
-          { hl: 'pt', math: 'D = 0 \\iff t = x', note: '重解のとき直線は放物線 y = ax^{2} にちょうど接する。' }
+          { label: '1. t の2次方程式と見る', hl: 'tan', math: 'at^{2} - 2axt + y = 0', note: '変数 t を主役にした2次方程式と見直す。' },
+          { label: '2. 判別式 D ≥ 0 で領域確定', hl: 'env', math: 'D/4 = a^{2}x^{2} - ay ≥ 0 \\iff y ≤ ax^{2}', note: '実数解 t が存在する範囲がそのまま通過領域になる。' },
+          { label: '3. 重解 D = 0 が包絡線', hl: 'pt', math: 'D = 0 \\iff t = x', note: '重解のとき直線は放物線 y = ax^{2} にちょうど接する。' }
         ]
       },
       pitfalls: [
         { ng: 't に範囲制限（例：t ≥ 0）があるのに D ≥ 0 だけで済ませてしまう', ok: 't の変域があるときは「解の配置問題」として軸と端点の符号も加える。' }
       ],
       apply: [
-        { head: '3D で線織面から通過領域を見下ろす', desc: '3D 視点へ切り替えると、各時刻 t の直線がねじれ面を作り、その影が通過領域になる。', params: { t: 1.0, a: 0.5, n: 22 } }
+        { title: '3D で線織面から通過領域を見下ろす', desc: '3D 視点へ切り替えると、各時刻 t の直線がねじれ面を作り、その影が通過領域になる。', action: '3D 線織面で観察する', params: { t: 1.0, a: 0.5, n: 22 } }
       ]
     },
     quizzes: [

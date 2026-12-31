@@ -329,21 +329,23 @@
     },
     lesson: {
       basics: [
-        { term: '運動量保存', desc: '内力のみで衝突する限り、e の値によらず常に成立する。' },
-        { term: '速度交換', desc: '等質量（m_{1}=m_{2}）かつ弾性衝突（e=1）では2体の速度が完全に入れ替わる。' }
+        { sym: '運動量保存', text: '内力のみで衝突する限り、e の値によらず常に成立する。' },
+        { sym: '速度交換', text: '等質量（m_{1}=m_{2}）かつ弾性衝突（e=1）では2体の速度が完全に入れ替わる。' }
       ],
+      essence: '2体が衝突するとき、互いに及ぼし合う撃力は作用・反作用で必ず打ち消し合うため、外力が働かなければ反発係数 e の値によらず全運動量は厳密に保存されます。一方、力学的エネルギーは e < 1 のとき熱や音として失われ、e = 1 の弾性衝突のときだけ保存されます。',
       proof: {
+        title: '図解証明：運動量保存則と跳ね返りの式',
         svg: '<svg viewBox="0 0 300 105"><circle data-hl="m1" cx="70" cy="52" r="18" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="2"/><line data-hl="v1" x1="88" y1="52" x2="145" y2="52" stroke="var(--accent-cyan)" stroke-width="2.4"/><circle data-hl="m2" cx="205" cy="52" r="18" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="2"/></svg>',
         steps: [
-          { hl: 'm1', math: 'm_{1}v_{1} + m_{2}v_{2} = m_{1}v_{1}′ + m_{2}v_{2}′', note: '運動量保存則（1本目）。' },
-          { hl: 'v1', math: 'v_{2}′ - v_{1}′ = e(v_{1} - v_{2})', note: '跳ね返りの式（2本目）。マイナス符号に注意。' }
+          { label: '1. 運動量保存則（1本目）', hl: 'm1', math: 'm_{1}v_{1} + m_{2}v_{2} = m_{1}v_{1}′ + m_{2}v_{2}′', note: '運動量保存則（1本目）。' },
+          { label: '2. 跳ね返りの式（2本目）', hl: 'v1', math: 'v_{2}′ - v_{1}′ = e(v_{1} - v_{2})', note: '跳ね返りの式（2本目）。マイナス符号に注意。' }
         ]
       },
       pitfalls: [
         { ng: 'e < 1 の衝突で力学的エネルギー保存則をそのまま使ってしまう', ok: 'エネルギーが保存されるのは e = 1 のときだけ。基本は必ず運動量保存則＋e の式を使う。' }
       ],
       apply: [
-        { head: '等質量・弾性衝突での完全速度交換', desc: 'm1 = 2, e = 1 にすると球1がピタリと停止し球2が v1 で飛び出す。', params: { m1: 2, v1: 4, e: 1.0 } }
+        { title: '等質量・弾性衝突での完全速度交換', desc: 'm1 = 2, e = 1 にすると球1がピタリと停止し球2が v1 で飛び出す。', action: '等質量・弾性衝突を実験', params: { m1: 2, v1: 4, e: 1.0 } }
       ]
     },
     quizzes: [
@@ -374,22 +376,24 @@
     },
     lesson: {
       basics: [
-        { term: '先滑り', desc: 'μ < \\frac{b}{h} のとき、倒れるより先に滑り出す。' },
-        { term: '先倒れ', desc: 'μ > \\frac{b}{h} のとき、滑るより先に角を支点に倒れ始める。' }
+        { sym: '先滑り', text: 'μ < \\frac{b}{h} のとき、倒れるより先に滑り出す。' },
+        { sym: '先倒れ', text: 'μ > \\frac{b}{h} のとき、滑るより先に角を支点に倒れ始める。' }
       ],
+      essence: '大きさのある剛体が静止し続けるには、「水平・鉛直の力のつり合い」に加えて「回転しない（力のモーメントの和が 0）」が必要です。押す力 F を強めると垂直抗力 N の作用点は回転を防ぐ側へ移動し、作用点が底面の端に達した瞬間が「転倒」、摩擦が上限に達した瞬間が「滑り出し」です。',
       proof: {
+        title: '図解証明：垂直抗力の作用点移動と転倒条件',
         svg: '<svg viewBox="0 0 300 115"><rect data-hl="box" x="115" y="20" width="70" height="80" fill="var(--accent-cyan-soft)" stroke="var(--ink)" stroke-width="2"/><line data-hl="f" x1="55" y1="55" x2="115" y2="55" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line data-hl="n" x1="170" y1="100" x2="170" y2="62" stroke="var(--accent-amber)" stroke-width="2.4"/></svg>',
         steps: [
-          { hl: 'box', math: 'N = mg,\\quad f = F', note: '水平・鉛直方向の力のつり合い。' },
-          { hl: 'f', math: 'F·h = N·x_{N} = mg·x_{N}', note: '重心の真下を基準にモーメントをつり合わせる。' },
-          { hl: 'n', math: 'x_{N} = b \\Rightarrow F_{tip} = \\frac{b}{h}mg', note: '垂直抗力が右端へ達した瞬間が転倒の臨界点。' }
+          { label: '1. 水平・鉛直のつり合い', hl: 'box', math: 'N = mg,\\quad f = F', note: '水平・鉛直方向の力のつり合い。' },
+          { label: '2. モーメントで作用点 x_N', hl: 'f', math: 'F·h = N·x_{N} = mg·x_{N}', note: '重心の真下を基準にモーメントをつり合わせる。' },
+          { label: '3. 右端到達で転倒臨界', hl: 'n', math: 'x_{N} = b \\Rightarrow F_{tip} = \\frac{b}{h}mg', note: '垂直抗力が右端へ達した瞬間が転倒の臨界点。' }
         ]
       },
       pitfalls: [
         { ng: '垂直抗力 N が常に底面の中央にはたらくと仮定してしまう', ok: '横力 F を受けて傾かないようにするため、N の作用点は押し進める方向へ移動する。' }
       ],
       apply: [
-        { head: '高い位置を押すと少ない力で倒れる確認', desc: 'h = 3.2m にすると F = 3.5N でも転倒条件を超える。', params: { F: 3.5, h: 3.2, mu: 0.7 } }
+        { title: '高い位置を押すと少ない力で倒れる確認', desc: 'h = 3.2m にすると F = 3.5N でも転倒条件を超える。', action: '高い位置 h = 3.2m で実験', params: { F: 3.5, h: 3.2, mu: 0.7 } }
       ]
     },
     quizzes: [
@@ -420,22 +424,24 @@
     },
     lesson: {
       basics: [
-        { term: '面積速度一定', desc: '太陽からの万有引力は中心力なので、角運動量が保存し単位時間の掃引面積が一定。' },
-        { term: '調和の法則', desc: 'すべての惑星で公転周期の2乗と長半径の3乗の比 T^{2}/a^{3} が同じ定数。' }
+        { sym: '面積速度一定', text: '太陽からの万有引力は中心力なので、角運動量が保存し単位時間の掃引面積が一定。' },
+        { sym: '調和の法則', text: 'すべての惑星で公転周期の2乗と長半径の3乗の比 T^{2}/a^{3} が同じ定数。' }
       ],
+      essence: '万有引力は常に太陽の中心を向く中心力なので、惑星に働く力のモーメントは常に 0 となり、角運動量（面積速度）が厳密に保存されます。そのため太陽に近い近日点ほど速く、遠い遠日点ほど遅く公転し、さらに円軌道・楕円軌道を通じて周期の2乗が長半径の3乗に比例します。',
       proof: {
+        title: '図解証明：近日点・遠日点の面積速度保存',
         svg: '<svg viewBox="0 0 300 110"><ellipse data-hl="orb" cx="150" cy="55" rx="95" ry="42" fill="none" stroke="var(--accent-cyan)" stroke-width="2"/><circle data-hl="sun" cx="195" cy="55" r="7" fill="var(--accent-amber)"/><polygon data-hl="sec" points="195,55 245,55 238,34" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.6"/></svg>',
         steps: [
-          { hl: 'sun', math: 'r_{1} = a(1-e),\\quad r_{2} = a(1+e)', note: '近日点距離と遠日点距離。' },
-          { hl: 'sec', math: '\\frac{1}{2}r_{1}v_{1} = \\frac{1}{2}r_{2}v_{2}', note: '近日点・遠日点での面積速度一定の式。' },
-          { hl: 'orb', math: '\\frac{v_{1}}{v_{2}} = \\frac{1+e}{1-e}', note: '距離に反比例して近日点で最も速くなる。' }
+          { label: '1. 近日点・遠日点の距離', hl: 'sun', math: 'r_{1} = a(1-e),\\quad r_{2} = a(1+e)', note: '近日点距離と遠日点距離。' },
+          { label: '2. 面積速度一定の等式', hl: 'sec', math: '\\frac{1}{2}r_{1}v_{1} = \\frac{1}{2}r_{2}v_{2}', note: '近日点・遠日点での面積速度一定の式。' },
+          { label: '3. 速さの比 v₁ / v₂ を導出', hl: 'orb', math: '\\frac{v_{1}}{v_{2}} = \\frac{1+e}{1-e}', note: '距離に反比例して近日点で最も速くなる。' }
         ]
       },
       pitfalls: [
         { ng: '楕円軌道の任意の位置で r₁v₁ = r₂v₂ と書いてしまう', ok: '一般の点では sin θ が掛かり \\frac{1}{2}rv\\sin θ となる。直交する近日点・遠日点のみ sin 90° = 1。' }
       ],
       apply: [
-        { head: '近日点での急加速と掃引扇形', desc: 'deg = 0° と 180° を切り替えて同じ面積の扇形がどれだけ太く／長くなるか比較する。', params: { e: 0.65, deg: 0, a: 2.2 } }
+        { title: '近日点での急加速と掃引扇形', desc: 'deg = 0° と 180° を切り替えて同じ面積の扇形がどれだけ太く／長くなるか比較する。', action: '近日点の加速を観察する', params: { e: 0.65, deg: 0, a: 2.2 } }
       ]
     },
     quizzes: [

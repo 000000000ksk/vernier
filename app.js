@@ -240,7 +240,7 @@
       if (!proof) return '';
       const first = proof.steps[0];
       const btns = proof.steps.map(function (st, i) {
-        return '<button type="button" class="proof-step-btn' + (i === 0 ? ' is-active' : '') + '" data-pstep="' + i + '">' + st.label + '</button>';
+        return '<button type="button" class="proof-step-btn' + (i === 0 ? ' is-active' : '') + '" data-pstep="' + i + '">' + (st.label || ('Step ' + (i + 1))) + '</button>';
       }).join('');
       return '<div class="proof-box" data-proof-uid="' + uid + '">' +
         '<div class="proof-svg-wrap">' + proof.svg + '</div>' +
@@ -262,7 +262,7 @@
         const wrap = box.querySelector('.proof-svg-wrap');
         wrap.classList.add('has-focus');
         wrap.querySelectorAll('[data-hl]').forEach(function (el) {
-          el.classList.toggle('is-lit', st.hl.indexOf(el.getAttribute('data-hl')) !== -1);
+          var hid = el.getAttribute('data-hl'); el.classList.toggle('is-lit', Array.isArray(st.hl) ? st.hl.indexOf(hid) !== -1 : st.hl === hid);
         });
         box.querySelectorAll('.proof-step-btn').forEach(function (btn, bi) {
           btn.classList.toggle('is-active', bi === idx);
@@ -282,7 +282,7 @@
     function buildLessonInnerHtml(mod, isModal) {
       const L = mod.lesson;
       const basicsHtml = (L.basics || []).map(function (b) {
-        return '<div class="basics-item"><span class="basics-term">' + M.render(b.sym) + '</span><span class="basics-desc">' + M.render(b.text) + '</span></div>';
+        return '<div class="basics-item"><span class="basics-term">' + M.render(b.sym || b.term || '') + '</span><span class="basics-desc">' + M.render(b.text || b.desc || '') + '</span></div>';
       }).join('');
 
       const pitfallsHtml = (L.pitfalls || []).map(function (pf) {
@@ -291,9 +291,9 @@
 
       const applyHtml = (L.apply || []).map(function (ap, idx) {
         return '<div class="apply-item">' +
-          '<div class="apply-head">' + ap.title + '</div>' +
-          '<div class="apply-desc">' + M.render(ap.desc) + '</div>' +
-          '<button type="button" class="apply-action" data-apply="' + idx + '">' + ap.action + '</button>' +
+          '<div class="apply-head">' + M.render(ap.title || ap.head || '') + '</div>' +
+          '<div class="apply-desc">' + M.render(ap.desc || '') + '</div>' +
+          '<button type="button" class="apply-action" data-apply="' + idx + '">' + (ap.action || '盤面で実験する') + '</button>' +
           '</div>';
       }).join('');
 
@@ -305,8 +305,8 @@
 
       return headRow +
         '<div><div class="lesson-block-title">01 / 基礎チェック（記号と前提）</div><div class="basics-list">' + basicsHtml + '</div></div>' +
-        '<div><div class="lesson-block-title">02 / 概念の本質（なぜ成り立つか）</div><div class="guide-intuition">' + M.render(L.essence) + '</div></div>' +
-        (L.proof ? '<div><div class="lesson-block-title">03 / ' + M.render(L.proof.title) + '</div>' + renderProofHtml(L.proof, isModal ? 'modal' : 'inline') + '</div>' : '') +
+        (L.essence ? '<div><div class="lesson-block-title">02 / 概念の本質（なぜ成り立つか）</div><div class="guide-intuition">' + M.render(L.essence) + '</div></div>' : '') +
+        (L.proof ? '<div><div class="lesson-block-title">03 / ' + M.render(L.proof.title || '図解証明') + '</div>' + renderProofHtml(L.proof, isModal ? 'modal' : 'inline') + '</div>' : '') +
         '<div><div class="lesson-block-title">04 / よくある落とし穴</div><div class="pitfall-list">' + pitfallsHtml + '</div></div>' +
         '<div><div class="lesson-block-title">05 / 応用の仕方・盤面実験</div><div class="apply-list">' + applyHtml + '</div></div>';
     }

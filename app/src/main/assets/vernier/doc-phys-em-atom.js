@@ -149,21 +149,23 @@
     },
     lesson: {
       basics: [
-        { term: '電場と電位の関係', desc: 'E = −\\frac{dV}{dx}。電位地形の「急な下り坂」ほど電場が強い。' },
-        { term: '直交性', desc: '電気力線と等電位面は必ず 90° で交わる。' }
+        { sym: '電場と電位の関係', text: 'E = −\\frac{dV}{dx}。電位地形の「急な下り坂」ほど電場が強い。' },
+        { sym: '直交性', text: '電気力線と等電位面は必ず 90° で交わる。' }
       ],
+      essence: '空間に電荷が置かれると周囲に電位 V の「地形（山と谷）」が作られ、正電荷が受ける電場 E はその地形を下る最急降下方向（E = −dV/dx）を向きます。だから等高線にあたる等電位面と、水の流れる道筋にあたる電気力線は必ず直交します。',
       proof: {
+        title: '図解証明：電位の重ね合わせと勾配 E = −dV/dx',
         svg: '<svg viewBox="0 0 300 110"><circle data-hl="q1" cx="95" cy="55" r="26" fill="none" stroke="var(--accent-vermilion)" stroke-width="1.5" stroke-dasharray="4 3"/><circle data-hl="q2" cx="205" cy="55" r="26" fill="none" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-dasharray="4 3"/><line data-hl="e" x1="108" y1="55" x2="192" y2="55" stroke="var(--ink)" stroke-width="2"/></svg>',
         steps: [
-          { hl: 'q1', math: 'V = \\sum k\\frac{q_{i}}{r_{i}}', note: '電位はスカラー量なので正負を含めて単純に足し算できる。' },
-          { hl: 'e', math: 'E = -\\frac{dV}{dx}', note: '電位が極値・鞍点になる場所で電場は 0 になる。' }
+          { label: '1. スカラー和で電位 V', hl: 'q1', math: 'V = \\sum k\\frac{q_{i}}{r_{i}}', note: '電位はスカラー量なので正負を含めて単純に足し算できる。' },
+          { label: '2. 電位勾配から電場 E', hl: 'e', math: 'E = -\\frac{dV}{dx}', note: '電位が極値・鞍点になる場所で電場は 0 になる。' }
         ]
       },
       pitfalls: [
         { ng: '電位が 0 の点では電場も必ず 0 だと思い込む', ok: '電気双極子の中点では V = 0 だが、電気力線が右へ貫くため E ≠ 0。' }
       ],
       apply: [
-        { head: '3D 電位地形で双極子の坂道を見る', desc: '3D ボタンを押し、正電荷の山から負電荷の谷へ急斜面が続く様子を確認する。', params: { q1: 1.2, q2: -1.2, d: 2.4 } }
+        { title: '3D 電位地形で双極子の坂道を見る', desc: '3D ボタンを押し、正電荷の山から負電荷の谷へ急斜面が続く様子を確認する。', action: '3D 電位地形で観察する', params: { q1: 1.2, q2: -1.2, d: 2.4 } }
       ]
     },
     quizzes: [
@@ -194,21 +196,23 @@
     },
     lesson: {
       basics: [
-        { term: '時定数 τ = RC', desc: '抵抗と容量の積がそのまま秒（s）の次元をもつ特徴時間。' },
-        { term: '静電エネルギー', desc: 'U = \\frac{1}{2}CV^{2} = \\frac{Q^{2}}{2C}。' }
+        { sym: '時定数 τ = RC', text: '抵抗と容量の積がそのまま秒（s）の次元をもつ特徴時間。' },
+        { sym: '静電エネルギー', text: 'U = \\frac{1}{2}CV^{2} = \\frac{Q^{2}}{2C}。' }
       ],
+      essence: 'RC 回路ではコンデンサーに電荷が溜まるほど逆電圧 V_C が増え、抵抗に流れる充電電流が指数関数的に減衰していきます。その減衰スピードを支配するのが時定数 τ = RC であり、t = τ で最終電圧の約 63.2% に達し、t = 5τ でほぼ充電が完了します。',
       proof: {
+        title: '図解証明：RC 充電曲線と時定数 τ = RC',
         svg: '<svg viewBox="0 0 300 105"><path data-hl="vc" d="M 35 88 Q 95 25 265 20" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><line data-hl="tau" x1="100" y1="88" x2="100" y2="38" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 3"/></svg>',
         steps: [
-          { hl: 'vc', math: 'V_{C}(t) = E(1 - e^{-t/τ})', note: '充電開始直後ほど電流が大きく急激に電圧が上がる。' },
-          { hl: 'tau', math: 'τ = RC \\Rightarrow V_{C}(τ) ≈ 0.632E', note: '5τ 経つと約 99.3% 充電され事実上定常状態になる。' }
+          { label: '1. 指数関数的な充電曲線', hl: 'vc', math: 'V_{C}(t) = E(1 - e^{-t/τ})', note: '充電開始直後ほど電流が大きく急激に電圧が上がる。' },
+          { label: '2. t = τ で 63.2% 到達', hl: 'tau', math: 'τ = RC \\Rightarrow V_{C}(τ) ≈ 0.632E', note: '5τ 経つと約 99.3% 充電され事実上定常状態になる。' }
         ]
       },
       pitfalls: [
         { ng: '充電完了後に電池から流れる仕事と蓄えられるエネルギーを等しいとする', ok: '電池の仕事 QV の半分は抵抗でのジュール熱として失われ、残る \\frac{1}{2}QV のみが蓄えられる。' }
       ],
       apply: [
-        { head: '容量を2倍にすると充電に2倍の時間がかかる', desc: 'C = 6μF に上げて時定数 τ が 24ms へ伸びることを確認する。', params: { R: 4.0, C: 6.0, t: 24 } }
+        { title: '容量を2倍にすると充電に2倍の時間がかかる', desc: 'C = 6μF に上げて時定数 τ が 24ms へ伸びることを確認する。', action: '容量 C = 6μF で τ を比較', params: { R: 4.0, C: 6.0, t: 24 } }
       ]
     },
     quizzes: [
@@ -239,22 +243,24 @@
     },
     lesson: {
       basics: [
-        { term: 'レンツの法則', desc: '誘導電流は必ず「磁束の変化を妨げる向き」（棒の運動を止める向き）に流れる。' },
-        { term: '終端速度', desc: 'F_{ext} = \\frac{B^{2}l^{2}}{R}v_{t} より v_{t} = \\frac{F_{ext}R}{B^{2}l^{2}}。' }
+        { sym: 'レンツの法則', text: '誘導電流は必ず「磁束の変化を妨げる向き」（棒の運動を止める向き）に流れる。' },
+        { sym: '終端速度', text: 'F_{ext} = \\frac{B^{2}l^{2}}{R}v_{t} より v_{t} = \\frac{F_{ext}R}{B^{2}l^{2}}。' }
       ],
+      essence: '磁場中を導体棒が動くと、回路を貫く磁束の変化を妨げる向きに誘導起電力 V = vBl が発生し、流れた誘導電流が磁場から運動を止める向きのローレンツ力（磁気ブレーキ）を受けます。この制動力は速さ v に比例するため、外力とつり合った瞬間に一定の終端速度へ落ち着きます。',
       proof: {
+        title: '図解証明：誘導電流・磁気ブレーキ・終端速度',
         svg: '<svg viewBox="0 0 300 105"><line x1="40" y1="25" x2="260" y2="25" stroke="var(--ink)" stroke-width="2"/><line x1="40" y1="80" x2="260" y2="80" stroke="var(--ink)" stroke-width="2"/><line data-hl="rod" x1="150" y1="18" x2="150" y2="87" stroke="var(--accent-amber)" stroke-width="5"/><line data-hl="f" x1="150" y1="52" x2="210" y2="52" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line data-hl="fm" x1="150" y1="52" x2="95" y2="52" stroke="var(--accent-cyan)" stroke-width="2.4"/></svg>',
         steps: [
-          { hl: 'rod', math: 'V = vBl,\\quad I = \\frac{vBl}{R}', note: '速さに比例した誘導電流が回路に発生する。' },
-          { hl: 'fm', math: 'F_{mag} = IBl = \\frac{B^{2}l^{2}}{R}v', note: '速度に比例する磁気ブレーキ（粘性抵抗と同じ形）。' },
-          { hl: 'f', math: 'v_{t} = \\frac{F_{ext}R}{B^{2}l^{2}}', note: '外力と制動力がつり合い等速運動（終端速度）へ移行する。' }
+          { label: '1. 誘導起電力と電流 I', hl: 'rod', math: 'V = vBl,\\quad I = \\frac{vBl}{R}', note: '速さに比例した誘導電流が回路に発生する。' },
+          { label: '2. 速度比例の磁気ブレーキ', hl: 'fm', math: 'F_{mag} = IBl = \\frac{B^{2}l^{2}}{R}v', note: '速度に比例する磁気ブレーキ（粘性抵抗と同じ形）。' },
+          { label: '3. つり合いで終端速度 v_t', hl: 'f', math: 'v_{t} = \\frac{F_{ext}R}{B^{2}l^{2}}', note: '外力と制動力がつり合い等速運動（終端速度）へ移行する。' }
         ]
       },
       pitfalls: [
         { ng: '終端速度で抵抗の消費電力 I²R を忘れる', ok: '外力の仕事率 F_ext·v_t はそのままジュール熱 I²R へ 100% 変換される。' }
       ],
       apply: [
-        { head: '磁場を強めて終端速度を1/4にする', desc: 'B = 2.0T にすると制動力が B² 倍になり終端速度が激減する。', params: { B: 2.0, v: 1.5, R: 1.5 } }
+        { title: '磁場を強めて終端速度を1/4にする', desc: 'B = 2.0T にすると制動力が B² 倍になり終端速度が激減する。', action: '磁場 B = 2.0T で実験する', params: { B: 2.0, v: 1.5, R: 1.5 } }
       ]
     },
     quizzes: [
@@ -285,21 +291,23 @@
     },
     lesson: {
       basics: [
-        { term: '傾き普遍性', desc: '金属の種類を変えても K_{max}−ν グラフの傾き h は絶対に変わらない。' },
-        { term: '光の強さ I の役割', desc: 'I を増やすと電子の最大エネルギーは変わらず「飛び出す電子の数（光電流）」が増える。' }
+        { sym: '傾き普遍性', text: '金属の種類を変えても K_{max}−ν グラフの傾き h は絶対に変わらない。' },
+        { sym: '光の強さ I の役割', text: 'I を増やすと電子の最大エネルギーは変わらず「飛び出す電子の数（光電流）」が増える。' }
       ],
+      essence: '光は連続的な波ではなく、1粒あたり E = hν のエネルギーを持つ光子として電子に1対1で衝突します。そのため1粒のエネルギー hν が金属の仕事関数 W を超えない限り、どれだけ強い光（光子数 I）を当てても電子は1個も飛び出さず、超えた分だけが最大運動エネルギー K_max = hν − W になります。',
       proof: {
+        title: '図解証明：アインシュタインの光電方程式',
         svg: '<svg viewBox="0 0 300 110"><line x1="45" y1="75" x2="270" y2="75" stroke="var(--ink)" stroke-width="1.4"/><line x1="45" y1="15" x2="45" y2="95" stroke="var(--ink)" stroke-width="1.4"/><line data-hl="k" x1="115" y1="75" x2="245" y2="18" stroke="var(--accent-cyan)" stroke-width="2.4"/><line data-hl="w" x1="45" y1="95" x2="115" y2="75" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 3"/></svg>',
         steps: [
-          { hl: 'w', math: 'W = hν_{0}', note: 'x 切片 ν₀ が限界振動数、y 切片 −W が仕事関数。' },
-          { hl: 'k', math: 'K_{max} = hν - W = eV_{0}', note: '直線グラフの傾きからプランク定数 h が直接測れる。' }
+          { label: '1. 仕事関数 W = hν₀', hl: 'w', math: 'W = hν_{0}', note: 'x 切片 ν₀ が限界振動数、y 切片 −W が仕事関数。' },
+          { label: '2. 傾き h の直線 K_max', hl: 'k', math: 'K_{max} = hν - W = eV_{0}', note: '直線グラフの傾きからプランク定数 h が直接測れる。' }
         ]
       },
       pitfalls: [
         { ng: '弱い光だと電子が出るまで時間がかかると思う', ok: 'ν > ν₀ ならどんなに弱い光でも即座に放出される。光の粒子性の証拠。' }
       ],
       apply: [
-        { head: '限界振動数以下でいくら強くしても出ない', desc: 'nu = 4.0、I = 2.8 に上げても K_max = 0 のまま動かない。', params: { nu: 4.0, W: 2.3, I: 2.8 } }
+        { title: '限界振動数以下でいくら強くしても出ない', desc: 'nu = 4.0、I = 2.8 に上げても K_max = 0 のまま動かない。', action: '限界振動数以下で実験', params: { nu: 4.0, W: 2.3, I: 2.8 } }
       ]
     },
     quizzes: [

@@ -1,5 +1,12 @@
 # VERNIER Changelog
 
+## v1.0.1 (2026-12-31) — 解説モーダル20単元スキーマ完全修正・二重防御・HTML自動検証ゲート
+- **追加20単元の解説スキーマ完全補完 (`doc-math-ia/iib/iiic.js`, `doc-phys-mech/wave-thermo/em-atom.js`)**: Step F（高校数学10単元）および Step G（高校物理10単元）の計20単元で `basics` を `sym`/`text` へ統一し、欠落していた `essence`（02 概念の本質）、`proof.title`（03 図解見出し）、`proof.steps[].label`（ステップボタン名）、`apply[].title` / `apply[].action`（05 応用見出し・実験ボタン名）をすべて単元固有の内容で補完。
+- **描画層の防御フォールバック＆ハイライト厳密化 (`app.js`)**: `buildLessonInnerHtml` / `renderProofHtml` に `b.sym || b.term`・`st.label`・`ap.title || ap.head`・`ap.action` のフォールバックと空セクション非表示ガードを追加。`bindProofHighlight` の `data-hl` 判定を配列／文字列両対応の完全一致へ改善。
+- **数式スペース整形 (`math-ui.js`)**: `\cap` / `\cup` 前後の不要な半角スペースを整理し、`P(A∩B)` 等の集合記法が崩れずに描画されるよう調整。
+- **厳格HTML自動検証ゲート**: 全42単元の `buildLessonInnerHtml` 出力HTMLに `undefined` / `NaN` / 未変換LaTeX / 空欄が **0件**、全42単元 2D/3D 描画 `NaN: 0`、全64用語リンク欠損 `0` を確認。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v1001`（全24フラットファイル）へ更新、Android 版を `versionCode = 14` / `versionName = "1.0.1"` / `cacheEpoch = 14` へ更新。
+
 ## v1.0.0 (2026-12-31) — Step H: 逆引きクイズ100問完成・シャッフル機能・全42単元最終監査
 - **逆引きクイズ100問化 (`quiz-bank-extra.js`)**: 全42単元を横断する入試頻出・臨界条件の追加58問を登録し、既存42問と合わせて**ちょうど100問**を達成。すべて「盤面で実演する」ボタンで該当単元・臨界パラメータへ即座に遷移可能。
 - **クイズシャッフル機能＆UI完成 (`scanner.js`, `index.html`, `vernier.css`)**: クイズモーダルにシャッフルボタンを追加。カタログタイトルに総数表示（42単元・64語）、クイズタイトルに総数表示（全100問）を明記。`math-ui.js` に `\lim` 変換を追加。
