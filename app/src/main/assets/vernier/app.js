@@ -5,7 +5,7 @@
   const M = global.VernierMath;
 
   function bootApp() {
-    const CARTRIDGES = global.VERNIER_CARTRIDGES || [];
+    const CARTRIDGES = (global.VERNIER_REGISTRY && global.VERNIER_REGISTRY.buildCartridges().length) ? global.VERNIER_REGISTRY.buildCartridges() : (global.VERNIER_CARTRIDGES || []);
     const GLOSSARY = global.VERNIER_GLOSSARY || {};
     if (!CARTRIDGES.length) return;
 
@@ -469,9 +469,9 @@
       $('btnView2D').classList.toggle('is-active', mode === '2d');
       $('btnView3D').classList.toggle('is-active', mode === '3d');
       if (mode === '3d') {
-        S.animateCamera({ rotX: 0.42, rotY: -0.58, panX: 0, panY: 0, zoom: 1 });
+        S.animateCamera({ yaw: -0.58, pitch: 0.38, panX: 0, panY: 0, zoom: 1 });
       } else {
-        S.animateCamera({ rotX: 0, rotY: 0, panX: 0, panY: 0, zoom: 1 });
+        S.animateCamera({ yaw: 0, pitch: 0, panX: 0, panY: 0, zoom: 1 });
       }
       scheduleRender();
     }
@@ -496,20 +496,18 @@
       ctx.fillStyle = pal.bgStage;
       ctx.fillRect(0, 0, W, H);
 
-      // Camera smoothing
-      if (S.cam.anim) {
-        const a = S.cam.anim;
-        const k = 0.22;
-        S.cam.rotX += (a.rotX - S.cam.rotX) * k;
-        S.cam.rotY += (a.rotY - S.cam.rotY) * k;
-        S.cam.panX += (a.panX - S.cam.panX) * k;
-        S.cam.panY += (a.panY - S.cam.panY) * k;
-        S.cam.zoom += (a.zoom - S.cam.zoom) * k;
-        const err = Math.abs(a.rotX - S.cam.rotX) + Math.abs(a.rotY - S.cam.rotY) +
-          Math.abs(a.panX - S.cam.panX) + Math.abs(a.panY - S.cam.panY) + Math.abs(a.zoom - S.cam.zoom);
-        if (err < 0.004) {
-          S.cam.rotX = a.rotX; S.cam.rotY = a.rotY; S.cam.panX = a.panX; S.cam.panY = a.panY; S.cam.zoom = a.zoom;
-          S.cam.anim = null;
+      // Camera tween interpolation
+      if (S.cam.tween) {
+        const tw = S.cam.tween;
+        const rawT = Math.min(1, (performance.now() - tw.start) / tw.duration);
+        const e = 1 - Math.pow(1 - rawT, 3);
+        S.cam.yaw = tw.from.yaw + (tw.to.yaw - tw.from.yaw) * e;
+        S.cam.pitch = tw.from.pitch + (tw.to.pitch - tw.from.pitch) * e;
+        S.cam.panX = tw.from.panX + (tw.to.panX - tw.from.panX) * e;
+        S.cam.panY = tw.from.panY + (tw.to.panY - tw.from.panY) * e;
+        S.cam.zoom = tw.from.zoom + (tw.to.zoom - tw.from.zoom) * e;
+        if (rawT >= 1) {
+          S.cam.tween = null;
         } else {
           scheduleRender();
         }
@@ -566,7 +564,7 @@
 
       const now = Date.now();
       if (state.pointers.size === 1 && now - state.lastTapTime < 280) {
-        S.animateCamera({ rotX: S.cam.mode === '3d' ? 0.42 : 0, rotY: S.cam.mode === '3d' ? -0.58 : 0, panX: 0, panY: 0, zoom: 1 });
+        S.animateCamera({ yaw: S.cam.mode === '3d' ? -0.58 : 0, pitch: S.cam.mode === '3d' ? 0.38 : 0, panX: 0, panY: 0, zoom: 1 });
         scheduleRender();
       }
       state.lastTapTime = now;
@@ -622,8 +620,9 @@
       }
 
       if (S.cam.mode === '3d') {
-        S.cam.rotY += dx * 0.008;
-        S.cam.rotX = Math.max(-1.2, Math.min(1.2, S.cam.rotX + dy * 0.008));
+        S.cam.tween = null;
+        S.cam.yaw += dx * 0.008;
+        S.cam.pitch = Math.max(-1.2, Math.min(1.2, S.cam.pitch + dy * 0.008));
       } else {
         S.cam.panX += dx;
         S.cam.panY += dy;
@@ -689,7 +688,7 @@
     $('btnView2D').addEventListener('click', function () { setViewMode('2d'); });
     $('btnView3D').addEventListener('click', function () { setViewMode('3d'); });
     $('btnViewFit').addEventListener('click', function () {
-      S.animateCamera({ rotX: S.cam.mode === '3d' ? 0.42 : 0, rotY: S.cam.mode === '3d' ? -0.58 : 0, panX: 0, panY: 0, zoom: 1 });
+      S.animateCamera({ yaw: S.cam.mode === '3d' ? -0.58 : 0, pitch: S.cam.mode === '3d' ? 0.38 : 0, panX: 0, panY: 0, zoom: 1 });
       scheduleRender();
     });
 

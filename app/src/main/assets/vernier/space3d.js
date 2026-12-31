@@ -18,7 +18,8 @@
       const z1 = -x * sy + zz * cy;
       const y2 = y * cp - z1 * sp;
       const z2 = y * sp + z1 * cp;
-      const pFactor = 1 / (1 - Math.max(-6, Math.min(6, z2)) * 0.042);
+      const zNorm = baseScale < 0.05 ? (z2 / 40) : z2;
+      const pFactor = 1 / (1 - Math.max(-6, Math.min(6, zNorm)) * 0.042);
       return { x: ox + x1 * sc * pFactor, y: oy - y2 * sc * pFactor, depth: z2, scale: sc * pFactor };
     }
 
@@ -26,7 +27,7 @@
       return { x: (sx - ox) / sc, y: (oy - sy) / sc };
     }
 
-    return { ox: ox, oy: oy, sc: sc, is3D: is3D, project: project, unproject2D: unproject2D };
+    return { ox: ox, oy: oy, sc: sc, scale: sc, is3D: is3D, project: project, unproject2D: unproject2D };
   }
 
   function animateCamera(target) {
@@ -44,28 +45,39 @@
   }
 
   function drawSpaceAxes3D(ctx, proj, rangeX, rangeY, rangeZ, labels, pal) {
+    const rx = Array.isArray(rangeX) ? rangeX : [-rangeX, rangeX];
+    const ry = Array.isArray(rangeY) ? rangeY : [-rangeY, rangeY];
+    const rz = Array.isArray(rangeZ) ? rangeZ : [-rangeZ, rangeZ];
+    const lx = Array.isArray(labels) ? (labels[0] || 'x') : ((labels && labels.x) || 'x');
+    const ly = Array.isArray(labels) ? (labels[1] || 'y') : ((labels && labels.y) || 'y');
+    const lz = Array.isArray(labels) ? (labels[2] || 'z') : ((labels && labels.z) || 'z');
+    const spanX = rx[1] - rx[0];
+    const spanZ = rz[1] - rz[0];
+    const stepX = spanX > 40 ? Math.round(spanX / 10) : 1;
+    const stepZ = spanZ > 40 ? Math.round(spanZ / 6) : 1;
+
     ctx.save();
     ctx.strokeStyle = pal.gridMinor;
     ctx.lineWidth = 1;
-    for (let i = -rangeX; i <= rangeX; i += 1) {
-      const a = proj.project(i, 0, -rangeZ), b = proj.project(i, 0, rangeZ);
+    for (let i = rx[0]; i <= rx[1] + 1e-6; i += stepX) {
+      const a = proj.project(i, 0, rz[0]), b = proj.project(i, 0, rz[1]);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
-    for (let k = -rangeZ; k <= rangeZ; k += 1) {
-      const a = proj.project(-rangeX, 0, k), b = proj.project(rangeX, 0, k);
+    for (let k = rz[0]; k <= rz[1] + 1e-6; k += stepZ) {
+      const a = proj.project(rx[0], 0, k), b = proj.project(rx[1], 0, k);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
     const drawAxis = function (p1, p2, lbl, color) {
       const a = proj.project(p1[0], p1[1], p1[2]), b = proj.project(p2[0], p2[1], p2[2]);
-      ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.fillStyle = color; ctx.font = '700 11px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = color; ctx.font = '700 11px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(lbl, b.x + (b.x - a.x > 0 ? 10 : -10), b.y + (b.y - a.y > 0 ? 10 : -10));
+      ctx.fillText(lbl, b.x + (b.x - a.x >= 0 ? 12 : -12), b.y + (b.y - a.y >= 0 ? 10 : -10));
     };
-    drawAxis([-rangeX, 0, 0], [rangeX, 0, 0], labels.x || 'x', pal.inkSoft);
-    drawAxis([0, -rangeY, 0], [0, rangeY, 0], labels.y || 'y', pal.inkSoft);
-    drawAxis([0, 0, -rangeZ], [0, 0, rangeZ], labels.z || 'z', pal.amber);
+    drawAxis([rx[0], 0, 0], [rx[1], 0, 0], lx, pal.inkSoft);
+    drawAxis([0, ry[0], 0], [0, ry[1], 0], ly, pal.inkSoft);
+    drawAxis([0, 0, rz[0]], [0, 0, rz[1]], lz, pal.amber);
     ctx.restore();
   }
 
@@ -174,6 +186,29 @@
     drawDragCrosshair: drawDragCrosshair,
     fmtNum: fmtNum,
     hl: hl
+  };
+  const _sims = [];
+  const _docs = {};
+
+  global.VERNIER_REGISTRY = {
+    registerSim: function (sim) {
+      if (!sim || !sim.id) return;
+      const idx = _sims.findIndex(function (s) { return s.id === sim.id; });
+      if (idx >= 0) _sims[idx] = sim; else _sims.push(sim);
+    },
+    registerDoc: function (id, doc) {
+      if (!id || !doc) return;
+      _docs[id] = doc;
+    },
+    buildCartridges: function () {
+      return _sims.map(function (sim) {
+        const d = _docs[sim.id] || {};
+        return Object.assign({}, sim, {
+          guide: d.guide || sim.guide || { pattern: '', triggers: [], steps: [] },
+          lesson: d.lesson || sim.lesson || { basics: [], essence: '', pitfalls: [], apply: [] }
+        });
+      });
+    }
   };
   global.VERNIER_CARTRIDGES = global.VERNIER_CARTRIDGES || [];
 })(window);

@@ -1,20 +1,26 @@
-const CACHE_NAME = 'vernier-v040';
+const CACHE_NAME = 'vernier-v042';
 const ASSETS = [
-  './',
-  './index.html',
-  './vernier.css',
-  './math-ui.js',
-  './glossary.js',
-  './space3d.js',
-  './pack-hs-math.js',
-  './pack-hs-phys.js',
-  './pack-uni.js',
-  './app.js'
+  "./",
+  "./index.html",
+  "./vernier.css",
+  "./math-ui.js",
+  "./glossary.js",
+  "./space3d.js",
+  "./sim-hs-math.js",
+  "./doc-hs-math.js",
+  "./sim-hs-phys.js",
+  "./doc-hs-phys.js",
+  "./sim-uni.js",
+  "./doc-uni.js",
+  "./app.js"
 ];
 
 self.addEventListener('install', function (e) {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(ASSETS); }).catch(function () {}));
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.addAll(ASSETS);
+    }).then(function () { return self.skipWaiting(); })
+  );
 });
 
 self.addEventListener('activate', function (e) {
@@ -28,10 +34,10 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request, { cache: 'no-cache' }).then(function (res) {
-      if (res && res.ok) {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then(function (c) { c.put(e.request, clone); }).catch(function () {});
+    fetch(e.request).then(function (res) {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(function (cache) { cache.put(e.request, copy); });
       }
       return res;
     }).catch(function () {
