@@ -462,4 +462,123 @@
     ]
   });
 
+
+  R.registerDoc('inertial_force', {
+    guide: {
+      pattern: '加速度 a で動く台車内の物体には進行方向と逆向きの[[慣性力]] −ma が働く。重力と合成した[[見かけの重力]] g′ で静止問題へ帰着せよ。',
+      triggers: [
+        { label: '右加速 (a=4.9, 台車系)', params: { a: 4.9, l: 2.0, frame: 0 } },
+        { label: '地上系で見る (frame=1)', params: { a: 4.9, l: 2.0, frame: 1 } },
+        { label: '急ブレーキ (a=−6.0)', params: { a: -6.0, l: 2.0, frame: 0 } }
+      ],
+      steps: [
+        '加速する観測者（台車系）に乗ったら、接触力・重力に加えて「進行方向と逆向きに大きさ ma」の[[慣性力]]を書き足す。',
+        '重力 mg と慣性力 −ma のベクトル和を「[[見かけの重力]] mg′（大きさ m\\sqrt{g^{2}+a^{2}}）」とみなす。',
+        'つり合い角は \\tan θ = \\frac{a}{g}、単振り子の周期は g を g′ に置き換えた T = 2π\\sqrt{\\frac{l}{g′}} で即座に求まる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[慣性力]] −ma', text: '加速度 a の非慣性系で現れる見かけの力。必ず「座標系の加速度と逆向き」に働く。' },
+        { sym: '[[見かけの重力]] g′', text: 'g′ = \\sqrt{g^{2} + a^{2}}。台車内では鉛直下向きが角度 θ だけ傾き、重力自体が強くなったように振る舞う。' }
+      ],
+      essence: '地上から見れば「張力の水平成分 T sinθ が小球を右へ加速させている（ma = T sinθ）」だけですが、台車の中から見ると小球は止まって見えます。この運動方程式の右辺 ma を左辺へ移項して −ma としたものが慣性力であり、これにより加速中の力学をいつもの「力のつり合い」へ変換できます。',
+      proof: {
+        title: '図解証明：地上系の運動方程式と台車系のつり合い',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="160" y1="16" x2="160" y2="124" stroke="#808B99" stroke-width="1" stroke-dasharray="4 3"/><line x1="160" y1="18" x2="122" y2="82" stroke="#1B1F24" stroke-width="1.8"/><g data-hl="mg"><line x1="122" y1="82" x2="122" y2="124" stroke="#1B1F24" stroke-width="2"/><text x="128" y="120" font-family="monospace" font-size="10" fill="#1B1F24" font-weight="700">mg</text></g><g data-hl="in"><line x1="122" y1="82" x2="80" y2="82" stroke="#B87B18" stroke-width="2.2"/><text x="58" y="76" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">−ma</text></g><g data-hl="gp"><line x1="122" y1="82" x2="80" y2="124" stroke="#0B7A9E" stroke-width="2.2" stroke-dasharray="4 2"/><line x1="122" y1="82" x2="164" y2="40" stroke="#D64527" stroke-width="2.2"/><circle cx="122" cy="82" r="6" fill="#0B7A9E"/><text x="56" y="124" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">mg′</text><text x="170" y="44" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">張力 T</text></g></svg>',
+        steps: [
+          { label: '1. 重力 mg を描く', hl: 'mg', math: 'T\\cos θ = mg', note: '鉛直方向は加速していないので張力の鉛直成分と重力がつり合う。' },
+          { label: '2. 慣性力 −ma を加える', hl: 'in', math: 'T\\sin θ - ma = 0 \\iff \\tan θ = \\frac{a}{g}', note: '加速度 a と逆向きに慣性力を描くと水平方向もつり合いになる。' },
+          { label: '3. 見かけの重力 g′ で統合', hl: 'gp', math: 'g′ = \\sqrt{g^{2}+a^{2}}, \\quad T_{osc} = 2π\\sqrt{\\frac{l}{g′}}', note: '張力 T は mg′ と真逆につり合い、振り子の周期も短くなる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 地上系で運動方程式を立てているのに慣性力 −ma も同時に足してしまう（二重計上）', ok: '○ 「地上系（ma = 合力）」か「台車系（0 = 合力 − ma）」のどちらか一方だけを徹底する。' },
+        { ng: '× 急ブレーキ（減速）のときも後ろ向きに慣性力が働くと勘違いする', ok: '○ 減速時は加速度が後ろ向きなので、慣性力は「前向き（進行方向）」に働き、振り子は前へ振れる。' }
+      ],
+      apply: [
+        { title: '地上系と台車系のベクトル表示を比較', desc: 'frame = 1（地上系）へ切り替えると慣性力が消え、張力の水平成分が ma を生む構造が見える。', action: '地上系へ切り替える', params: { a: 4.9, l: 2.0, frame: 1 } },
+        { title: '急ブレーキ a = −6.0 m/s² での前方傾斜', desc: '負の加速度にすると慣性力が右（前）向きになり、振り子が進行方向へ大きく傾く。', action: '急ブレーキを実験する', params: { a: -6.0, l: 2.0, frame: 0 } }
+      ]
+    }
+  });
+
+  R.registerDoc('moving_wedge', {
+    guide: {
+      pattern: 'なめらかな床の上の[[動く台]]へ小物体が乗り上げるとき、水平方向の[[運動量保存則]]と力学的エネルギー保存則を連立して最高点と分離速度を求めよ。',
+      triggers: [
+        { label: '最高点 (prog=0.50)', params: { M: 3.0, v0: 5.0, prog: 0.5 } },
+        { label: '分離完了 (prog=1.00)', params: { M: 3.0, v0: 5.0, prog: 1.0 } },
+        { label: '軽い台 (M=1.0kg)', params: { M: 1.0, v0: 5.0, prog: 0.5 } }
+      ],
+      steps: [
+        '最高点では小物体は台に対して一瞬静止するため、「小物体と台の水平速度が一致（共通速度 V_{c}）」と置く。',
+        '水平外力が 0 なので mv_{0} = (m + M)V_{c} より V_{c} = \\frac{m}{m+M}v_{0} を確定する。',
+        'エネルギー保存 \\frac{1}{2}mv_{0}^{2} = \\frac{1}{2}(m+M)V_{c}^{2} + mgh_{max} から h_{max} = \\frac{M}{m+M}\\frac{v_{0}^{2}}{2g} を得る。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '最高点の条件', text: '小物体が台の上で一番高くなる瞬間、台から見た相対速度が 0 ＝ 地上から見た水平速度が等しい（v = V = V_{c}）。' },
+        { sym: '[[動く台]]のエネルギー', text: '台が動いて運動エネルギーを持ち去るため、固定台（\\frac{v_{0}^{2}}{2g}）より必ず低い \\frac{M}{m+M} 倍しか登れない。' }
+      ],
+      essence: '水平方向に外力が働かない限り、2体全体の重心 G は最初から最後まで一定速度 V_{c} で進み続けます。だから最高点でも系全体の運動エネルギーが 0 になることはなく、「重心運動のエネルギー \\frac{1}{2}(m+M)V_{c}²」を除いた相対運動エネルギーだけが位置エネルギー mgh に変換されます。',
+      proof: {
+        title: '図解証明：最高点の同速度条件とエネルギー分配',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="112" x2="300" y2="112" stroke="#5A6370" stroke-width="1.8"/><g data-hl="vc"><path d="M 100 112 Q 170 112 214 34 L 214 112 Z" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.8"/><circle cx="198" cy="54" r="7" fill="#D64527"/><line x1="206" y1="54" x2="246" y2="54" stroke="#D64527" stroke-width="2"/><line x1="216" y1="90" x2="256" y2="90" stroke="#0B7A9E" stroke-width="2"/><text x="250" y="58" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">V_c</text><text x="260" y="94" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">V_c</text></g><g data-hl="h"><line x1="198" y1="54" x2="198" y2="112" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="3 2"/><text x="160" y="86" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">h_max</text></g></svg>',
+        steps: [
+          { label: '1. 最高点で水平速度一致', hl: 'vc', math: 'mv_{0} = (m+M)V_{c} \\Rightarrow V_{c} = \\frac{m}{m+M}v_{0}', note: '台に対して登り切る瞬間は2体が同じ速度 V_c で右へ動く。' },
+          { label: '2. 残余エネルギーが高さ h', hl: 'h', math: 'h_{max} = \\frac{M}{m+M}\\cdot\\frac{v_{0}^{2}}{2g}', note: 'M → ∞（固定台）の極限で馴染みの v₀²/(2g) に一致する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 最高点で小物体の速度を 0 と置いて \\frac{1}{2}mv_{0}^{2} = mgh にしてしまう', ok: '○ 台が動くため最高点でも小物体は速度 V_{c} ≠ 0 を持つ。固定台と動く台を厳密に区別する。' },
+        { ng: '× 鉛直方向にも運動量保存則を立ててしまう', ok: '○ 鉛直方向には重力と床からの垂直抗力という外力が働くため、運動量が保存するのは水平方向のみ。' }
+      ],
+      apply: [
+        { title: '軽い台 M = 1kg で最高点が半分になる確認', desc: 'M = m = 1kg にすると重心運動にエネルギーの半分が使われ、h_max が固定台の 1/2 になる。', action: 'M = 1kg で最高点を比較', params: { M: 1.0, v0: 5.0, prog: 0.5 } },
+        { title: '滑り降りて分離した後の弾性衝突と同じ速度', desc: 'prog = 1.0 にすると、エネルギー損失がないため1次元弾性衝突と全く同じ分離速度になる。', action: '分離後 prog = 1.0 を確認', params: { M: 3.0, v0: 5.0, prog: 1.0 } }
+      ]
+    }
+  });
+
+  R.registerDoc('two_body_spring', {
+    guide: {
+      pattern: 'ばねで結ばれた 2 物体 m_{1}, m_{2} の運動を、重心運動と[[換算質量]] μ による相対単振動へ分解して周期 T と振幅比を求めよ。',
+      triggers: [
+        { label: '質量比 1:2 (m1=1, m2=2)', params: { m1: 1.0, m2: 2.0, t: 1.4 } },
+        { label: '等質量 2:2 (対称振動)', params: { m1: 2.0, m2: 2.0, t: 1.4 } },
+        { label: '重い壁に近似 (m2=4.0)', params: { m1: 0.5, m2: 4.0, t: 1.4 } }
+      ],
+      steps: [
+        '外力が 0 なので重心 G は等速直線運動（初速度 0 なら不動）を続ける。',
+        '2物体の運動方程式 m_{1}a_{1} = kx, m_{2}a_{2} = −kx から相対加速度を作ると、[[換算質量]] μ = \\frac{m_{1}m_{2}}{m_{1}+m_{2}} の単振動になる。',
+        '周期は T = 2π\\sqrt{\\frac{μ}{k}}、重心から見た各球の振幅比は質量の逆比 A_{1} : A_{2} = m_{2} : m_{1} になる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[換算質量]] μ', text: 'μ = \\frac{m_{1}m_{2}}{m_{1}+m_{2}}（または \\frac{1}{μ} = \\frac{1}{m_{1}} + \\frac{1}{m_{2}}）。軽い方の質量より必ず小さくなる。' },
+        { sym: '振幅比 A₁:A₂', text: '重心の位置が変わらないため m_{1}x_{1} + m_{2}x_{2} = 0 が常に成り立ち、軽い球ほど大きく振れる。' }
+      ],
+      essence: '2物体がばねで引き合う運動は一見複雑ですが、「重心 G の位置」と「2球の相対距離 r = x₂ − x₁」に分けると完全に独立します。重心 G を不動の壁とみなせば、ばねを m₂ : m₁ に内分した2本の短いばねをそれぞれの球が揺らしているのと同じです。',
+      proof: {
+        title: '図解証明：相対運動方程式と換算質量 μ',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="176" y1="18" x2="176" y2="122" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="4 3"/><text x="176" y="13" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">重心 G</text><g data-hl="sp"><path d="M 80 68 L 96 58 L 112 78 L 128 58 L 144 78 L 160 58 L 176 78 L 192 58 L 208 78 L 224 68" fill="none" stroke="#5A6370" stroke-width="1.8"/></g><g data-hl="amp"><circle cx="80" cy="68" r="13" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="2"/><text x="80" y="72" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">m₁</text><circle cx="224" cy="68" r="18" fill="rgba(11,122,158,0.22)" stroke="#0B7A9E" stroke-width="2"/><text x="224" y="72" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">m₂</text><text x="128" y="106" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">A₁ ∝ m₂</text><text x="200" y="106" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">A₂ ∝ m₁</text></g></svg>',
+        steps: [
+          { label: '1. 相対加速度で μ 導出', hl: 'sp', math: 'a_{2}-a_{1} = -k\\left(\\frac{1}{m_{1}}+\\frac{1}{m_{2}}\\right)x = -\\frac{k}{μ}x', note: '2本の運動方程式を質量で割って引き算するだけで換算質量 μ が現れる。' },
+          { label: '2. 振幅は質量の逆比', hl: 'amp', math: 'T = 2π\\sqrt{\\frac{μ}{k}}, \\quad \\frac{A_{1}}{A_{2}} = \\frac{m_{2}}{m_{1}}', note: '重心 G からの距離の比が常に m₂ : m₁ で逆位相に単振動する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 2物体の周期を T = 2π\\sqrt{(m₁+m₂)/k} と足し算で誤記してしまう', ok: '○ 和ではなく調和平均の半分 μ = \\frac{m₁m₂}{m₁+m₂}。等質量 m, m なら μ = \\frac{m}{2} となり周期は 1/√2 倍に短くなる。' },
+        { ng: '× ばねが最も縮んだ瞬間に両球が静止していると誤認する（重心が動いている場合）', ok: '○ ばねの最長・最短時は「相対速度が 0」つまり「2球が重心速度 V_G で等速」になる瞬間。' }
+      ],
+      apply: [
+        { title: '等質量 m₁ = m₂ = 2kg の完全対称振動', desc: '同じ質量にすると重心 G が中央に固定され、2球が同じ振幅・逆位相で揺れる。', action: '等質量 2:2 で対称確認', params: { m1: 2.0, m2: 2.0, t: 1.4 } },
+        { title: '片方を極端に重くして「壁＋ばね」へ近似', desc: 'm1 = 0.5, m2 = 4.0 にすると重い球2はほぼ動かず、換算質量 μ ≈ m1 に近づく。', action: '壁近似 m2 = 4kg を確認', params: { m1: 0.5, m2: 4.0, t: 1.4 } }
+      ]
+    }
+  });
+
 })(window);

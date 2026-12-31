@@ -389,4 +389,85 @@
     ]
   });
 
+
+  R.registerDoc('complex_apollonius', {
+    guide: {
+      pattern: '複素数平面上で 2 定点 α, β からの距離比が一定 |z − α| = k|z − β| を満たす点 z の軌跡（[[アポロニウスの円]]）を k の値で分類せよ。',
+      triggers: [
+        { label: 'アポロニウスの円 (k=1.8)', params: { k: 1.8, ang: 50, d: 1.4 } },
+        { label: '垂直二等分線 (k=1.0)', params: { k: 1.0, ang: 45, d: 1.4 } },
+        { label: '反転側円 (k=0.55)', params: { k: 0.55, ang: 120, d: 1.4 } }
+      ],
+      steps: [
+        'まず k = 1 のとき |z − α| = |z − β| は線分 αβ の[[垂直二等分線]]になることを別扱いする。',
+        'k ≠ 1 のときは両辺を 2 乗し、z\\bar{z} の係数を 1 に揃えて |z − c| = R の標準形へ変形する。',
+        '幾何学的には、線分 αβ を k : 1 に内分する点と外分する点を直径の両端とする円（[[アポロニウスの円]]）に一致する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[アポロニウスの円]]', text: '2定点 α, β からの距離比が k : 1 (k ≠ 1) の点の軌跡。内分点と外分点が直径の両端。' },
+        { sym: '[[垂直二等分線]]', text: 'k = 1 の臨界ケース。距離が等しい点の集合なので円が直線へ退化する。' }
+      ],
+      essence: '複素数の絶対値の 2 乗 |z − α|² = (z − α)(\\bar{z} − \\bar{α}) を展開すると、k ≠ 1 のとき z\\bar{z} の項が残るため必ず円の方程式になります。一方 k = 1 では z\\bar{z} がちょうど打ち消し合って 1 次式（直線）だけが残ります。',
+      proof: {
+        title: '図解証明：内分点・外分点とアポロニウスの円',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="24" y1="84" x2="296" y2="84" stroke="#808B99" stroke-width="1.1"/><g data-hl="pts"><circle cx="72" cy="84" r="4" fill="#1B1F24"/><circle cx="156" cy="84" r="4" fill="#1B1F24"/><text x="64" y="102" font-family="monospace" font-size="10" fill="#1B1F24">α</text><text x="152" y="102" font-family="monospace" font-size="10" fill="#1B1F24">β</text></g><g data-hl="cir"><circle cx="196" cy="84" r="56" fill="rgba(11,122,158,0.12)" stroke="#0B7A9E" stroke-width="2"/><circle cx="140" cy="84" r="3.5" fill="#0B7A9E"/><circle cx="252" cy="84" r="3.5" fill="#0B7A9E"/><text x="132" y="76" font-family="monospace" font-size="9" fill="#0B7A9E">内分</text><text x="256" y="78" font-family="monospace" font-size="9" fill="#0B7A9E">外分</text></g><g data-hl="ratio"><circle cx="176" cy="31" r="4.5" fill="#D64527"/><line x1="72" y1="84" x2="176" y2="31" stroke="#D64527" stroke-width="1.8"/><line x1="156" y1="84" x2="176" y2="31" stroke="#B87B18" stroke-width="1.8"/><text x="110" y="48" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">k</text><text x="174" y="60" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">1</text></g></svg>',
+        steps: [
+          { label: '1. 2定点 α, β を置く', hl: 'pts', math: '|z - α| = k|z - β|', note: 'α と β からの距離比が常に k : 1 になる点 z を探す。' },
+          { label: '2. 内分・外分点が直径', hl: 'cir', math: 'z_{in} = \\frac{α + kβ}{1+k}, \\quad z_{out} = \\frac{-α + kβ}{k-1}', note: '実軸上の2点（内分点・外分点）を直径の両端とする円になる。' },
+          { label: '3. k = 1 で直線へ相転移', hl: 'ratio', math: 'k = 1 \\Rightarrow |z - α| = |z - β|', note: '外分点が無限遠へ飛び、円が垂直二等分線へ変わる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× k = 1 の場合分けを忘れて分母 1 − k² = 0 で割ってしまう', ok: '○ 必ず「k = 1 のとき垂直二等分線」「k ≠ 1 のとき円」の2通りに分けて記述する。' },
+        { ng: '× 円の中心が α と β の中点にあると思い込む', ok: '○ 中心は「内分点と外分点の中点」であり、k > 1 なら β 側、0 < k < 1 なら α 側へ寄る。' }
+      ],
+      apply: [
+        { title: 'k = 1.0 の垂直二等分線への相転移', desc: 'k を 1.0 に合わせると円が開いて垂直二等分線 Re(z) = 0 に変わる。', action: 'k = 1.0 で直線化を確認', params: { k: 1.0, ang: 45, d: 1.4 } },
+        { title: 'k < 1 で円が α 側へ反転する挙動', desc: 'k = 0.55 にすると β より α に近い側のアポロニウスの円へ切り替わる。', action: 'k = 0.55 で反転確認', params: { k: 0.55, ang: 120, d: 1.4 } }
+      ]
+    }
+  });
+
+  R.registerDoc('riemann_sum', {
+    guide: {
+      pattern: '和の極限 \\lim_{n→∞} \\frac{1}{n}\\sum_{k=1}^{n} f(\\frac{k}{n}) を[[区分求積法]]で定積分へ変換し、単調関数の[[積分不等式]]で和を上下から評価せよ。',
+      triggers: [
+        { label: '上下はさみ (n=10, p=2)', params: { n: 10, p: 2.0, mode: 2 } },
+        { label: '細分割収束 (n=36)', params: { n: 36, p: 2.0, mode: 2 } },
+        { label: '平方根曲線 (p=0.5)', params: { n: 12, p: 0.5, mode: 2 } }
+      ],
+      steps: [
+        '和の中から「幅 \\frac{1}{n}」を外へ括り出し、残りを「\\frac{k}{n} の関数 f(\\frac{k}{n})」の形に揃える。',
+        '単調増加関数では左端和（k=0..n−1）が定積分の下界、右端和（k=1..n）が上界になる。',
+        '上界と下界の差は \\frac{f(1)−f(0)}{n} だけなので、n → ∞ で必ず真の定積分 ∫_{0}^{1} f(x)dx へ一致する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[区分求積法]]', text: '区間 [0, 1] を n 等分した長方形の面積和の極限を定積分 ∫_{0}^{1} f(x)dx に置き換える手法。' },
+        { sym: '[[積分不等式]]', text: '単調関数の階段面積と曲線面積の大小比較。級数の収束判定や和の概算の最強武器。' }
+      ],
+      essence: '定積分とはもともと「幅 1/n の細長い短冊の面積を足し合わせた極限」そのものです。単調増加する曲線なら、短冊を右端の高さで切れば必ず曲線より大きく、左端で切れば必ず小さくなるため、n が有限の段階でも厳密な上下の不等式評価が得られます。',
+      proof: {
+        title: '図解証明：短冊の上界和・下界和と誤差 1/n',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="116" x2="284" y2="116" stroke="#808B99" stroke-width="1.2"/><line x1="36" y1="18" x2="36" y2="116" stroke="#808B99" stroke-width="1.2"/><g data-hl="hi"><rect x="36" y="106" width="54" height="10" fill="rgba(184,123,24,0.20)" stroke="#B87B18" stroke-width="1.2"/><rect x="90" y="88" width="54" height="28" fill="rgba(184,123,24,0.20)" stroke="#B87B18" stroke-width="1.2"/><rect x="144" y="60" width="54" height="56" fill="rgba(184,123,24,0.20)" stroke="#B87B18" stroke-width="1.2"/><rect x="198" y="24" width="54" height="92" fill="rgba(184,123,24,0.20)" stroke="#B87B18" stroke-width="1.2"/><text x="260" y="34" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">上界和</text></g><g data-hl="lo"><rect x="90" y="106" width="54" height="10" fill="rgba(11,122,158,0.24)" stroke="#0B7A9E" stroke-width="1.2"/><rect x="144" y="88" width="54" height="28" fill="rgba(11,122,158,0.24)" stroke="#0B7A9E" stroke-width="1.2"/><rect x="198" y="60" width="54" height="56" fill="rgba(11,122,158,0.24)" stroke="#0B7A9E" stroke-width="1.2"/><text x="260" y="78" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">下界和</text></g><g data-hl="int"><path d="M 36 116 Q 156 108 252 24" fill="none" stroke="#D64527" stroke-width="2.4"/><text x="120" y="42" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">∫₀¹ f(x)dx</text></g></svg>',
+        steps: [
+          { label: '1. 右端短冊＝上界和', hl: 'hi', math: 'S_{hi} = \\frac{1}{n}\\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right) > \\int_{0}^{1} f(x)dx', note: '単調増加なので右端の高さで張った短冊は曲線の上へはみ出す。' },
+          { label: '2. 左端短冊＝下界和', hl: 'lo', math: 'S_{lo} = \\frac{1}{n}\\sum_{k=0}^{n-1} f\\left(\\frac{k}{n}\\right) < \\int_{0}^{1} f(x)dx', note: '左端の高さで張った短冊は曲線の内側に収まる。' },
+          { label: '3. 差 1/n が 0 へ潰れる', hl: 'int', math: 'S_{hi} - S_{lo} = \\frac{f(1)-f(0)}{n} → 0', note: 'はみ出し部分をすべて右端へ寄せると幅 1/n の1列に収まり、n → ∞ で消滅する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 単調減少関数（例：1/x）でも右端和を上界として不等号の向きを逆にする', ok: '○ 単調減少では左端が上界、右端が下界になる。必ずグラフの増減を描いて上下を確認する。' },
+        { ng: '× 和の上限が 2n になっているのに積分区間を [0, 1] のままにしてしまう', ok: '○ k = 1..2n なら \\frac{k}{n} は 0 から 2 まで動くので積分区間は [0, 2] になる。' }
+      ],
+      apply: [
+        { title: '細分割 n = 36 で誤差 1/n の縮小を体感', desc: 'n = 36 に増やすと上界和と下界和の隙間がほぼ消え、厳密値 0.3333 へ張り付く。', action: '細分割 n = 36 を確認', params: { n: 36, p: 2.0, mode: 2 } },
+        { title: '上に凸の曲線 p = 0.5 での収束比較', desc: 'p = 0.5（√x）にしても単調増加なので下界 < ∫ = 2/3 < 上界の順序は変わらない。', action: '√x (p = 0.5) で実験', params: { n: 12, p: 0.5, mode: 2 } }
+      ]
+    }
+  });
+
 })(window);

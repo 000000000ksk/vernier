@@ -330,4 +330,44 @@
     ]
   });
 
+
+  R.registerDoc('cap_switch', {
+    guide: {
+      pattern: '充電済みコンデンサー C_{1} をスイッチ切替で未充電の C_{2} へ並列接続したとき、[[孤立導体の電荷保存]]から最終電圧と[[ジュール熱]]の収支を求めよ。',
+      triggers: [
+        { label: '充電状態 (S1接続)', params: { c1: 2, c2: 4, sw: 0 } },
+        { label: '切替後 (C1=2, C2=4)', params: { c1: 2, c2: 4, sw: 1 } },
+        { label: '等容量 (C1=C2=3)', params: { c1: 3, c2: 3, sw: 1 } }
+      ],
+      steps: [
+        'スイッチ切替後に電池から切り離された「孤立した極板グループ」を赤枠で囲み、電荷の総和 Q_{1} + Q_{2} = Q_{0} を立てる。',
+        '並列接続の最終状態では電位差が共通 V_{f} になるので、Q_{1} = C_{1}V_{f}, Q_{2} = C_{2}V_{f} より V_{f} = \\frac{C_{1}}{C_{1}+C_{2}}V_{0} を求める。',
+        '切替前後の静電エネルギー差 Q_{J} = U_{0} − U_{f} = \\frac{C_{2}}{C_{1}+C_{2}}U_{0} が導線の抵抗で発生する[[ジュール熱]]になる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[孤立導体の電荷保存]]', text: '他の回路と導線で繋がっていない島（孤立部分）では、電荷の逃げ場がないため切替前後で総電荷が不変。' },
+        { sym: '[[ジュール熱]]収支', text: '電池が繋がっていない切替では W_{bat} = 0 なので、減った静電エネルギー U_{0} − U_{f} が 100% 熱になる。' }
+      ],
+      essence: '電荷は1粒も失われないのに、なぜ静電エネルギーだけは必ず減るのか？それは異なる電位差のコンデンサーを繋いだ瞬間に突入電流が流れ、回路のわずかな抵抗で必ずエネルギーが熱として散逸するからです。抵抗値がどれだけ小さくても、発生するジュール熱の総量は容量比だけで一意に決まります。',
+      proof: {
+        title: '図解証明：孤立島の電荷保存とエネルギー収支',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="iso"><rect x="62" y="20" width="196" height="44" rx="6" fill="rgba(184,123,24,0.12)" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="4 3"/><text x="160" y="36" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">孤立導体（電荷和 Q₁+Q₂ = Q₀）</text><line x1="96" y1="54" x2="224" y2="54" stroke="#1B1F24" stroke-width="1.8"/><line x1="78" y1="54" x2="114" y2="54" stroke="#D64527" stroke-width="3"/><line x1="206" y1="54" x2="242" y2="54" stroke="#0B7A9E" stroke-width="3"/></g><g data-hl="heat"><line x1="78" y1="70" x2="114" y2="70" stroke="#D64527" stroke-width="3"/><line x1="206" y1="70" x2="242" y2="70" stroke="#0B7A9E" stroke-width="3"/><line x1="96" y1="70" x2="96" y2="96" stroke="#1B1F24" stroke-width="1.8"/><line x1="224" y1="70" x2="224" y2="96" stroke="#1B1F24" stroke-width="1.8"/><line x1="96" y1="96" x2="224" y2="96" stroke="#1B1F24" stroke-width="1.8"/><text x="160" y="122" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">U_f = C₁/(C₁+C₂)·U₀  ⇒  発熱 Q_J = U₀ − U_f</text></g></svg>',
+        steps: [
+          { label: '1. 孤立島の電荷保存', hl: 'iso', math: 'C_{1}V_{f} + C_{2}V_{f} = C_{1}V_{0} \\Rightarrow V_{f} = \\frac{C_{1}}{C_{1}+C_{2}}V_{0}', note: '上側極板の総電荷が保存することから共通電圧 V_f が一意に決まる。' },
+          { label: '2. 減少分がジュール熱', hl: 'heat', math: 'Q_{J} = U_{0} - U_{f} = \\frac{C_{2}}{C_{1}+C_{2}}U_{0} > 0', note: '抵抗 R の値によらず、C₂ の割合だけ必ず熱が発生する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× スイッチ切替前後で静電エネルギー U が保存すると誤認してしまう', ok: '○ 保存するのは「電荷」であって「エネルギー」ではない。必ず Q_J = U_0 − U_f の熱損失が生じる。' },
+        { ng: '× 電池が繋がったままの切替でも W_bat = 0 にしてしまう', ok: '○ 電池を通過した電荷 ΔQ があるときは、電池の仕事 W_bat = ΔQ·E をエネルギー収支式（W_bat = ΔU + Q_J）に必ず加える。' }
+      ],
+      apply: [
+        { title: '等容量 C₁ = C₂ = 3μF でエネルギー半減を確認', desc: '同じ容量へ繋ぐと電圧は 1/2 になり、静電エネルギーのちょうど 50% がジュール熱に変わる。', action: '等容量で50%発熱を確認', params: { c1: 3, c2: 3, sw: 1 } },
+        { title: '大容量 C₂ = 6μF への接続で大半が熱へ', desc: 'C1 = 1μF, C2 = 6μF にすると最終電圧が大きく下がり、85.7% のエネルギーが熱として失われる。', action: 'C2 = 6μF で高損失確認', params: { c1: 1, c2: 6, sw: 1 } }
+      ]
+    }
+  });
+
 })(window);

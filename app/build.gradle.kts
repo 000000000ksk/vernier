@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.ksk.vernier"
         minSdk = 26
         targetSdk = 34
-        versionCode = 15
-        versionName = "1.1.0"
+        versionCode = 16
+        versionName = "1.2.0"
     }
 
     val ksFile = System.getenv("VERNIER_KEYSTORE_PATH")

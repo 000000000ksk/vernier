@@ -765,4 +765,195 @@
     }
   });
 
+
+  R.registerSim({
+    id: 'prob_markov',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数B・数列／確率漸化式',
+    tag: '高数B',
+    title: '確率漸化式（状態遷移と定常分布）',
+    subtitle: '2状態の遷移確率 p, q と定常確率 q/(p+q) への指数収束',
+    tags: ['#確率漸化式', '#漸化式', '#定常分布'],
+    hint: 'p と q を動かすと、初期状態によらず定常確率 q/(p+q) へ収束する速さ (1−p−q) が変わります',
+    params: [
+      { key: 'p', label: 'A→B 遷移 p', min: 0.05, max: 0.95, step: 0.05, def: 0.30, unit: '', color: 'vermilion' },
+      { key: 'q', label: 'B→A 遷移 q', min: 0.05, max: 0.95, step: 0.05, def: 0.40, unit: '', color: 'cyan' },
+      { key: 'n', label: '試行回数 n', min: 1, max: 20, step: 1, def: 6, unit: '回', color: 'amber' }
+    ],
+    snaps: { p: [0.25, 0.5, 0.75], q: [0.25, 0.5, 0.75], n: [1, 5, 10, 20] },
+    critical: function (p) {
+      const r = 1 - p.p - p.q;
+      const pInf = p.q / (p.p + p.q);
+      const pn = pInf + (1 - pInf) * Math.pow(r, Math.round(p.n));
+      return { text: 'P_' + Math.round(p.n) + '(A) = ' + fmtNum(pn, 4) + '　[定常値 ' + fmtNum(pInf, 3) + ' / 公比 r=' + fmtNum(r, 2) + ']', tone: r < 0 ? 'amber' : 'cyan' };
+    },
+    equation: function (p, ak) {
+      return 'P_{n+1} = (1−' + hl('p', fmtNum(p.p, 2), ak, 'vermilion') + '−' + hl('q', fmtNum(p.q, 2), ak, 'cyan') + ')P_n + q　[n=' + hl('n', String(Math.round(p.n)), ak, 'amber') + ']';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const r = 1 - p.p - p.q;
+      const pInf = p.q / (p.p + p.q);
+      const N = 20;
+      const nAct = Math.round(p.n);
+
+      ctx.save();
+      // Top half: 2-state transition diagram
+      const cyTop = H * 0.23;
+      const xA = W * 0.30, xB = W * 0.70, rad = Math.min(28, W * 0.08);
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xA + rad, cyTop - 10); ctx.quadraticCurveTo(W * 0.5, cyTop - 36, xB - rad, cyTop - 10); ctx.stroke();
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xB - rad, cyTop + 10); ctx.quadraticCurveTo(W * 0.5, cyTop + 36, xA + rad, cyTop + 10); ctx.stroke();
+
+      ctx.font = '700 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = pal.vermilion; ctx.fillText('p = ' + fmtNum(p.p, 2), W * 0.5, cyTop - 26);
+      ctx.fillStyle = pal.cyan; ctx.fillText('q = ' + fmtNum(p.q, 2), W * 0.5, cyTop + 36);
+
+      ctx.fillStyle = pal.vermilionSoft || 'rgba(214,69,39,0.16)'; ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(xA, cyTop, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = pal.cyanSoft || 'rgba(11,122,158,0.16)'; ctx.strokeStyle = pal.cyan;
+      ctx.beginPath(); ctx.arc(xB, cyTop, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = pal.ink; ctx.fillText('状態 A', xA, cyTop + 4); ctx.fillText('状態 B', xB, cyTop + 4);
+
+      // Bottom half: Convergence plot of P_n(A)
+      const gx0 = Math.max(42, W * 0.12), gx1 = W - 24;
+      const gy0 = H * 0.88, gy1 = H * 0.48;
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(gx0, gy1); ctx.lineTo(gx0, gy0); ctx.lineTo(gx1, gy0); ctx.stroke();
+
+      const yInf = gy0 - pInf * (gy0 - gy1);
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(gx0, yInf); ctx.lineTo(gx1, yInf); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.textAlign = 'left'; ctx.fillStyle = pal.cyan;
+      ctx.fillText('定常 ' + fmtNum(pInf, 3), gx0 + 6, yInf - 6);
+
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const pn = pInf + (1 - pInf) * Math.pow(r, i);
+        const px = gx0 + (i / N) * (gx1 - gx0);
+        const py = gy0 - pn * (gy0 - gy1) + (is3D ? Math.sin(i * 0.4) * 3 : 0);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (let i = 0; i <= N; i++) {
+        const pn = pInf + (1 - pInf) * Math.pow(r, i);
+        const px = gx0 + (i / N) * (gx1 - gx0);
+        const py = gy0 - pn * (gy0 - gy1);
+        ctx.fillStyle = (i === nAct) ? pal.amber : pal.vermilion;
+        ctx.beginPath(); ctx.arc(px, py, i === nAct ? 6 : 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      const pAct = pInf + (1 - pInf) * Math.pow(r, nAct);
+      const ax = gx0 + (nAct / N) * (gx1 - gx0), ay = gy0 - pAct * (gy0 - gy1);
+      ctx.fillStyle = pal.amber; ctx.textAlign = 'center';
+      ctx.fillText('n=' + nAct + ' (' + fmtNum(pAct, 3) + ')', Math.min(gx1 - 44, Math.max(gx0 + 44, ax)), Math.max(gy1 + 12, ay - 10));
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'cubic_tangents',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数II・微分法',
+    tag: '高数II',
+    title: '3次曲線への接線の本数と領域',
+    subtitle: '点 (a, b) から y = k(x³ − 3x) に引ける接線の本数（1本 / 2本 / 3本）',
+    tags: ['#接線の本数', '#変曲点', '#極値'],
+    hint: '点 P(a, b) が曲線自身と変曲点接線 y = −3kx を跨ぐたびに接線の本数が 1→2→3 本と切り替わります',
+    params: [
+      { key: 'a', label: '点 P の x (a)', min: -2.5, max: 2.5, step: 0.05, def: 1.2, unit: '', color: 'vermilion' },
+      { key: 'b', label: '点 P の y (b)', min: -4.0, max: 4.0, step: 0.1, def: 0.5, unit: '', color: 'cyan' },
+      { key: 'k', label: '係数 k', min: 0.5, max: 1.5, step: 0.1, def: 1.0, unit: '', color: 'amber' }
+    ],
+    snaps: { a: [-1.5, 0, 1.0, 1.5], b: [-2, 0, 2], k: [1.0] },
+    critical: function (p) {
+      const h0 = 3 * p.a + p.b / p.k;
+      const ha = -p.a * p.a * p.a + 3 * p.a + p.b / p.k;
+      const prod = h0 * ha;
+      if (Math.abs(p.a) < 0.03 && Math.abs(p.b) < 0.08) return { text: '変曲点 (0, 0) 上：接線は 1 本のみ', tone: 'amber' };
+      if (Math.abs(prod) < 0.08) return { text: '境界線上（曲線または変曲点接線）：接線はちょうど 2 本', tone: 'amber' };
+      if (prod < 0) return { text: '3本領域（h(0)·h(a) < 0）：接線は 3 本引ける', tone: 'vermilion' };
+      return { text: '1本領域（h(0)·h(a) > 0）：接線は 1 本のみ', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      return '2t³ − 3(' + hl('a', fmtNum(p.a, 2), ak, 'vermilion') + ')t² + 3a + ' + hl('b', fmtNum(p.b, 1), ak, 'cyan') + '/' + hl('k', fmtNum(p.k, 1), ak, 'amber') + ' = 0';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.11;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.52);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-3.5, 3.5], [-4.5, 4.5], [-2, 2], ['x', 'y', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      // Solve h(t) = 2t^3 - 3a t^2 + (3a + b/k) = 0
+      const c0 = 3 * p.a + p.b / p.k;
+      const h = function (t) { return 2 * t * t * t - 3 * p.a * t * t + c0; };
+      const bisect = function (lo, hi) {
+        let flo = h(lo), fhi = h(hi);
+        if (Math.abs(flo) < 1e-6) return lo;
+        if (Math.abs(fhi) < 1e-6) return hi;
+        if (flo * fhi > 0) return null;
+        for (let i = 0; i < 40; i++) {
+          const mid = 0.5 * (lo + hi);
+          const fm = h(mid);
+          if (flo * fm <= 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+        }
+        return 0.5 * (lo + hi);
+      };
+      const t1 = Math.min(0, p.a), t2 = Math.max(0, p.a);
+      const cand = [bisect(-8, t1), (t2 - t1 > 1e-4 ? bisect(t1, t2) : null), bisect(t2, 8)];
+      const roots = [];
+      for (const r of cand) {
+        if (r !== null && !roots.some(function (x) { return Math.abs(x - r) < 0.02; })) roots.push(r);
+      }
+
+      ctx.save();
+      // Inflection tangent boundary y = -3kx
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.5;
+      const it1 = proj.project(-2.2, 3 * p.k * 2.2, 0), it2 = proj.project(2.2, -3 * p.k * 2.2, 0);
+      ctx.beginPath(); ctx.moveTo(it1.x, it1.y); ctx.lineTo(it2.x, it2.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Cubic curve y = k(x^3 - 3x)
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 100; i++) {
+        const x = -2.4 + 4.8 * (i / 100);
+        const y = p.k * (x * x * x - 3 * x);
+        if (Math.abs(y) > 5.2) { started = false; continue; }
+        const pt = proj.project(x, y, 0);
+        if (!started) { ctx.moveTo(pt.x, pt.y); started = true; } else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Draw all real tangent lines from P(a, b)
+      roots.forEach(function (rt) {
+        const slope = p.k * (3 * rt * rt - 3);
+        const yt = p.k * (rt * rt * rt - 3 * rt);
+        const xL = Math.max(-3.2, Math.min(p.a, rt) - 1.2);
+        const xR = Math.min(3.2, Math.max(p.a, rt) + 1.2);
+        const q1 = proj.project(xL, yt + slope * (xL - rt), 0);
+        const q2 = proj.project(xR, yt + slope * (xR - rt), 0);
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 1.7;
+        ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
+        const tp = proj.project(rt, yt, 0);
+        ctx.fillStyle = pal.vermilion;
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const Ppt = proj.project(p.a, p.b, 0);
+      ctx.fillStyle = pal.ink;
+      ctx.beginPath(); ctx.arc(Ppt.x, Ppt.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillText('P (' + roots.length + '本)', Math.min(W - 64, Math.max(12, Ppt.x + 8)), Math.max(18, Ppt.y - 8));
+      ctx.restore();
+    }
+  });
+
 })(window);

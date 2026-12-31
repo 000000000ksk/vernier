@@ -590,4 +590,164 @@
     }
   });
 
+
+  R.registerSim({
+    id: 'complex_apollonius',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数C・複素数平面',
+    tag: '高数C',
+    title: '複素数平面の軌跡（アポロニウスの円）',
+    subtitle: '距離比 |z − α| = k|z − β| が描く円と k = 1 の垂直二等分線',
+    tags: ['#アポロニウス', '#複素数平面', '#軌跡'],
+    hint: 'k = 1.0 に合わせると半径が無限大に発散し、線分 αβ の垂直二等分線へ相転移します',
+    params: [
+      { key: 'k', label: '距離比 k', min: 0.3, max: 3.0, step: 0.05, def: 1.8, unit: '', color: 'vermilion' },
+      { key: 'ang', label: '点 z の角度 θ', min: 0, max: 360, step: 5, def: 50, unit: '°', color: 'cyan' },
+      { key: 'd', label: '基準点半距離 d', min: 0.8, max: 2.2, step: 0.1, def: 1.4, unit: '', color: 'amber' }
+    ],
+    snaps: { k: [0.5, 1.0, 2.0], ang: [0, 90, 180, 270] },
+    critical: function (p) {
+      if (Math.abs(p.k - 1) < 0.04) return { text: 'k = 1：垂直二等分線 Re(z) = 0（半径 → ∞）', tone: 'amber' };
+      const xc = p.d * (p.k * p.k + 1) / (p.k * p.k - 1);
+      const R = p.d * 2 * p.k / Math.abs(p.k * p.k - 1);
+      return { text: 'アポロニウスの円：中心 (' + fmtNum(xc, 2) + ', 0), 半径 R = ' + fmtNum(R, 2), tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      return '|z + ' + hl('d', fmtNum(p.d, 1), ak, 'amber') + '| = ' + hl('k', fmtNum(p.k, 2), ak, 'vermilion') + ' |z − ' + fmtNum(p.d, 1) + '|';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.11;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.52);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-4, 4], [-3.5, 3.5], [-2, 2], ['Re', 'Im', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const pA = proj.project(-p.d, 0, 0);
+      const pB = proj.project(p.d, 0, 0);
+      const rad = p.ang * Math.PI / 180;
+
+      ctx.save();
+      let zx = 0, zy = 0;
+      if (Math.abs(p.k - 1) < 0.04) {
+        const l1 = proj.project(0, -3.5, 0), l2 = proj.project(0, 3.5, 0);
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(l1.x, l1.y); ctx.lineTo(l2.x, l2.y); ctx.stroke();
+        zx = 0; zy = 2.2 * Math.sin(rad);
+      } else {
+        const xc = p.d * (p.k * p.k + 1) / (p.k * p.k - 1);
+        const R = p.d * 2 * p.k / Math.abs(p.k * p.k - 1);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const th = (i / 90) * Math.PI * 2;
+          const pt = proj.project(xc + R * Math.cos(th), R * Math.sin(th), 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        zx = xc + R * Math.cos(rad); zy = R * Math.sin(rad);
+      }
+
+      const pZ = proj.project(zx, zy, 0);
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pZ.x, pZ.y); ctx.stroke();
+      ctx.strokeStyle = pal.amber;
+      ctx.beginPath(); ctx.moveTo(pB.x, pB.y); ctx.lineTo(pZ.x, pZ.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = pal.ink;
+      ctx.beginPath(); ctx.arc(pA.x, pA.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(pB.x, pB.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(pZ.x, pZ.y, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.ink;
+      ctx.fillText('α(−' + fmtNum(p.d, 1) + ')', pA.x - 16, pA.y + 16);
+      ctx.fillText('β(+' + fmtNum(p.d, 1) + ')', pB.x - 14, pB.y + 16);
+      ctx.fillStyle = pal.vermilion;
+      ctx.fillText('z', pZ.x + 8, pZ.y - 6);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'riemann_sum',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数III・積分法',
+    tag: '高数III',
+    title: '区分求積法と積分不等式評価',
+    subtitle: '和 1/n·Σf(k/n) と定積分 ∫₀¹ xᵖ dx の上下はさみうち収束',
+    tags: ['#区分求積', '#積分不等式', '#極限'],
+    hint: '分割数 n を増やすと上界和（琥珀）と下界和（シアン）の隙間 1/n が潰れて積分値 1/(p+1) へ収束します',
+    params: [
+      { key: 'n', label: '分割数 n', min: 4, max: 40, step: 1, def: 10, unit: '分割', color: 'vermilion' },
+      { key: 'p', label: 'べき指数 p', min: 0.5, max: 3.0, step: 0.25, def: 2.0, unit: '', color: 'cyan' },
+      { key: 'mode', label: '表示 (0上/1下/2両)', min: 0, max: 2, step: 1, def: 2, unit: '', color: 'amber' }
+    ],
+    snaps: { n: [4, 10, 20, 40], p: [1.0, 2.0, 3.0], mode: [0, 1, 2] },
+    critical: function (p) {
+      const n = Math.round(p.n);
+      let sLo = 0, sHi = 0;
+      for (let k = 0; k < n; k++) {
+        sLo += Math.pow(k / n, p.p) / n;
+        sHi += Math.pow((k + 1) / n, p.p) / n;
+      }
+      const exact = 1 / (p.p + 1);
+      return { text: '下界 ' + fmtNum(sLo, 4) + ' < ∫=' + fmtNum(exact, 4) + ' < 上界 ' + fmtNum(sHi, 4) + '（差 1/n=' + fmtNum(1 / n, 3) + '）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      return '1/' + hl('n', String(Math.round(p.n)), ak, 'vermilion') + ' Σ (k/n)^{' + hl('p', fmtNum(p.p, 2), ak, 'cyan') + '} → ∫₀¹ x^p dx = ' + fmtNum(1 / (p.p + 1), 4);
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const gx0 = Math.max(44, W * 0.14), gx1 = W - 26;
+      const gy0 = H * 0.82, gy1 = H * 0.18;
+      const gw = gx1 - gx0, gh = gy0 - gy1;
+      const n = Math.round(p.n);
+      const mode = Math.round(p.mode);
+
+      ctx.save();
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(gx0, gy1); ctx.lineTo(gx0, gy0); ctx.lineTo(gx1, gy0); ctx.stroke();
+
+      for (let k = 0; k < n; k++) {
+        const xL = gx0 + (k / n) * gw;
+        const bw = gw / n;
+        if (mode === 0 || mode === 2) {
+          const hHi = Math.pow((k + 1) / n, p.p) * gh;
+          ctx.fillStyle = pal.amberSoft || 'rgba(184,123,24,0.18)';
+          ctx.strokeStyle = pal.amber; ctx.lineWidth = 1;
+          ctx.fillRect(xL, gy0 - hHi, bw, hHi);
+          ctx.strokeRect(xL, gy0 - hHi, bw, hHi);
+        }
+        if (mode === 1 || mode === 2) {
+          const hLo = Math.pow(k / n, p.p) * gh;
+          ctx.fillStyle = pal.cyanSoft || 'rgba(11,122,158,0.22)';
+          ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1;
+          ctx.fillRect(xL, gy0 - hLo, bw, hLo);
+          ctx.strokeRect(xL, gy0 - hLo, bw, hLo);
+        }
+      }
+
+      // True curve y = x^p
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const t = i / 80;
+        const px = gx0 + t * gw;
+        const py = gy0 - Math.pow(t, p.p) * gh;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.ink;
+      ctx.fillText('0', gx0 - 12, gy0 + 14);
+      ctx.fillText('1', gx1 - 4, gy0 + 14);
+      ctx.fillText('f(x)=x^' + fmtNum(p.p, 2), gx0 + 10, gy1 + 14);
+      ctx.restore();
+    }
+  });
+
 })(window);

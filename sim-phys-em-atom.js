@@ -464,4 +464,93 @@
     }
   });
 
+
+  R.registerSim({
+    id: 'cap_switch',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '電磁気・コンデンサー',
+    tag: '高物・電磁気',
+    title: 'コンデンサーのスイッチ切替（電荷保存と熱）',
+    subtitle: '孤立導体の電荷保存 Q₁+Q₂=Q₀ と必ず発生するジュール熱',
+    tags: ['#スイッチ切替', '#電荷保存', '#ジュール熱'],
+    hint: 'sw を 0（充電）→ 1（切替接続）へ動かすと、電荷は保存するのに静電エネルギーが減って熱へ変わる収支が見えます',
+    params: [
+      { key: 'c1', label: '容量 C₁', min: 1, max: 6, step: 0.5, def: 2, unit: 'μF', color: 'vermilion' },
+      { key: 'c2', label: '容量 C₂', min: 1, max: 6, step: 0.5, def: 4, unit: 'μF', color: 'cyan' },
+      { key: 'sw', label: 'スイッチ (0充電/1切替)', min: 0, max: 1, step: 1, def: 1, unit: '', color: 'amber' }
+    ],
+    snaps: { c1: [1, 2, 4], c2: [1, 2, 4], sw: [0, 1] },
+    critical: function (p) {
+      const V0 = 10, Q0 = p.c1 * V0, U0 = 0.5 * p.c1 * V0 * V0;
+      if (Math.round(p.sw) === 0) return { text: '充電状態：Q₀=' + fmtNum(Q0, 1) + 'μC, U₀=' + fmtNum(U0, 1) + 'μJ (V=' + V0 + 'V)', tone: 'vermilion' };
+      const Vf = (p.c1 / (p.c1 + p.c2)) * V0;
+      const Uf = 0.5 * (p.c1 + p.c2) * Vf * Vf;
+      const Qj = U0 - Uf;
+      return { text: '切替後 V_f=' + fmtNum(Vf, 2) + 'V / 残存 U_f=' + fmtNum(Uf, 1) + 'μJ / 発熱 Q_J=' + fmtNum(Qj, 1) + 'μJ', tone: 'amber' };
+    },
+    equation: function (p, ak) {
+      return 'V_f = ' + hl('c1', fmtNum(p.c1, 1), ak, 'vermilion') + '/(C₁+' + hl('c2', fmtNum(p.c2, 1), ak, 'cyan') + ')·V₀　,　Q_J = U₀ − U_f';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const V0 = 10, Q0 = p.c1 * V0, U0 = 0.5 * p.c1 * V0 * V0;
+      const switched = Math.round(p.sw) === 1;
+      const Vf = switched ? (p.c1 / (p.c1 + p.c2)) * V0 : V0;
+      const Q1 = p.c1 * Vf, Q2 = switched ? p.c2 * Vf : 0;
+      const Uf = switched ? 0.5 * (p.c1 + p.c2) * Vf * Vf : U0;
+      const Qj = U0 - Uf;
+
+      ctx.save();
+      const topY = H * 0.22, botY = H * 0.58;
+      const xBat = W * 0.16, xC1 = W * 0.50, xC2 = W * 0.80;
+
+      // Wires
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xBat, botY); ctx.lineTo(xC2, botY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xBat, topY); ctx.lineTo(xBat, botY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xC1, topY); ctx.lineTo(xC1, botY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xC2, topY); ctx.lineTo(xC2, botY); ctx.stroke();
+
+      // Switch line at top
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 3;
+      if (!switched) {
+        ctx.beginPath(); ctx.moveTo(xBat, topY); ctx.lineTo(xC1, topY); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(xC1, topY); ctx.lineTo(xC2, topY); ctx.stroke();
+      }
+
+      // Draw C1 and C2 plates
+      const drawCap = function (x, label, Q, col) {
+        const cy = (topY + botY) * 0.5;
+        ctx.fillStyle = pal.bg; ctx.fillRect(x - 18, cy - 10, 36, 20);
+        ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x - 18, cy - 8); ctx.lineTo(x + 18, cy - 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 18, cy + 8); ctx.lineTo(x + 18, cy + 8); ctx.stroke();
+        ctx.fillStyle = col; ctx.font = '700 10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText(label, x, cy - 16);
+        ctx.fillText('Q=' + fmtNum(Q, 1) + 'μC', x, cy + 24);
+      };
+      drawCap(xC1, 'C₁=' + fmtNum(p.c1, 1), Q1, pal.vermilion);
+      drawCap(xC2, 'C₂=' + fmtNum(p.c2, 1), Q2, pal.cyan);
+
+      // Battery label
+      ctx.fillStyle = pal.ink; ctx.font = '700 10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText('V₀=10V', xBat, topY - 10);
+      ctx.fillStyle = pal.amber;
+      ctx.fillText(switched ? 'S2 接続（孤立系）' : 'S1 接続（充電）', W * 0.5, topY - 14);
+
+      // Energy conservation & Joule heat bar
+      const barX = 24, barY = H * 0.78, barW = W - 48;
+      ctx.fillStyle = pal.cyan;
+      ctx.fillRect(barX, barY, barW * (Uf / U0), 18);
+      ctx.fillStyle = pal.vermilion;
+      ctx.fillRect(barX + barW * (Uf / U0), barY, barW * (Qj / U0), 18);
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1; ctx.strokeRect(barX, barY, barW, 18);
+
+      ctx.textAlign = 'left'; ctx.fillStyle = pal.ink;
+      ctx.fillText('残存 U_f = ' + fmtNum((Uf / U0) * 100, 1) + '%　/　ジュール熱 Q_J = ' + fmtNum((Qj / U0) * 100, 1) + '%', barX, barY - 8);
+      ctx.restore();
+    }
+  });
+
 })(window);

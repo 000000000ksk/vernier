@@ -145,6 +145,42 @@
     ],
     custom_plot: [
       { cat: '自由解析', q: '関数 y = a\\sin(bx) + c で、波の周期を「半分」にする操作はどれか？', choices: ['a を2倍', 'b を2倍', 'c を2倍', 'a を半分'], ans: 1, exp: '周期 T = \\frac{2π}{|b|} なので、角周波数 b を2倍にすると周期は半分になる。', payload: { moduleId: 'custom_plot', expr: 'a*sin(b*x)+c', params: { a: 1.5, b: 2.4, c: 0 } } }
+    ],
+    prob_markov: [
+      { cat: '高数B', q: '2状態 A, B を A→B 確率 p、B→A 確率 q で遷移するとき、n → ∞ での状態 A の定常確率はどれか？', choices: ['p/(p+q)', 'q/(p+q)', '1−p−q', 'pq'], ans: 1, exp: '平衡条件 pα = q(1−α) より α = \\frac{q}{p+q}。', payload: { moduleId: 'prob_markov', params: { p: 0.3, q: 0.4, n: 18 } } },
+      { cat: '高数B', q: '確率漸化式 P_{n+1} = (1−p−q)P_{n} + q が「交互に振動しながら収束」する条件はどれか？', choices: ['p + q < 1', 'p + q = 1', 'p + q > 1', 'p = q'], ans: 2, exp: '公比 r = 1−p−q < 0 すなわち p + q > 1 のとき符号が交互に反転しながら収束する。', payload: { moduleId: 'prob_markov', params: { p: 0.8, q: 0.7, n: 5 } } },
+      { cat: '高数B', q: '確率漸化式で 2 状態しかないとき、状態 B の確率 Q_{n} を消去する最も確実な関係式は？', choices: ['Q_{n} = 1 − P_{n}', 'Q_{n} = P_{n}/2', 'Q_{n} = pP_{n}', 'Q_{n} = 1/n'], ans: 0, exp: '排反な全事象の和 P_{n} + Q_{n} = 1 から Q_{n} = 1 − P_{n} を代入して 1 変数化する。', payload: { moduleId: 'prob_markov', params: { p: 0.3, q: 0.4, n: 6 } } }
+    ],
+    cubic_tangents: [
+      { cat: '高数II', q: '点 (a, b) から 3次曲線 y = x^{3} − 3x に引ける接線の本数が切り替わる 2 本の境界線は？', choices: ['x軸とy軸', '曲線自身と変曲点の接線', '極大値と極小値の水平線', 'y=x と y=−x'], ans: 1, exp: 't の3次方程式の極値積 h(0)·h(a) = 0 から、曲線自身と変曲点の接線 y = −3x が境界になる。', payload: { moduleId: 'cubic_tangents', params: { a: 1.0, b: -3.0, k: 1.0 } } },
+      { cat: '高数II', q: '3次曲線 y = x^{3} − 3x の「変曲点 (0, 0) 上」から引ける接線は何本か？', choices: ['0本', '1本', '2本', '3本'], ans: 1, exp: '変曲点上では接点の方程式が t^{3} = 0（3重解）となるため接線は 1 本のみ。', payload: { moduleId: 'cubic_tangents', params: { a: 0, b: 0, k: 1.0 } } }
+    ],
+    complex_apollonius: [
+      { cat: '高数C', q: '複素数平面で |z − α| = k|z − β| (k > 0) が「直線（垂直二等分線）」になるのはいつか？', choices: ['k = 0', 'k = 1', 'k = 2', 'すべての k'], ans: 1, exp: 'k = 1 のとき両辺2乗で z\\bar{z} が消え、線分 αβ の垂直二等分線になる。', payload: { moduleId: 'complex_apollonius', params: { k: 1.0, ang: 45, d: 1.4 } } },
+      { cat: '高数C', q: 'アポロニウスの円 |z − α| = 2|z − β| の直径の両端はどこか？', choices: ['α と β', 'αβの中点と原点', 'αβの 2:1 内分点と外分点', 'αβの 1:2 内分点と外分点'], ans: 2, exp: '距離比 2:1 を満たす実軸上の2点（2:1 内分点と外分点）が直径の両端になる。', payload: { moduleId: 'complex_apollonius', params: { k: 2.0, ang: 50, d: 1.4 } } },
+      { cat: '高数C', q: '|z + d| = k|z − d| で k > 1 のとき、円の中心は α = −d と β = +d のどちら側に寄るか？', choices: ['α = −d 側', 'β = +d 側', '常に原点', '虚軸上'], ans: 1, exp: '|z−α| > |z−β| なので β に近い側へ円が寄る。', payload: { moduleId: 'complex_apollonius', params: { k: 1.8, ang: 50, d: 1.4 } } }
+    ],
+    riemann_sum: [
+      { cat: '高数III', q: '極限 \\lim_{n→∞} \\frac{1}{n}\\sum_{k=1}^{n} (\\frac{k}{n})^{2} の値はどれか？', choices: ['1/2', '1/3', '1/4', '1'], ans: 1, exp: '区分求積法により ∫_{0}^{1} x^{2} dx = \\frac{1}{3} に等しい。', payload: { moduleId: 'riemann_sum', params: { n: 36, p: 2.0, mode: 2 } } },
+      { cat: '高数III', q: '単調増加関数 f(x) (0 ≤ x ≤ 1) に対し、右端和 S_{hi} と左端和 S_{lo} の差 S_{hi} − S_{lo} はどれか？', choices: ['0', '(f(1)−f(0))/n', 'f(1)/n²', '1/2'], ans: 1, exp: 'k = 1..n−1 の項が相殺し、差は \\frac{f(1)−f(0)}{n} のみ残る。', payload: { moduleId: 'riemann_sum', params: { n: 10, p: 2.0, mode: 2 } } }
+    ],
+    inertial_force: [
+      { cat: '高物・力学', q: '右向きに加速度 a で加速する台車内の単振り子が静止して傾く角度 θ の条件は？', choices: ['sin θ = a/g', 'cos θ = a/g', 'tan θ = a/g', 'tan θ = g/a'], ans: 2, exp: '重力 mg と左向き慣性力 ma のつり合いより tan θ = a/g。', payload: { moduleId: 'inertial_force', params: { a: 4.9, l: 2.0, frame: 0 } } },
+      { cat: '高物・力学', q: '水平加速度 a の台車内での単振り子の周期 T は、静止時と比べてどうなるか？', choices: ['長くなる', '短くなる', '変わらない', '振動しなくなる'], ans: 1, exp: '見かけの重力 g′ = \\sqrt{g^{2}+a^{2}} > g になるため、周期 T = 2π\\sqrt{l/g′} は短くなる。', payload: { moduleId: 'inertial_force', params: { a: 6.0, l: 2.0, frame: 0 } } },
+      { cat: '高物・力学', q: '右へ進みながら急ブレーキ（左向き加速）をかけたとき、台車内の振り子はどちらへ傾くか？', choices: ['右（進行方向）', '左（後ろ）', '真下のまま', '真上'], ans: 0, exp: '加速度と逆向き＝進行方向（右）へ慣性力が働くため前へ傾く。', payload: { moduleId: 'inertial_force', params: { a: -6.0, l: 2.0, frame: 0 } } }
+    ],
+    moving_wedge: [
+      { cat: '高物・力学', q: 'なめらかな床の上の動く台へ小物体が登り、最高点に達した瞬間の条件はどれか？', choices: ['小物体の速度が 0', '台の速度が 0', '小物体と台の水平速度が等しい', '重力加速度が 0'], ans: 2, exp: '台に対する相対速度が 0 ＝ 地上から見た2体の水平速度が一致する。', payload: { moduleId: 'moving_wedge', params: { M: 3.0, v0: 5.0, prog: 0.5 } } },
+      { cat: '高物・力学', q: '質量 m の小物体が同じ質量 M = m の動く台へ初速 v_{0} で登るとき、最高点 h_{max} は固定台の何倍か？', choices: ['1倍', '1/2倍', '1/4倍', '2倍'], ans: 1, exp: 'h_{max} = \\frac{M}{m+M}\\frac{v_{0}^{2}}{2g} なので M = m ではちょうど 1/2 倍になる。', payload: { moduleId: 'moving_wedge', params: { M: 1.0, v0: 5.0, prog: 0.5 } } }
+    ],
+    two_body_spring: [
+      { cat: '高物・力学', q: '質量 m_{1}, m_{2} の2球をばね定数 k で繋いだ自由単振動の周期 T に現れる換算質量 μ は？', choices: ['m₁ + m₂', '(m₁ + m₂)/2', 'm₁m₂/(m₁+m₂)', '√(m₁m₂)'], ans: 2, exp: '相対運動方程式より \\frac{1}{μ} = \\frac{1}{m_{1}} + \\frac{1}{m_{2}} すなわち μ = \\frac{m_{1}m_{2}}{m_{1}+m_{2}}。', payload: { moduleId: 'two_body_spring', params: { m1: 1.0, m2: 2.0, t: 1.4 } } },
+      { cat: '高物・力学', q: '2物体ばね単振動で重心から見た振幅比 A_{1} : A_{2} はどうなるか？', choices: ['m₁ : m₂', 'm₂ : m₁', '1 : 1', 'm₁² : m₂²'], ans: 1, exp: '重心不動より m_{1}A_{1} = m_{2}A_{2} なので質量の逆比 m_{2} : m_{1} になる。', payload: { moduleId: 'two_body_spring', params: { m1: 1.0, m2: 3.0, t: 1.4 } } }
+    ],
+    cap_switch: [
+      { cat: '高物・電磁気', q: '電圧 V_{0} で充電した容量 C のコンデンサーを、未充電の同容量 C へ並列接続した後の電圧 V_{f} は？', choices: ['V₀', 'V₀/2', 'V₀/4', '2V₀'], ans: 1, exp: '孤立導体の電荷保存 CV_{0} = (C+C)V_{f} より V_{f} = V_{0}/2。', payload: { moduleId: 'cap_switch', params: { c1: 3, c2: 3, sw: 1 } } },
+      { cat: '高物・電磁気', q: '上の等容量 C → C のスイッチ切替で、元の静電エネルギー U_{0} のうちジュール熱に変わる割合は？', choices: ['0%', '25%', '50%', '75%'], ans: 2, exp: 'U_{f} = \\frac{1}{2}(2C)(V_{0}/2)^{2} = \\frac{1}{2}U_{0} なので残りの 50% が熱になる。', payload: { moduleId: 'cap_switch', params: { c1: 3, c2: 3, sw: 1 } } },
+      { cat: '高物・電磁気', q: '電池を切り離したコンデンサー切替で、導線の抵抗 R を 10 倍にすると発生するジュール熱の総量は？', choices: ['10倍になる', '1/10倍になる', '変わらない', '0になる'], ans: 2, exp: '熱の総量は前後のエネルギー差 U_{0} − U_{f} のみで決まり、抵抗値 R には依存しない（時間だけ長くなる）。', payload: { moduleId: 'cap_switch', params: { c1: 2, c2: 4, sw: 1 } } }
     ]
   };
 

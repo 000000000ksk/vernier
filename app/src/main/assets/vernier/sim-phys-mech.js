@@ -615,4 +615,278 @@
     }
   });
 
+
+  R.registerSim({
+    id: 'inertial_force',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '力学・慣性力',
+    tag: '高物・力学',
+    title: '慣性力と見かけの重力',
+    subtitle: '加速度 a の台車内振り子：傾き tan θ = a/g と見かけの重力 g′',
+    tags: ['#慣性力', '#見かけの重力', '#単振り子'],
+    hint: '視点切替で「台車系（慣性力 −ma が働く静止系）」と「地上系（張力水平成分で加速）」の違いを比較できます',
+    params: [
+      { key: 'a', label: '台車加速度 a', min: -8.0, max: 8.0, step: 0.2, def: 4.9, unit: 'm/s²', color: 'vermilion' },
+      { key: 'l', label: '糸の長さ l', min: 1.0, max: 3.0, step: 0.1, def: 2.0, unit: 'm', color: 'cyan' },
+      { key: 'frame', label: '視点 (0台車/1地上)', min: 0, max: 1, step: 1, def: 0, unit: '', color: 'amber' }
+    ],
+    snaps: { a: [-9.8 * 0.5, 0, 4.9, 8.0], frame: [0, 1] },
+    critical: function (p) {
+      const g = 9.8;
+      const gp = Math.sqrt(g * g + p.a * p.a);
+      const deg = Math.atan2(p.a, g) * 180 / Math.PI;
+      const T = 2 * Math.PI * Math.sqrt(p.l / gp);
+      return { text: '傾き θ = ' + fmtNum(deg, 1) + '° / g′ = ' + fmtNum(gp, 2) + 'm/s² / 周期 T = ' + fmtNum(T, 2) + 's', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      return 'tan θ = ' + hl('a', fmtNum(p.a, 1), ak, 'vermilion') + '/g　,　g′ = √(g²+a²)　[' + (Math.round(p.frame) === 0 ? '台車系' : '地上系') + ']';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const g = 9.8;
+      const th = Math.atan2(p.a, g);
+      const inCart = Math.round(p.frame) === 0;
+      const cx = W * 0.5, topY = H * 0.22;
+      const cartW = Math.min(250, W * 0.72), cartH = H * 0.52;
+      const Lpx = Math.min(130, cartH * 0.52) * (0.65 + 0.2 * p.l);
+
+      ctx.save();
+      // Cart frame
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2;
+      ctx.strokeRect(cx - cartW / 2, topY, cartW, cartH);
+      // Wheels
+      ctx.beginPath(); ctx.arc(cx - cartW * 0.3, topY + cartH + 14, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + cartW * 0.3, topY + cartH + 14, 12, 0, Math.PI * 2); ctx.stroke();
+
+      // Cart acceleration arrow
+      if (Math.abs(p.a) > 0.1) {
+        const dir = p.a > 0 ? 1 : -1;
+        const ax0 = cx - dir * 34, ax1 = cx + dir * 34;
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(ax0, topY - 16); ctx.lineTo(ax1, topY - 16); ctx.stroke();
+        ctx.fillStyle = pal.vermilion; ctx.font = '700 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText('a = ' + fmtNum(p.a, 1) + ' m/s²', cx, topY - 24);
+      }
+
+      // Vertical reference dashed line
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx, topY + Lpx + 20); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Pendulum bob (tilts opposite to acceleration a)
+      const bx = cx - Math.sin(th) * Lpx;
+      const by = topY + Math.cos(th) * Lpx;
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(bx, by); ctx.stroke();
+
+      // Force vectors at bob
+      const scaleF = 5.5;
+      // mg (down)
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + g * scaleF); ctx.stroke();
+      // Tension T (up along string)
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.sin(th) * Math.sqrt(g * g + p.a * p.a) * scaleF, by - Math.cos(th) * Math.sqrt(g * g + p.a * p.a) * scaleF); ctx.stroke();
+
+      if (inCart) {
+        // Inertial force -ma
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - p.a * scaleF, by); ctx.stroke();
+        // Apparent gravity mg'
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.2; ctx.setLineDash([4, 2]);
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - p.a * scaleF, by + g * scaleF); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = pal.cyan;
+      ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.font = '700 10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+      ctx.fillStyle = pal.ink; ctx.fillText('mg', bx + 6, by + g * scaleF);
+      if (inCart) {
+        ctx.fillStyle = pal.amber; ctx.fillText('−ma', Math.max(14, Math.min(W - 44, bx - p.a * scaleF - 10)), by - 8);
+        ctx.fillStyle = pal.cyan; ctx.fillText('mg′', Math.max(14, Math.min(W - 44, bx - p.a * scaleF - 8)), by + g * scaleF + 14);
+      } else {
+        ctx.fillStyle = pal.vermilion; ctx.fillText('合力 = ma (右向き加速)', Math.max(14, cx - cartW * 0.45), topY + cartH - 12);
+      }
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'moving_wedge',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '力学・保存則複合',
+    tag: '高物・力学',
+    title: '動く台の上の小物体（運動量＋エネルギー）',
+    subtitle: 'なめらかな曲面台での最高点 h_max と分離後の速度',
+    tags: ['#動く台', '#運動量保存', '#エネルギー保存'],
+    hint: '進行度 prog = 0.50 が最高点（台と小物体が同速度 V_c）です。台の質量 M を変えると h_max が変化します',
+    params: [
+      { key: 'M', label: '台の質量 M', min: 1.0, max: 6.0, step: 0.5, def: 3.0, unit: 'kg', color: 'cyan' },
+      { key: 'v0', label: '初速度 v₀', min: 2.0, max: 8.0, step: 0.5, def: 5.0, unit: 'm/s', color: 'vermilion' },
+      { key: 'prog', label: '進行度 (0→1)', min: 0, max: 1, step: 0.02, def: 0.5, unit: '', color: 'amber' }
+    ],
+    snaps: { M: [1, 3, 6], prog: [0, 0.5, 1.0] },
+    critical: function (p) {
+      const m = 1.0, g = 9.8;
+      const Vc = (m / (m + p.M)) * p.v0;
+      const hMax = (p.M / (m + p.M)) * (p.v0 * p.v0) / (2 * g);
+      const vf = ((m - p.M) / (m + p.M)) * p.v0;
+      const Vf = (2 * m / (m + p.M)) * p.v0;
+      return { text: '最高点 V_c=' + fmtNum(Vc, 2) + ', h_max=' + fmtNum(hMax, 2) + 'm / 分離後 v=' + fmtNum(vf, 2) + ', V=' + fmtNum(Vf, 2), tone: Math.abs(p.prog - 0.5) < 0.04 ? 'amber' : 'cyan' };
+    },
+    equation: function (p, ak) {
+      return 'm·' + hl('v0', fmtNum(p.v0, 1), ak, 'vermilion') + ' = (m+' + hl('M', fmtNum(p.M, 1), ak, 'cyan') + ')V_c　,　h_max = M/(m+M)·v₀²/2g';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const m = 1.0, g = 9.8;
+      const hMax = (p.M / (m + p.M)) * (p.v0 * p.v0) / (2 * g);
+      const floorY = H * 0.72;
+      const s = p.prog; // 0..0.5 climb, 0.5..1 descend
+      const climbFrac = s <= 0.5 ? Math.sin(s * Math.PI) : Math.sin((1 - s) * Math.PI);
+      const wedgeX = W * 0.36 + s * W * 0.28;
+      const wedgeW = Math.min(130, W * 0.36), wedgeH = Math.min(110, H * 0.34);
+
+      ctx.save();
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(16, floorY); ctx.lineTo(W - 16, floorY); ctx.stroke();
+
+      // Smooth curved wedge
+      ctx.fillStyle = pal.cyanSoft || 'rgba(11,122,158,0.16)';
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(wedgeX, floorY);
+      ctx.quadraticCurveTo(wedgeX + wedgeW * 0.65, floorY, wedgeX + wedgeW, floorY - wedgeH);
+      ctx.lineTo(wedgeX + wedgeW, floorY);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Block position along wedge curve (or left of wedge at s=0 / s=1)
+      const u = Math.min(1, climbFrac * Math.min(1, hMax / 2.6 + 0.25));
+      const bx = wedgeX + u * wedgeW * 0.92;
+      const by = floorY - u * u * wedgeH * 0.92 - 9;
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+
+      // Center of mass marker
+      const gx = (m * bx + p.M * (wedgeX + wedgeW * 0.65)) / (m + p.M);
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(gx, H * 0.16); ctx.lineTo(gx, floorY + 12); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.amber; ctx.font = '700 10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText('重心 G (等速 V_c)', gx, H * 0.14);
+
+      // Energy allocation bar at bottom
+      const E0 = 0.5 * m * p.v0 * p.v0;
+      const U = m * g * (hMax * climbFrac);
+      const Ktot = Math.max(0, E0 - U);
+      const barX = 24, barY = H * 0.84, barW = W - 48;
+      ctx.fillStyle = pal.vermilionSoft || 'rgba(214,69,39,0.22)';
+      ctx.fillRect(barX, barY, barW * (Ktot / E0), 14);
+      ctx.fillStyle = pal.amber;
+      ctx.fillRect(barX + barW * (Ktot / E0), barY, barW * (U / E0), 14);
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1; ctx.strokeRect(barX, barY, barW, 14);
+      ctx.textAlign = 'left'; ctx.fillStyle = pal.ink;
+      ctx.fillText('K=' + fmtNum(Ktot, 1) + 'J  /  U=' + fmtNum(U, 1) + 'J  (全E=' + fmtNum(E0, 1) + 'J)', barX, barY - 6);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'two_body_spring',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '力学・単振動',
+    tag: '高物・力学',
+    title: '2物体ばね単振動（重心系と相対運動）',
+    subtitle: '換算質量 μ = m₁m₂/(m₁+m₂) と振幅比 A₁ : A₂ = m₂ : m₁',
+    tags: ['#2物体単振動', '#換算質量', '#重心系'],
+    hint: 'm₁ と m₂ を変えると、重心 G の位置と 2 球の振幅比（質量の逆比）が瞬時に切り替わります',
+    params: [
+      { key: 'm1', label: '球1の質量 m₁', min: 0.5, max: 4.0, step: 0.5, def: 1.0, unit: 'kg', color: 'vermilion' },
+      { key: 'm2', label: '球2の質量 m₂', min: 0.5, max: 4.0, step: 0.5, def: 2.0, unit: 'kg', color: 'cyan' },
+      { key: 't', label: '時刻 t', min: 0, max: 6.28, step: 0.08, def: 1.4, unit: 's', color: 'amber' }
+    ],
+    snaps: { m1: [1, 2, 4], m2: [1, 2, 4], t: [0, 1.57, 3.14] },
+    critical: function (p) {
+      const mu = (p.m1 * p.m2) / (p.m1 + p.m2);
+      const k = 4.0;
+      const T = 2 * Math.PI * Math.sqrt(mu / k);
+      return { text: '換算質量 μ=' + fmtNum(mu, 2) + 'kg / 周期 T=' + fmtNum(T, 2) + 's / 振幅比 A₁:A₂ = ' + fmtNum(p.m2, 1) + ':' + fmtNum(p.m1, 1), tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      return 'T = 2π√(μ/k)　,　μ = (' + hl('m1', fmtNum(p.m1, 1), ak, 'vermilion') + '·' + hl('m2', fmtNum(p.m2, 1), ak, 'cyan') + ')/(m₁+m₂)';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const mu = (p.m1 * p.m2) / (p.m1 + p.m2);
+      const w = Math.sqrt(4.0 / mu);
+      const A = 0.7; // relative amplitude
+      const A1 = A * (p.m2 / (p.m1 + p.m2));
+      const A2 = A * (p.m1 / (p.m1 + p.m2));
+      const gx = W * 0.5, yMid = H * 0.30;
+      const sc = Math.min(W * 0.24, 90);
+      const x1 = gx - (0.9 + A1 * Math.cos(w * p.t)) * sc;
+      const x2 = gx + (0.9 + A2 * Math.cos(w * p.t)) * sc;
+
+      ctx.save();
+      // Center of mass line
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(gx, H * 0.14); ctx.lineTo(gx, H * 0.44); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.amber; ctx.font = '700 10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText('重心 G (不動)', gx, H * 0.12);
+
+      // Zig-zag spring
+      ctx.strokeStyle = pal.inkSoft || pal.ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(x1, yMid);
+      const coils = 12;
+      for (let i = 1; i < coils; i++) {
+        const sx = x1 + ((x2 - x1) * i) / coils;
+        const sy = yMid + (i % 2 === 0 ? -9 : 9);
+        ctx.lineTo(sx, sy);
+      }
+      ctx.lineTo(x2, yMid); ctx.stroke();
+
+      // Masses
+      const r1 = 10 + p.m1 * 2.5, r2 = 10 + p.m2 * 2.5;
+      ctx.fillStyle = pal.vermilion; ctx.beginPath(); ctx.arc(x1, yMid, r1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(x2, yMid, r2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillText('m₁', x1, yMid + 4); ctx.fillText('m₂', x2, yMid + 4);
+
+      // Lower panel: x1(t) and x2(t) time graph
+      const tx0 = 36, tx1 = W - 24, tyMid = H * 0.72, tyAmp = H * 0.16;
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(tx0, tyMid); ctx.lineTo(tx1, tyMid); ctx.stroke();
+
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const ti = (i / 80) * 6.28;
+        const px = tx0 + (i / 80) * (tx1 - tx0);
+        const py = tyMid + (A1 / A) * tyAmp * Math.cos(w * ti);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const ti = (i / 80) * 6.28;
+        const px = tx0 + (i / 80) * (tx1 - tx0);
+        const py = tyMid - (A2 / A) * tyAmp * Math.cos(w * ti);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const curX = tx0 + (p.t / 6.28) * (tx1 - tx0);
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(curX, tyMid - tyAmp - 8); ctx.lineTo(curX, tyMid + tyAmp + 8); ctx.stroke();
+      ctx.restore();
+    }
+  });
+
 })(window);

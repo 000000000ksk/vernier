@@ -1,5 +1,12 @@
 # VERNIER Changelog
 
+## v1.2.0 (2026-12-31) — Phase 2: 入試「複合定番」8単元追加（全50単元・80語・120問）
+- **高校数学・複合定番 4単元追加 (`sim/doc-math-iib.js`, `sim/doc-math-iiic.js`)**: `prob_markov`（確率漸化式・状態遷移と定常分布）、`cubic_tangents`（3次曲線への接線の本数と領域）、`complex_apollonius`（複素数平面・アポロニウスの円と垂直二等分線）、`riemann_sum`（区分求積法と積分不等式評価）を追加。
+- **高校物理・複合定番 4単元追加 (`sim/doc-phys-mech.js`, `sim/doc-phys-em-atom.js`)**: `inertial_force`（慣性力と見かけの重力・台車系／地上系切替）、`moving_wedge`（動く台の上の小物体・運動量保存＋エネルギー保存複合）、`two_body_spring`（2物体ばね単振動・換算質量と重心系）、`cap_switch`（コンデンサーのスイッチ切替・孤立導体の電荷保存とジュール熱収支）を追加。
+- **用語辞典・逆引きクイズ・カタログ拡充 (`glossary.js`, `quiz-bank-extra.js`, `index.html`)**: 重要用語16語を追加（計80語）、逆引きクイズ20問を追加（計120問）、カタログの定石タグへ `#確率漸化式`, `#アポロニウス`, `#スイッチ切替`, `#慣性力` を追加。
+- **自動検証ゲート**: 全50単元の HTML 出力 `undefined`/`NaN`/未変換LaTeX 0件、全80用語リンク欠損 0件、全120問数式変換 0エラー、全50単元 2D/3D 描画 `NaN: 0` を確認。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v1200`（全24フラットファイル）へ更新、Android 版を `versionCode = 16` / `versionName = "1.2.0"` / `cacheEpoch = 16` へ更新。
+
 ## v1.1.0 (2026-12-31) — Phase 1: 後半20単元の品質底上げ・全42単元均一化
 - **図解証明SVGの高密度化 (`doc-math-ia/iib/iiic.js`, `doc-phys-mech/wave-thermo/em-atom.js`)**: Step F（数学10単元）・Step G（物理10単元）の計20単元の図解SVGをすべて再設計。補助線・矢印・寸法ラベル・色分けレイヤーを初期22単元並みの密度へ引き上げ、`volume_rot` / `heat_engine` / `standing_wave` で重複していた `data-hl` をステップ固有IDへ分離。
 - **落とし穴・盤面実験の拡充統一**: 全20単元の「よくある落とし穴（`pitfalls`）」を 2件構成＋`×` / `○` 統一記法へ拡充し、「盤面実験（`apply`）」も全20単元で標準ケース vs 臨界・例外ケースの 2件構成へ統一（全パラメータのキー・範囲を自動検証済み）。

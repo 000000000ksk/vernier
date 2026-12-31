@@ -554,4 +554,85 @@
     ]
   });
 
+
+  R.registerDoc('prob_markov', {
+    guide: {
+      pattern: '2状態 A, B を確率 p, q で行き来するとき、n 回目に状態 A にいる確率 P_{n} の[[確率漸化式]]を立て一般項と[[定常分布]]を求めよ。',
+      triggers: [
+        { label: '標準収束 (p=0.3, q=0.4)', params: { p: 0.3, q: 0.4, n: 6 } },
+        { label: '振動収束 (p=0.8, q=0.7)', params: { p: 0.8, q: 0.7, n: 5 } },
+        { label: '定常状態付近 (n=18)', params: { p: 0.3, q: 0.4, n: 18 } }
+      ],
+      steps: [
+        'n 回目に A にいる確率を P_{n} とおき、排反な余事象（B にいる確率）を 1 − P_{n} で表す。',
+        '状態遷移図から P_{n+1} = (1 − p)P_{n} + q(1 − P_{n}) = (1 − p − q)P_{n} + q を立式する。',
+        '特性方程式 α = (1 − p − q)α + q を解いて α = \\frac{q}{p+q}（[[定常分布]]）を求め、等比数列へ帰着する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[確率漸化式]]', text: 'n+1 回目の確率を n 回目の各状態の確率から遷移図で書き下す漸化式。' },
+        { sym: '公比 r = 1−p−q', text: '収束スピードを決める固有値。|r| < 1 なので必ず定常値へ近づき、r < 0 なら交互に振動しながら収束する。' },
+        { sym: '[[定常分布]]', text: 'n → ∞ で落ち着く極限確率 α = \\frac{q}{p+q}。出ていく流量 pα と入ってくる流量 q(1−α) が等しい点。' }
+      ],
+      essence: '確率漸化式は「n 回目の全状態の確率の和が 1」という制約を使うと変数が 1 つ減り、ただの 1 次漸化式 P_{n+1} = rP_{n} + q になります。特性解 α = q/(p+q) は「A から出る確率と B から戻る確率がつり合う平衡点」であり、初期状態との差が毎回 r 倍ずつ縮んでいきます。',
+      proof: {
+        title: '図解証明：状態遷移図から等比数列への帰着',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="tr"><circle cx="84" cy="64" r="24" fill="rgba(214,69,39,0.16)" stroke="#D64527" stroke-width="1.8"/><text x="84" y="68" text-anchor="middle" font-family="monospace" font-size="11" fill="#D64527" font-weight="700">A (P_n)</text><circle cx="236" cy="64" r="24" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.8"/><text x="236" y="68" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">B (1−P_n)</text><path d="M 108 54 Q 160 22 212 54" fill="none" stroke="#D64527" stroke-width="1.8"/><text x="160" y="30" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">p</text><path d="M 212 74 Q 160 106 108 74" fill="none" stroke="#0B7A9E" stroke-width="1.8"/><text x="160" y="102" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">q</text></g><g data-hl="eq"><text x="160" y="128" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">平衡点 pα = q(1−α) ⇒ α = q/(p+q)</text></g></svg>',
+        steps: [
+          { label: '1. 遷移図から立式', hl: 'tr', math: 'P_{n+1} = (1-p)P_{n} + q(1-P_{n}) = (1-p-q)P_{n} + q', note: 'A に留まる確率 (1−p) と B から移る確率 q を足し合わせる。' },
+          { label: '2. 特性解で等比化', hl: 'eq', math: 'P_{n+1} - α = (1-p-q)(P_{n} - α), \\quad α = \\frac{q}{p+q}', note: '平衡点 α を引くと公比 1−p−q の等比数列になり一般項が即座に出る。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 初期条件 P_{0} = 1 と P_{1} の添字が 1 つズレて指数を間違える', ok: '○ n = 1 を具体的に代入して初項 P_{1} = 1 − p が一致するかを必ず検算する。' },
+        { ng: '× 3状態以上あるのに安易に 1−P_{n} と置いてしまう', ok: '○ 対称性でまとめられる状態を見抜き、全状態の和 P_{n}+Q_{n}+R_{n} = 1 を明記してから消去する。' }
+      ],
+      apply: [
+        { title: '公比 r < 0 での振動収束を観察', desc: 'p = 0.8, q = 0.7 にすると公比 r = −0.5 になり、A と B を激しく往復しながら定常値へ収束する。', action: '振動収束 r = −0.5 を実験', params: { p: 0.8, q: 0.7, n: 5 } },
+        { title: '遅い収束（p, q が小さい）の比較', desc: 'p = 0.1, q = 0.1 では公比 r = 0.8 となり、n = 15 でも初期状態の影響が残る。', action: '遅い収束 r = 0.8 を観察', params: { p: 0.1, q: 0.1, n: 10 } }
+      ]
+    }
+  });
+
+  R.registerDoc('cubic_tangents', {
+    guide: {
+      pattern: '点 (a, b) から 3次曲線 y = k(x^{3} − 3x) に引ける[[接線の本数]]を、接点の x 座標 t の 3次方程式の実数解の個数へ帰着せよ。',
+      triggers: [
+        { label: '3本領域 (a=1.2, b=0.5)', params: { a: 1.2, b: 0.5, k: 1.0 } },
+        { label: '変曲点接線上 (2本)', params: { a: 1.0, b: -3.0, k: 1.0 } },
+        { label: '1本領域 (a=0.5, b=3.0)', params: { a: 0.5, b: 3.0, k: 1.0 } }
+      ],
+      steps: [
+        '接点を (t, f(t)) とおき、接線 y − f(t) = f′(t)(x − t) が点 (a, b) を通る条件を立てる。',
+        't の 3次方程式 h(t) = 2t^{3} − 3at^{2} + 3a + \\frac{b}{k} = 0 の異なる実数解の個数がそのまま[[接線の本数]]になる。',
+        '極値積 h(0)·h(a) の符号を調べると、曲線自身と[[変曲点]]の接線が 1本／2本／3本 の境界線になる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[接線の本数]]', text: '3次曲線では異なる接点どうしが同じ接線を共有しないため、「接点の個数＝接線の本数」が厳密に成り立つ。' },
+        { sym: '境界線 2 本', text: '3次曲線自身 y = k(x^{3} − 3x) と、[[変曲点]]における接線 y = −3kx が領域を分割する。' }
+      ],
+      essence: '点 (a, b) から引ける接線の本数は「接線の方程式に (a, b) を代入した t の 3次方程式がいくつ実数解をもつか」という純粋な代数の問題に変換できます。極値が t = 0 と t = a に現れるため、極大値と極小値の積 h(0)·h(a) の符号を見るだけで、空間全体が 1本・2本・3本 の領域へ鮮やかに分かれます。',
+      proof: {
+        title: '図解証明：極値積 h(0)·h(a) と接線本数領域',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="24" y1="70" x2="296" y2="70" stroke="#808B99" stroke-width="1"/><line x1="160" y1="14" x2="160" y2="128" stroke="#808B99" stroke-width="1"/><g data-hl="curv"><path d="M 88 124 C 118 22 142 46 160 70 C 178 94 202 118 232 16" fill="none" stroke="#0B7A9E" stroke-width="2.2"/><text x="236" y="28" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">曲線 y=f(x)</text></g><g data-hl="inf"><line x1="94" y1="16" x2="226" y2="124" stroke="#B87B18" stroke-width="1.8" stroke-dasharray="5 3"/><circle cx="160" cy="70" r="4" fill="#B87B18"/><text x="218" y="114" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">変曲点接線</text></g><g data-hl="reg"><circle cx="206" cy="58" r="4.5" fill="#D64527"/><text x="216" y="62" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">3本領域</text><text x="40" y="42" font-family="monospace" font-size="10" fill="#5A6370">1本領域</text></g></svg>',
+        steps: [
+          { label: '1. 曲線自身が第1境界', hl: 'curv', math: 'h(a) = 0 \\iff b = k(a^{3} - 3a)', note: '点 P が曲線上にあるとき t = a が重解になり本数が切り替わる。' },
+          { label: '2. 変曲点接線が第2境界', hl: 'inf', math: 'h(0) = 0 \\iff b = -3ka', note: '点 P が変曲点の接線上にあるとき t = 0 が重解になる。' },
+          { label: '3. 極値積で本数確定', hl: 'reg', math: 'h(0)\\cdot h(a) < 0 \\iff 3本', note: '2本の境界線に挟まれた領域では実数解が3個になり接線が3本引ける。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 変曲点 (0, 0) 上でも「境界線だから 2 本」と数えてしまう', ok: '○ 変曲点では 3重解 t = 0 になるため、接線は 2 本ではなく 1 本のみ。' },
+        { ng: '× 4次曲線などでも無条件に「接点の個数＝接線の本数」としてしまう', ok: '○ 4次曲線には二重接線があり得る。3次曲線だから 1対1 対応が成り立つことを答案で一言触れる。' }
+      ],
+      apply: [
+        { title: '3本領域で3本の接線を同時表示', desc: 'a = 1.2, b = 0.5 は曲線と変曲点接線の間にあり、3つの接点へ朱色の接線が伸びる。', action: '3本領域を確認する', params: { a: 1.2, b: 0.5, k: 1.0 } },
+        { title: '変曲点接線上の臨界（ちょうど2本）', desc: 'a = 1.0, b = −3.0 にすると接点のうち2つが重なり、接線がちょうど2本になる。', action: '境界の2本を確認', params: { a: 1.0, b: -3.0, k: 1.0 } }
+      ]
+    }
+  });
+
 })(window);
