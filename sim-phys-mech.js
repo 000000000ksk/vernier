@@ -456,8 +456,8 @@
 
       ctx.font = '700 11px "JetBrains Mono", monospace';
       ctx.fillStyle = pal.inkSoft;
-      ctx.fillText('BEFORE', b1.x - 110, b1.y + 4);
-      ctx.fillText('AFTER', a1.x - 165, a1.y + 4);
+      ctx.fillText('BEFORE', Math.max(12, b1.x - 110), b1.y - 20);
+      ctx.fillText('AFTER', Math.max(12, a1.x - 165), a1.y - 20);
       ctx.fillStyle = pal.ink;
       ctx.fillText('K₁/K₀ = ' + fmtNum((K1 / K0) * 100, 1) + '%　(LOSS: ' + fmtNum((1 - K1 / K0) * 100, 1) + '%)', barX, barY - 6);
       ctx.restore();

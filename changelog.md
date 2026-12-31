@@ -1,5 +1,12 @@
 # VERNIER Changelog
 
+## v1.1.0 (2026-12-31) — Phase 1: 後半20単元の品質底上げ・全42単元均一化
+- **図解証明SVGの高密度化 (`doc-math-ia/iib/iiic.js`, `doc-phys-mech/wave-thermo/em-atom.js`)**: Step F（数学10単元）・Step G（物理10単元）の計20単元の図解SVGをすべて再設計。補助線・矢印・寸法ラベル・色分けレイヤーを初期22単元並みの密度へ引き上げ、`volume_rot` / `heat_engine` / `standing_wave` で重複していた `data-hl` をステップ固有IDへ分離。
+- **落とし穴・盤面実験の拡充統一**: 全20単元の「よくある落とし穴（`pitfalls`）」を 2件構成＋`×` / `○` 統一記法へ拡充し、「盤面実験（`apply`）」も全20単元で標準ケース vs 臨界・例外ケースの 2件構成へ統一（全パラメータのキー・範囲を自動検証済み）。
+- **スマホ縦画面ラベル見切れ修正 (`sim-phys-mech.js`)**: `collision_e` の `BEFORE` / `AFTER` ラベルが幅 340px 縦画面で左端に見切れる問題を修正。
+- **自動検証ゲート**: 全42単元の HTML 出力 `undefined`/`NaN`/未変換LaTeX 0件、全20単元の `data-hl` 重複・欠損 0件、`pitfalls >= 2` / `apply >= 2` / `apply.params` 範囲内 100%、全42単元 2D/3D 描画 `NaN: 0` を確認。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v1100`（全24フラットファイル）へ更新、Android 版を `versionCode = 15` / `versionName = "1.1.0"` / `cacheEpoch = 15` へ更新。
+
 ## v1.0.1 (2026-12-31) — 解説モーダル20単元スキーマ完全修正・二重防御・HTML自動検証ゲート
 - **追加20単元の解説スキーマ完全補完 (`doc-math-ia/iib/iiic.js`, `doc-phys-mech/wave-thermo/em-atom.js`)**: Step F（高校数学10単元）および Step G（高校物理10単元）の計20単元で `basics` を `sym`/`text` へ統一し、欠落していた `essence`（02 概念の本質）、`proof.title`（03 図解見出し）、`proof.steps[].label`（ステップボタン名）、`apply[].title` / `apply[].action`（05 応用見出し・実験ボタン名）をすべて単元固有の内容で補完。
 - **描画層の防御フォールバック＆ハイライト厳密化 (`app.js`)**: `buildLessonInnerHtml` / `renderProofHtml` に `b.sym || b.term`・`st.label`・`ap.title || ap.head`・`ap.action` のフォールバックと空セクション非表示ガードを追加。`bindProofHighlight` の `data-hl` 判定を配列／文字列両対応の完全一致へ改善。

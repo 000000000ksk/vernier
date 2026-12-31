@@ -160,7 +160,7 @@
       essence: '直接極限を計算できない関数や激しく振動する関数でも、上下から押さえ込む2つの単純な関数（包絡線）が同じ極限値へ収束するなら、間に挟まれた関数も逃げ場を失って同じ値に収束します。sin x / x → 1 は単位円上の「三角形＜扇形＜外接三角形」の面積比較そのものです。',
       proof: {
         title: '図解証明：面積不等式からはさみうちへ',
-        svg: '<svg viewBox="0 0 300 115"><line data-hl="hi" x1="30" y1="25" x2="270" y2="25" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 3"/><path data-hl="lo" d="M 30 95 Q 150 25 270 95" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 3"/><path data-hl="mid" d="M 30 62 Q 150 25 270 62" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><circle data-hl="lim" cx="150" cy="25" r="4.5" fill="var(--bg-stage)" stroke="var(--accent-vermilion)" stroke-width="2"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="28" y1="116" x2="292" y2="116" stroke="#808B99" stroke-width="1"/><line x1="56" y1="16" x2="56" y2="128" stroke="#808B99" stroke-width="1"/><g data-hl="hi"><line x1="56" y1="36" x2="276" y2="36" stroke="#0B7A9E" stroke-width="1.8" stroke-dasharray="5 3"/><text x="234" y="29" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">上界 y = 1</text></g><g data-hl="lo"><path d="M 56 36 Q 168 42 276 112" fill="none" stroke="#B87B18" stroke-width="1.8" stroke-dasharray="5 3"/><text x="218" y="106" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">下界 y = cos x</text></g><g data-hl="mid"><path d="M 56 36 Q 168 40 276 80" fill="none" stroke="#D64527" stroke-width="2.2"/><text x="210" y="64" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">sin x / x</text></g><g data-hl="lim"><circle cx="56" cy="36" r="5" fill="#F4F2EC" stroke="#D64527" stroke-width="2.2"/><text x="66" y="28" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">(0, 1) へ収束</text></g></svg>',
         steps: [
           { label: '1. 面積の大小関係', hl: 'hi', math: '\\sin x < x < \\tan x \\quad (0 < x < \\frac{π}{2})', note: '三角形＜扇形＜外接三角形の面積不等式。' },
           { label: '2. 上下の包絡線を導出', hl: 'lo', math: '\\cos x < \\frac{\\sin x}{x} < 1', note: '逆数をとって sin x を掛けると上下の包絡線が得られる。' },
@@ -168,10 +168,12 @@
         ]
       },
       pitfalls: [
-        { ng: 'sin(x)/x → 1 を度数法（°）の x にもそのまま使ってしまう', ok: '必ず[[弧度法]]（ラジアン）でのみ成り立つ。度数法では \\frac{π}{180} が掛かる。' }
+        { ng: '× x → 0 で sin(1/x) の極限が存在すると誤認し、掛け算を分解してしまう', ok: '○ sin(ω/x) 単体は振動して収束しない。|sin(ω/x)| ≤ 1 で上下を −|x| と +|x| に挟んでから 0 へ飛ばす。' },
+        { ng: '× 度数法（deg）のまま sin x / x → 1 を使ってしまう', ok: '○ 扇形の面積公式 \\frac{1}{2}r²x は弧度法（ラジアン）専用の公式。角度は必ずラジアンで扱う。' }
       ],
       apply: [
-        { title: '激しく振動しても 0 へ収束する確認', desc: 'mode = 1 にして ω を上げても上下の直線 ±|x| に挟まれて 0 へ収束する。', action: '振動収束モードで実験', params: { x: 0.15, w: 6, mode: 1 } }
+        { title: '激しく振動しても 0 へ収束する確認', desc: 'mode = 1 にして ω を上げても上下の直線 ±|x| に挟まれて 0 へ収束する。', action: '振動収束モードで実験', params: { x: 0.15, w: 6, mode: 1 } },
+        { title: 'x → 0 での cos x と 1 の合流を確認', desc: 'mode = 0 で x = 0.08 まで近づけると、下界 cos x と sin x / x と上界 1 がほぼ 1 点に重なる。', action: 'x = 0.08 で収束を確認', params: { x: 0.08, w: 3, mode: 0 } }
       ]
     },
     quizzes: [
@@ -208,7 +210,7 @@
       essence: 'y = f(x) の形に解けない複雑な軌道でも、時刻 t を媒介変数にとれば位置 (x(t), y(t)) と速度ベクトル (x′(t), y′(t)) を独立に追跡できます。サイクロイドは車輪の並進と回転の合成、リサージュ図形は直交2方向の単振動の合成として幾何学的に理解できます。',
       proof: {
         title: '図解証明：サイクロイドの軌跡・速度・弧長',
-        svg: '<svg viewBox="0 0 300 110"><path data-hl="arc" d="M 30 92 Q 150 -10 270 92" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><circle data-hl="whl" cx="150" cy="60" r="32" fill="none" stroke="var(--accent-amber)" stroke-width="1.6"/><line data-hl="vel" x1="150" y1="28" x2="215" y2="28" stroke="var(--accent-vermilion)" stroke-width="2.4"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="112" x2="300" y2="112" stroke="#808B99" stroke-width="1.2"/><g data-hl="arc"><path d="M 30 112 C 62 112 96 28 160 28 C 224 28 258 112 290 112" fill="rgba(214,69,39,0.08)" stroke="#D64527" stroke-width="2.2"/><text x="160" y="18" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">1アーチ弧長 L = 8r</text></g><g data-hl="whl"><circle cx="118" cy="70" r="42" fill="rgba(11,122,158,0.10)" stroke="#0B7A9E" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="118" cy="70" r="2.5" fill="#0B7A9E"/><line x1="118" y1="70" x2="88" y2="41" stroke="#0B7A9E" stroke-width="1.5"/><text x="124" y="76" font-family="monospace" font-size="9.5" fill="#0B7A9E">半径 r</text></g><g data-hl="vel"><circle cx="88" cy="41" r="4" fill="#B87B18"/><line x1="88" y1="41" x2="132" y2="23" stroke="#B87B18" stroke-width="2.2"/><polygon points="134,22 125,21 128,28" fill="#B87B18"/><text x="136" y="34" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">速度 (x′, y′)</text></g></svg>',
         steps: [
           { label: '1. 転がる円と定点の軌跡', hl: 'whl', math: 'x = r(t - \\sin t),\\quad y = r(1 - \\cos t)', note: '半径 r の円が角度 t だけ滑らずに転がった定点の軌跡。' },
           { label: '2. 接線方向の速度ベクトル', hl: 'vel', math: 'x′(t) = r(1 - \\cos t),\\quad y′(t) = r\\sin t', note: '最高点 t = π では x′ = 2r, y′ = 0 で水平に最速通過する。' },
@@ -216,10 +218,12 @@
         ]
       },
       pitfalls: [
-        { ng: 'サイクロイドの尖点 t = 0, 2π で傾きを計算しようとして 0/0 になる', ok: '尖点では x′(t) = y′(t) = 0 となり一瞬停止して向きが反転する。' }
+        { ng: '× 弧長積分で √(x′² + y′²) の 2 乗や平方根を落としてしまう', ok: '○ 速さは √((x′)² + (y′)²) = 2r|sin(t/2)|。半角の公式で根号を外してから積分する。' },
+        { ng: '× サイクロイドの尖点（t = 0, 2π）で速度が最大だと勘違いする', ok: '○ 接地する尖点では x′ = y′ = 0 で瞬間的に静止し、最高点 t = π で速さ 2r の最大値をとる。' }
       ],
       apply: [
-        { title: 'リサージュ図形 k=3 の閉ループ観察', desc: 'k = 3 にして周波数比 1:3 の美しい閉曲線と速度ベクトルを確認する。', action: 'リサージュ k = 3 を観察', params: { t: 2.0, r: 1.0, k: 3 } }
+        { title: 'リサージュ図形 k=3 の閉ループ観察', desc: 'k = 3 にして周波数比 1:3 の美しい閉曲線と速度ベクトルを確認する。', action: 'リサージュ k = 3 を観察', params: { t: 2.0, r: 1.0, k: 3 } },
+        { title: 'サイクロイド最高点 t = π の水平最速通過', desc: 'k = 0・t = 3.14 にすると速度ベクトルが完全に水平右向き（大きさ 2r）になる。', action: '最高点 t = π を確認', params: { t: 3.14, r: 1.2, k: 0 } }
       ]
     },
     quizzes: [
@@ -256,18 +260,20 @@
       essence: '立体の体積は「切り口の断面積 S(x) × 極小の厚み dx」を区間全体で足し合わせたリーマン和の極限です。x 軸まわりの回転体では各位置 x の断面が必ず半径 y = f(x) の円になるため、S(x) = πy² を積分するだけで任意の回転体の体積が求まります。',
       proof: {
         title: '図解証明：円盤スライス法と体積積分',
-        svg: '<svg viewBox="0 0 300 115"><ellipse data-hl="disk" cx="170" cy="58" rx="14" ry="38" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="2"/><path data-hl="prof" d="M 45 58 Q 130 18 250 14 M 45 58 Q 130 98 250 102" fill="none" stroke="var(--accent-vermilion)" stroke-width="2.2"/><line x1="25" y1="58" x2="275" y2="58" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="26" y1="74" x2="294" y2="74" stroke="#808B99" stroke-width="1.2" stroke-dasharray="4 3"/><g data-hl="prof"><path d="M 46 74 Q 110 24 236 22" fill="none" stroke="#0B7A9E" stroke-width="2.2"/><path d="M 46 74 Q 110 124 236 126" fill="none" stroke="#0B7A9E" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="154" y1="74" x2="154" y2="30" stroke="#0B7A9E" stroke-width="1.6"/><text x="160" y="54" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">r(x)=y</text></g><g data-hl="disk"><ellipse cx="154" cy="74" rx="14" ry="44" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="1.8"/><ellipse cx="168" cy="74" rx="14" ry="45" fill="rgba(214,69,39,0.10)" stroke="#D64527" stroke-width="1.2" stroke-dasharray="3 2"/><text x="150" y="132" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">dV = πy² dx</text></g><g data-hl="sum"><ellipse cx="236" cy="74" rx="16" ry="52" fill="rgba(184,123,24,0.14)" stroke="#B87B18" stroke-width="1.6"/><text x="260" y="64" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">∫₀ᵇ dV</text><text x="260" y="78" font-family="monospace" font-size="9" fill="#B87B18">全区間和</text></g></svg>',
         steps: [
           { label: '1. 回転半径 r(x) を読む', hl: 'prof', math: 'r(x) = a\\sqrt{x}', note: 'x における回転半径は曲線高さ y そのもの。' },
           { label: '2. 薄い円盤の体積 dV', hl: 'disk', math: 'dV = π{r(x)}^{2} dx = πa^{2}x dx', note: '厚さ dx の薄い円盤1枚の体積。' },
-          { label: '3. 全区間で積分して確定', hl: 'disk', math: 'V = π\\int_{0}^{b} a^{2}x dx = \\frac{1}{2}πa^{2}b^{2}', note: '全区間で足し合わせて体積が確定する。' }
+          { label: '3. 全区間で積分して確定', hl: 'sum', math: 'V = π\\int_{0}^{b} a^{2}x dx = \\frac{1}{2}πa^{2}b^{2}', note: '全区間で足し合わせて体積が確定する。' }
         ]
       },
       pitfalls: [
-        { ng: '2曲線で囲まれた領域を回転するとき (f(x) − g(x))^{2} を積分してしまう', ok: '外側円盤から内側円盤を引くので {f(x)}^{2} − {g(x)}^{2} が正しい。' }
+        { ng: '× 体積公式の π を掛け忘れたり、y ではなく y² にするのを忘れる', ok: '○ 断面積は円の面積 S(x) = πr² = πy²。必ず「π × 半径² × 厚さ dx」の次元を確認する。' },
+        { ng: '× 回転軸が x 軸以外（例：y = c）のときもそのまま y² を積分してしまう', ok: '○ 回転半径は「回転軸から曲線までの距離 |y − c|」なので、π∫(y − c)² dx に置き換える。' }
       ],
       apply: [
-        { title: '3D 視点で円盤スライスを回転観察', desc: '3D ボタンを押し、分割数 n を 6 → 28 へ増やして積分の収束を体感する。', action: '3D 円盤スライスを観察', params: { a: 1.2, b: 3.5, n: 24 } }
+        { title: '3D 視点で円盤スライスを回転観察', desc: '3D ボタンを押し、分割数 n を 6 → 28 へ増やして積分の収束を体感する。', action: '3D 円盤スライスを観察', params: { a: 1.2, b: 3.5, n: 24 } },
+        { title: '粗い分割 n = 5 と細分割の誤差比較', desc: '分割数 n = 5 に落とすと階段状の円盤の段差と真の体積とのリーマン誤差がはっきり見える。', action: '粗分割 n = 5 で誤差比較', params: { a: 1.1, b: 3.5, n: 5 } }
       ]
     },
     quizzes: [
@@ -305,7 +311,7 @@
       essence: '楕円・放物線・双曲線は別々の図形ではなく、「定点（焦点 F）からの距離 PF と定直線（準線）からの距離 PH の比 e = PF/PH（離心率）」という単一の法則から生まれます。e が 1 を跨ぐ瞬間に閉じた楕円が開いて双曲線へ相転移します。',
       proof: {
         title: '図解証明：焦点・準線比と統一極方程式',
-        svg: '<svg viewBox="0 0 300 115"><line data-hl="dir" x1="55" y1="12" x2="55" y2="103" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 3"/><ellipse data-hl="curv" cx="170" cy="58" rx="75" ry="42" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2"/><circle data-hl="foc" cx="125" cy="58" r="4" fill="var(--accent-vermilion)"/><line data-hl="ratio" x1="125" y1="58" x2="185" y2="20" stroke="var(--accent-vermilion)" stroke-width="1.8"/><line data-hl="ratio" x1="55" y1="20" x2="185" y2="20" stroke="var(--accent-amber)" stroke-width="1.8"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="dir"><line x1="56" y1="16" x2="56" y2="126" stroke="#0B7A9E" stroke-width="2" stroke-dasharray="5 3"/><text x="24" y="28" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">準線</text><text x="20" y="40" font-family="monospace" font-size="9" fill="#0B7A9E">x=−p</text><line x1="56" y1="54" x2="178" y2="54" stroke="#0B7A9E" stroke-width="1.6"/><text x="114" y="48" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">PH</text></g><g data-hl="curv"><ellipse cx="164" cy="76" rx="76" ry="44" fill="rgba(184,123,24,0.08)" stroke="#5A6370" stroke-width="1.6"/></g><g data-hl="foc"><circle cx="118" cy="76" r="4" fill="#D64527"/><line x1="118" y1="76" x2="178" y2="54" stroke="#D64527" stroke-width="1.8"/><text x="110" y="92" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">焦点 F</text><text x="148" y="74" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">PF=r</text></g><g data-hl="ratio"><circle cx="178" cy="54" r="4.5" fill="#B87B18"/><text x="186" y="50" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">P</text><text x="246" y="54" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">PF/PH = e</text><text x="246" y="68" font-family="monospace" font-size="9" fill="#5A6370">e&lt;1 楕円</text><text x="246" y="80" font-family="monospace" font-size="9" fill="#5A6370">e=1 放物線</text><text x="246" y="92" font-family="monospace" font-size="9" fill="#5A6370">e&gt;1 双曲線</text></g></svg>',
         steps: [
           { label: '1. 焦点からの距離 PF', hl: 'foc', math: 'PF = r', note: '焦点 F（原点）から点 P までの距離。' },
           { label: '2. 準線からの距離 PH', hl: 'dir', math: 'PH = p + r\\cos θ', note: '準線 x = −p から点 P までの水平距離。' },
@@ -313,10 +319,12 @@
         ]
       },
       pitfalls: [
-        { ng: '楕円と双曲線の標準形の符号（＋と−）を取り違える', ok: '楕円は距離の和が一定（＋）、双曲線は距離の差が一定（−）。' }
+        { ng: '× e = PF / PH の分子と分母を逆にして楕円と双曲線を取り違える', ok: '○ 「焦点からの距離 ÷ 準線からの距離 = e」。e < 1 なら焦点に引き寄せられて閉じ（楕円）、e > 1 で開く（双曲線）。' },
+        { ng: '× 双曲線（e > 1）で分母 1 − e cos θ = 0 となる漸近線方向を見落とす', ok: '○ cos θ = 1/e が漸近線の方向角であり、r が発散して第2枝へ切り替わる境界になる。' }
       ],
       apply: [
-        { title: 'e = 1 の臨界相転移を体感', desc: 'e を 0.9 → 1.0 → 1.1 と動かすと閉曲線が開き、反対側に第2枝が現れる。', action: 'e = 1 の相転移を観察', params: { e: 1.0, p: 1.8, deg: 60 } }
+        { title: 'e = 1 の臨界相転移を体感', desc: 'e を 0.9 → 1.0 → 1.1 と動かすと閉曲線が開き、反対側に第2枝が現れる。', action: 'e = 1 の相転移を観察', params: { e: 1.0, p: 1.8, deg: 60 } },
+        { title: '双曲線 e = 1.45 の第2枝と漸近線方向', desc: 'e = 1.45 に上げると曲線が2つの枝に分かれ、cos θ = 1/e 付近で r が急発散する様子が見える。', action: '双曲線 e = 1.45 で実験', params: { e: 1.45, p: 1.6, deg: 30 } }
       ]
     },
     quizzes: [
@@ -353,7 +361,7 @@
       essence: '3次元空間の平面は「1つの基準点と、平面に垂直な法線ベクトル n = (a, b, c)」だけで一意に決まります。点 P から平面へ下ろした垂線 PH は法線ベクトル n と平行なので、内積による正射影の長さをとるだけで点と平面の最短距離の公式がそのまま得られます。',
       proof: {
         title: '図解証明：法線ベクトルと点・平面の距離',
-        svg: '<svg viewBox="0 0 300 115"><polygon data-hl="pl" points="40,85 210,95 265,55 95,45" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><line data-hl="perp" x1="155" y1="16" x2="155" y2="70" stroke="var(--accent-vermilion)" stroke-width="2.2" stroke-dasharray="4 3"/><line data-hl="norm" x1="95" y1="70" x2="95" y2="30" stroke="var(--accent-amber)" stroke-width="2.2"/><circle cx="155" cy="16" r="4" fill="var(--accent-vermilion)"/><circle cx="155" cy="70" r="3.5" fill="var(--accent-cyan)"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="pl"><polygon points="36,104 116,66 286,78 206,118" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.8"/><text x="218" y="106" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">ax+by+cz=d</text></g><g data-hl="norm"><line x1="126" y1="88" x2="126" y2="28" stroke="#B87B18" stroke-width="2.2"/><polygon points="126,22 122,31 130,31" fill="#B87B18"/><rect x="126" y="78" width="10" height="10" fill="none" stroke="#B87B18" stroke-width="1.2"/><text x="80" y="42" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">法線 n</text></g><g data-hl="perp"><circle cx="196" cy="28" r="4.5" fill="#D64527"/><circle cx="196" cy="92" r="3.5" fill="#1B1F24"/><line x1="196" y1="28" x2="196" y2="92" stroke="#D64527" stroke-width="2" stroke-dasharray="4 2"/><rect x="196" y="82" width="10" height="10" fill="none" stroke="#D64527" stroke-width="1.2"/><text x="206" y="32" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">P(x₀,y₀,z₀)</text><text x="206" y="64" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">距離 h</text><text x="206" y="96" font-family="monospace" font-size="10" fill="#1B1F24">垂線の足 H</text></g></svg>',
         steps: [
           { label: '1. 法線との内積 0 で平面', hl: 'pl', math: '\\vec{n}·(\\vec{x} - \\vec{x}_{1}) = 0 \\iff ax + by + cz = d', note: '平面上の任意のベクトルと法線ベクトルの内積が 0。' },
           { label: '2. 垂線 PH は法線と平行', hl: 'norm', math: '\\vec{PH} = -t\\vec{n}', note: '垂線 PH は法線ベクトルと平行。' },
@@ -361,10 +369,12 @@
         ]
       },
       pitfalls: [
-        { ng: '空間で ax + by + cz = d を直線の方程式と勘違いする', ok: '3次元空間では1次方程式1本が「平面」を表し、直線は2平面の交線（または媒介変数）で表す。' }
+        { ng: '× 点と平面の距離の分母を法線の大きさ √(a²+b²+c²) ではなく 2 乗のまま割ってしまう', ok: '○ 単位法線ベクトルを作るため、必ず平方根 √(a²+b²+c²) で割る。' },
+        { ng: '× ax + by + cz = d の定数項 d の移項符号（−d か +d か）を誤る', ok: '○ 右辺を 0 にした ax + by + cz − d = 0 へ点 P の座標を代入して絶対値をとる。' }
       ],
       apply: [
-        { title: '3D で法線ベクトルと垂線 PH の平行を確認', desc: '3D 視点で盤面を回し、nx・ny を変えても PH が常に法線 n と平行なまま動くことを確認する。', action: '3D で法線と垂線を観察', params: { nx: 0.6, ny: -0.4, d: 0.5 } }
+        { title: '3D で法線ベクトルと垂線 PH の平行を確認', desc: '3D 視点で盤面を回し、nx・ny を変えても PH が常に法線 n と平行なまま動くことを確認する。', action: '3D で法線と垂線を観察', params: { nx: 0.6, ny: -0.4, d: 0.5 } },
+        { title: '平面を急傾斜させて最短距離 h の変化を確認', desc: 'nx = 1.2, ny = −0.9, d = 1.4 にすると平面が大きく傾き、垂線の足 H が斜めに移動する。', action: '急傾斜平面で観察する', params: { nx: 1.2, ny: -0.9, d: 1.4 } }
       ]
     },
     quizzes: [

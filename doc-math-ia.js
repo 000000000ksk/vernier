@@ -211,7 +211,7 @@
       essence: '三角形の3辺と3角は互いに独立ではなく、余弦定理（ピタゴラスの定理の一般化）と正弦定理（外接円の直径 2R との比例）という2本の幾何学法則で強く結びついています。面積 S を「2辺挟角」と「内接円による3分割」の2通りで表せば、外接円半径 R も内接円半径 r もすべて同じ図形から一気に決まります。',
       proof: {
         title: '図解証明：余弦定理・外接円 2R・内接円 r の連動',
-        svg: '<svg viewBox="0 0 300 130"><circle data-hl="R" cx="150" cy="68" r="52" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 3"/><polygon data-hl="tri" points="108,96 200,96 140,22" fill="var(--accent-vermilion-soft)" stroke="var(--ink)" stroke-width="1.8"/><circle data-hl="r" cx="148" cy="74" r="22" fill="none" stroke="var(--accent-cyan)" stroke-width="1.8"/><text x="100" y="108" font-size="10" fill="var(--ink)">C</text><text x="204" y="108" font-size="10" fill="var(--ink)">A</text><text x="136" y="16" font-size="10" fill="var(--ink)">B</text></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="R"><circle cx="152" cy="74" r="54" fill="rgba(184,123,24,0.06)" stroke="#B87B18" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="152" cy="74" r="2.5" fill="#B87B18"/><line x1="152" y1="74" x2="202" y2="95" stroke="#B87B18" stroke-width="1.3" stroke-dasharray="3 2"/><text x="184" y="80" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">R</text><text x="216" y="34" font-family="monospace" font-size="9.5" fill="#B87B18">外接円 2R=c/sinC</text></g><g data-hl="tri"><polygon points="104,102 202,95 144,21" fill="rgba(214,69,39,0.10)" stroke="#1B1F24" stroke-width="1.8"/><path d="M 118 101 A 15 15 0 0 0 112 89" fill="none" stroke="#D64527" stroke-width="1.5"/><text x="94" y="114" font-family="monospace" font-size="11" fill="#D64527" font-weight="700">C</text><text x="208" y="106" font-family="monospace" font-size="11" fill="#1B1F24">A</text><text x="140" y="14" font-family="monospace" font-size="11" fill="#1B1F24">B</text><text x="114" y="58" font-family="monospace" font-size="10" fill="#5A6370">a</text><text x="150" y="112" font-family="monospace" font-size="10" fill="#5A6370">b</text><text x="179" y="56" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">c</text></g><g data-hl="r"><circle cx="147" cy="76" r="23" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.7"/><circle cx="147" cy="76" r="2.2" fill="#0B7A9E"/><line x1="147" y1="76" x2="148" y2="99" stroke="#0B7A9E" stroke-width="1.4"/><text x="153" y="92" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">r</text><text x="216" y="122" font-family="monospace" font-size="9.5" fill="#0B7A9E">S=½r(a+b+c)</text></g></svg>',
         steps: [
           { label: '1. 余弦定理で対辺c', hl: 'tri', math: 'c^{2} = a^{2} + b^{2} - 2ab\\cos C', note: '2辺とその間の角から対辺 c を確定する。' },
           { label: '2. 正弦定理で外接円R', hl: 'R', math: 'R = \\frac{c}{2\\sin C}', note: '円周角の定理より弦 c に対する直径 2R が定まる。' },
@@ -219,7 +219,8 @@
         ]
       },
       pitfalls: [
-        { ng: 'sin C の値だけから角 C を1つに決めてしまう', ok: 'sin C = \\frac{1}{2} は 30° と 150° の2候補がある。鈍角の有無を必ず辺の長さで確認する。' }
+        { ng: '× sin C の値だけから角 C を 1 つに決め打ちしてしまう', ok: '○ sin C = \\frac{1}{2} は 30° と 150° の 2 候補がある。最大辺と他2辺の2乗和を比べて鈍角の有無を必ず確認する。' },
+        { ng: '× 外接円半径 R と内接円半径 r の公式を取り違える', ok: '○ 外接円は正弦定理 2R = \\frac{c}{\\sin C}、内接円は面積分割 S = \\frac{1}{2}r(a+b+c) から逆算する。' }
       ],
       apply: [
         { title: '直角三角形で外心が斜辺の中点に乗る確認', desc: 'C = 90° のとき 2R = c となり外接円の直径が斜辺に一致する。', action: 'C = 90° で確認する', params: { a: 3, b: 4, Cdeg: 90 } },
@@ -260,17 +261,19 @@
       essence: '条件付き確率 P(A|B) とは、全事象の面積 1 を見るのではなく「観測 B が起きた領域（真陽性＋偽陽性）」だけを新しい分母 100% とみなして、そのうち真陽性 A∩B が占める割合を読み直す操作です。事前確率 P(A) が極端に小さいと、偽陽性の母数が膨らむため直感と大きくズレます。',
       proof: {
         title: '図解証明：面積図で見る条件付き確率とベイズ更新',
-        svg: '<svg viewBox="0 0 300 120"><rect x="30" y="15" width="140" height="90" fill="none" stroke="var(--ink)" stroke-width="1.5"/><rect data-hl="tp" x="30" y="25" width="28" height="80" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.8"/><rect data-hl="fp" x="58" y="85" width="112" height="20" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="1.8"/><text x="34" y="68" font-size="10" fill="var(--accent-vermilion)">TP</text><text x="104" y="99" font-size="10" fill="var(--accent-amber)">FP</text></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="24" width="210" height="92" fill="rgba(90,99,112,0.05)" stroke="#1B1F24" stroke-width="1.5"/><line x1="88" y1="24" x2="88" y2="116" stroke="#808B99" stroke-width="1.1" stroke-dasharray="3 2"/><text x="61" y="16" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">P(A)</text><text x="166" y="16" text-anchor="middle" font-family="monospace" font-size="10" fill="#5A6370">P(Ā) = 1−P(A)</text><g data-hl="tp"><rect x="34" y="24" width="54" height="80" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="1.8"/><text x="61" y="62" text-anchor="middle" font-family="monospace" font-size="11" fill="#D64527" font-weight="700">TP</text><text x="61" y="76" text-anchor="middle" font-family="monospace" font-size="9" fill="#D64527">A∩B</text></g><g data-hl="fp"><rect x="88" y="88" width="156" height="28" fill="rgba(184,123,24,0.22)" stroke="#B87B18" stroke-width="1.6"/><text x="166" y="106" text-anchor="middle" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">FP（偽陽性 Ā∩B）</text><text x="252" y="70" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">P(A|B)=</text><text x="252" y="84" font-family="monospace" font-size="9.5" fill="#0B7A9E">TP/(TP+FP)</text></g></svg>',
         steps: [
           { label: '1. 真陽性 A∩B の面積', hl: 'tp', math: 'P(A\\cap B) = P(A)\\cdot P(B|A)', note: '真陽性（朱色の面積）。' },
           { label: '2. 陽性全体 B の面積', hl: 'fp', math: 'P(B) = P(A\\cap B) + P(\\bar{A}\\cap B)', note: '陽性全体の面積＝真陽性＋偽陽性（黄色の面積）。' }
         ]
       },
       pitfalls: [
-        { ng: 'P(B|A)=95% を見て「陽性なら95%病気だ」と混同する', ok: '事前確率 P(A) が低いと母数の大きい健常者からの偽陽性 FP が TP を上回る。' }
+        { ng: '× P(B|A) = 95% を見て「陽性なら 95% 病気だ」と逆条件を混同する', ok: '○ 事前確率 P(A) が低いと母数の大きい健常者からの偽陽性 FP が TP を上回り、P(A|B) は大幅に下がる。' },
+        { ng: '× 分母を全事象 1 のままにして P(A∩B) と P(A|B) を取り違える', ok: '○ 条件付き確率の分母は「条件 B が起きた全体（TP + FP）」へ絞り込む。' }
       ],
       apply: [
-        { title: 'ベースレート錯誤の体感', desc: '感度95%でも事前確率4%・偽陽性8%なら事後確率は33%程度に留まる。', action: 'ベースレート錯誤を実験', params: { prior: 0.04, sens: 0.95, fpr: 0.08 } }
+        { title: 'ベースレート錯誤の体感', desc: '感度95%でも事前確率4%・偽陽性8%なら事後確率は33%程度に留まる。', action: 'ベースレート錯誤を実験', params: { prior: 0.04, sens: 0.95, fpr: 0.08 } },
+        { title: '事前確率が高い集団でのベイズ更新', desc: '有病率 P(A) = 0.50 まで上げると偽陽性母数が減り、事後確率 P(A|B) が 90% 超へ急上昇する。', action: '高事前確率 50% で比較', params: { prior: 0.5, sens: 0.95, fpr: 0.08 } }
       ]
     },
     quizzes: [
@@ -307,7 +310,7 @@
       essence: '長方形 a×b から1辺 b の正方形を可能な限り切り取っても、残りの長方形 b×r をぴったり敷き詰められる最大正方形の1辺は変わりません。これが gcd(a, b) = gcd(b, r) の幾何学的な正体であり、割り算の式を逆に辿るだけで 1次不定方程式 ax + by = gcd(a, b) の特殊解が機械的に復元できます。',
       proof: {
         title: '図解証明：正方形の敷き詰めと互除法の原理',
-        svg: '<svg viewBox="0 0 300 110"><rect data-hl="sq1" x="20" y="15" width="80" height="80" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.8"/><rect data-hl="sq2" x="100" y="15" width="50" height="50" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><rect data-hl="sq3" x="100" y="65" width="30" height="30" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="1.8"/><text x="50" y="59" font-size="11" fill="var(--ink)">b×b</text><text x="115" y="44" font-size="10" fill="var(--ink)">r×r</text></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><rect x="28" y="20" width="184" height="104" fill="none" stroke="#1B1F24" stroke-width="1.6"/><g data-hl="sq1"><rect x="28" y="20" width="104" height="104" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.7"/><text x="80" y="76" text-anchor="middle" font-family="monospace" font-size="12" fill="#0B7A9E" font-weight="700">b × b</text><text x="80" y="14" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E">b</text><text x="16" y="76" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#1B1F24">b</text></g><g data-hl="sq2"><rect x="132" y="20" width="80" height="80" fill="rgba(214,69,39,0.16)" stroke="#D64527" stroke-width="1.6"/><text x="172" y="64" text-anchor="middle" font-family="monospace" font-size="11" fill="#D64527" font-weight="700">r₁ × r₁</text><text x="172" y="14" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527">r₁ = a−bq</text></g><g data-hl="sq3"><rect x="132" y="100" width="24" height="24" fill="rgba(184,123,24,0.32)" stroke="#B87B18" stroke-width="1.6"/><rect x="156" y="100" width="24" height="24" fill="rgba(184,123,24,0.20)" stroke="#B87B18" stroke-width="1.2"/><rect x="180" y="100" width="24" height="24" fill="rgba(184,123,24,0.20)" stroke="#B87B18" stroke-width="1.2"/><text x="224" y="62" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">最小正方形</text><text x="224" y="78" font-family="monospace" font-size="10" fill="#B87B18">= gcd(a, b)</text><text x="224" y="108" font-family="monospace" font-size="9.5" fill="#5A6370">r = 0 で停止</text></g></svg>',
         steps: [
           { label: '1. 正方形 b×b を切り取る', hl: 'sq1', math: 'a = b\\cdot q + r', note: '大きい長方形から1辺 b の正方形を可能な限り切り取る。' },
           { label: '2. 残り b×r で繰り返す', hl: 'sq2', math: 'gcd(a, b) = gcd(b, r)', note: '残った長方形 b×r を敷き詰められる最大正方形が元の長方形も敷き詰める。' },
@@ -315,10 +318,12 @@
         ]
       },
       pitfalls: [
-        { ng: 'ax + by = c で a, b が互いに素でないのにそのまま一般解を書いてしまう', ok: '両辺をまず gcd(a, b) で割って「互いに素」にしてから一般解を立てる。' }
+        { ng: '× ax + by = c の特殊解を 1 つ見つけただけで一般解の k の係数を忘れる', ok: '○ 互いに素なら (x − x₀) = bk, (y − y₀) = −ak のように係数がクロスして符号が逆になる。' },
+        { ng: '× c が gcd(a, b) の倍数か確認せず互除法を回し続ける', ok: '○ まず gcd(a, b) で c が割り切れるか確認し、割り切れなければ即「整数解なし」と判定する。' }
       ],
       apply: [
-        { title: '解が存在しないケースの確認', desc: '12x + 8y = 3 は左辺が必ず4の倍数になるため整数解をもたない。', action: '解なしの条件を確認', params: { a: 12, b: 8, c: 3 } }
+        { title: '解が存在しないケースの確認', desc: '12x + 8y = 3 は左辺が必ず4の倍数になるため整数解をもたない。', action: '解なしの条件を確認', params: { a: 12, b: 8, c: 3 } },
+        { title: '互いに素なペアで特殊解を逆算する', desc: 'a = 17, b = 11, c = 1 は gcd = 1 なので必ず整数解が存在し、タイル分割が 1×1 まで細分化される。', action: '互いに素 (17, 11) で実験', params: { a: 17, b: 11, c: 1 } }
       ]
     },
     quizzes: [

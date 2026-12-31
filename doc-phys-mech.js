@@ -335,17 +335,19 @@
       essence: '2体が衝突するとき、互いに及ぼし合う撃力は作用・反作用で必ず打ち消し合うため、外力が働かなければ反発係数 e の値によらず全運動量は厳密に保存されます。一方、力学的エネルギーは e < 1 のとき熱や音として失われ、e = 1 の弾性衝突のときだけ保存されます。',
       proof: {
         title: '図解証明：運動量保存則と跳ね返りの式',
-        svg: '<svg viewBox="0 0 300 105"><circle data-hl="m1" cx="70" cy="52" r="18" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="2"/><line data-hl="v1" x1="88" y1="52" x2="145" y2="52" stroke="var(--accent-cyan)" stroke-width="2.4"/><circle data-hl="m2" cx="205" cy="52" r="18" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="2"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="70" x2="300" y2="70" stroke="#808B99" stroke-width="1" stroke-dasharray="4 3"/><text x="24" y="24" font-family="monospace" font-size="9.5" fill="#5A6370">衝突前 BEFORE</text><text x="24" y="88" font-family="monospace" font-size="9.5" fill="#5A6370">衝突後 AFTER</text><g data-hl="m1"><circle cx="90" cy="46" r="16" fill="rgba(214,69,39,0.20)" stroke="#D64527" stroke-width="1.8"/><text x="90" y="50" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">m₁</text><circle cx="210" cy="46" r="16" fill="rgba(11,122,158,0.18)" stroke="#0B7A9E" stroke-width="1.8"/><text x="210" y="50" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">m₂</text><line x1="108" y1="46" x2="152" y2="46" stroke="#D64527" stroke-width="2"/><polygon points="156,46 148,42 148,50" fill="#D64527"/><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527">v₁</text></g><g data-hl="v1"><circle cx="118" cy="110" r="16" fill="rgba(214,69,39,0.14)" stroke="#D64527" stroke-width="1.6"/><text x="118" y="114" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527">m₁</text><circle cx="236" cy="110" r="16" fill="rgba(11,122,158,0.24)" stroke="#0B7A9E" stroke-width="1.8"/><text x="236" y="114" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">m₂</text><line x1="254" y1="110" x2="294" y2="110" stroke="#0B7A9E" stroke-width="2.2"/><polygon points="298,110 290,106 290,114" fill="#0B7A9E"/><text x="274" y="102" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">v₂′</text><text x="178" y="132" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">v₂′−v₁′ = e(v₁−v₂)</text></g></svg>',
         steps: [
           { label: '1. 運動量保存則（1本目）', hl: 'm1', math: 'm_{1}v_{1} + m_{2}v_{2} = m_{1}v_{1}′ + m_{2}v_{2}′', note: '運動量保存則（1本目）。' },
           { label: '2. 跳ね返りの式（2本目）', hl: 'v1', math: 'v_{2}′ - v_{1}′ = e(v_{1} - v_{2})', note: '跳ね返りの式（2本目）。マイナス符号に注意。' }
         ]
       },
       pitfalls: [
-        { ng: 'e < 1 の衝突で力学的エネルギー保存則をそのまま使ってしまう', ok: 'エネルギーが保存されるのは e = 1 のときだけ。基本は必ず運動量保存則＋e の式を使う。' }
+        { ng: '× e < 1 の非弾性衝突でも力学的エネルギー保存則を立ててしまう', ok: '○ 衝突で常に保存するのは運動量だけ。エネルギー保存が使えるのは e = 1（弾性衝突）のときだけ。' },
+        { ng: '× 跳ね返りの式で前後どちらにマイナスを付けるか符号を逆にする', ok: '○ 「遠ざかる相対速度 = e × 近づく相対速度」すなわち v₂′ − v₁′ = e(v₁ − v₂) で覚えれば符号ミスしない。' }
       ],
       apply: [
-        { title: '等質量・弾性衝突での完全速度交換', desc: 'm1 = 2, e = 1 にすると球1がピタリと停止し球2が v1 で飛び出す。', action: '等質量・弾性衝突を実験', params: { m1: 2, v1: 4, e: 1.0 } }
+        { title: '等質量・弾性衝突での完全速度交換', desc: 'm1 = 2, e = 1 にすると球1がピタリと停止し球2が v1 で飛び出す。', action: '等質量・弾性衝突を実験', params: { m1: 2, v1: 4, e: 1.0 } },
+        { title: '完全非弾性衝突 e = 0 の合体とエネルギー損失', desc: 'e = 0 にすると衝突後に2球が同じ速度で合体し、運動エネルギーの半分が熱・音として失われる。', action: '完全非弾性 e = 0 で実験', params: { m1: 2, v1: 4, e: 0 } }
       ]
     },
     quizzes: [
@@ -382,7 +384,7 @@
       essence: '大きさのある剛体が静止し続けるには、「水平・鉛直の力のつり合い」に加えて「回転しない（力のモーメントの和が 0）」が必要です。押す力 F を強めると垂直抗力 N の作用点は回転を防ぐ側へ移動し、作用点が底面の端に達した瞬間が「転倒」、摩擦が上限に達した瞬間が「滑り出し」です。',
       proof: {
         title: '図解証明：垂直抗力の作用点移動と転倒条件',
-        svg: '<svg viewBox="0 0 300 115"><rect data-hl="box" x="115" y="20" width="70" height="80" fill="var(--accent-cyan-soft)" stroke="var(--ink)" stroke-width="2"/><line data-hl="f" x1="55" y1="55" x2="115" y2="55" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line data-hl="n" x1="170" y1="100" x2="170" y2="62" stroke="var(--accent-amber)" stroke-width="2.4"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="24" y1="114" x2="296" y2="114" stroke="#5A6370" stroke-width="2"/><g data-hl="box"><rect x="116" y="34" width="84" height="80" fill="rgba(90,99,112,0.12)" stroke="#1B1F24" stroke-width="1.8"/><circle cx="158" cy="74" r="3.5" fill="#1B1F24"/><line x1="158" y1="74" x2="158" y2="108" stroke="#1B1F24" stroke-width="1.8"/><polygon points="158,113 154,105 162,105" fill="#1B1F24"/><text x="142" y="96" font-family="monospace" font-size="10" fill="#1B1F24" font-weight="700">mg</text></g><g data-hl="f"><line x1="64" y1="54" x2="112" y2="54" stroke="#D64527" stroke-width="2.2"/><polygon points="116,54 108,50 108,58" fill="#D64527"/><text x="64" y="46" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">外力 F (高さ h)</text><line x1="168" y1="114" x2="122" y2="114" stroke="#B87B18" stroke-width="2.4"/><polygon points="118,114 126,110 126,118" fill="#B87B18"/><text x="118" y="130" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">摩擦力 f</text></g><g data-hl="n"><line x1="194" y1="132" x2="194" y2="118" stroke="#0B7A9E" stroke-width="2.2"/><polygon points="194,114 190,122 198,122" fill="#0B7A9E"/><circle cx="200" cy="114" r="4" fill="#D64527"/><text x="206" y="106" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">N の作用点 x_N</text><text x="206" y="128" font-family="monospace" font-size="9" fill="#D64527">右端到達で転倒</text></g></svg>',
         steps: [
           { label: '1. 水平・鉛直のつり合い', hl: 'box', math: 'N = mg,\\quad f = F', note: '水平・鉛直方向の力のつり合い。' },
           { label: '2. モーメントで作用点 x_N', hl: 'f', math: 'F·h = N·x_{N} = mg·x_{N}', note: '重心の真下を基準にモーメントをつり合わせる。' },
@@ -390,10 +392,12 @@
         ]
       },
       pitfalls: [
-        { ng: '垂直抗力 N が常に底面の中央にはたらくと仮定してしまう', ok: '横力 F を受けて傾かないようにするため、N の作用点は押し進める方向へ移動する。' }
+        { ng: '× 垂直抗力 N は常に底面の中央（重心の真下）に働くと固定してしまう', ok: '○ 横から押すと回転を防ぐために N の作用点は押す向きへ移動し、右端 b に達した瞬間が転倒臨界になる。' },
+        { ng: '× 静止摩擦力 f をいつでも最大静止摩擦力 μN と置いてしまう', ok: '○ 滑り出すまでは f = F がつり合いの値。μN になるのは「滑り出す直前」の臨界条件だけ。' }
       ],
       apply: [
-        { title: '高い位置を押すと少ない力で倒れる確認', desc: 'h = 3.2m にすると F = 3.5N でも転倒条件を超える。', action: '高い位置 h = 3.2m で実験', params: { F: 3.5, h: 3.2, mu: 0.7 } }
+        { title: '高い位置を押すと少ない力で倒れる確認', desc: 'h = 3.2m にすると F = 3.5N でも転倒条件を超える。', action: '高い位置 h = 3.2m で実験', params: { F: 3.5, h: 3.2, mu: 0.7 } },
+        { title: '低い位置を押して「先滑り」を確認する', desc: 'h = 0.8m・μ = 0.35 にするとモーメントが小さく、倒れる前に底面が滑り出す。', action: '低位置 h = 0.8m で先滑り', params: { F: 6, h: 0.8, mu: 0.35 } }
       ]
     },
     quizzes: [
@@ -430,7 +434,7 @@
       essence: '万有引力は常に太陽の中心を向く中心力なので、惑星に働く力のモーメントは常に 0 となり、角運動量（面積速度）が厳密に保存されます。そのため太陽に近い近日点ほど速く、遠い遠日点ほど遅く公転し、さらに円軌道・楕円軌道を通じて周期の2乗が長半径の3乗に比例します。',
       proof: {
         title: '図解証明：近日点・遠日点の面積速度保存',
-        svg: '<svg viewBox="0 0 300 110"><ellipse data-hl="orb" cx="150" cy="55" rx="95" ry="42" fill="none" stroke="var(--accent-cyan)" stroke-width="2"/><circle data-hl="sun" cx="195" cy="55" r="7" fill="var(--accent-amber)"/><polygon data-hl="sec" points="195,55 245,55 238,34" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.6"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="orb"><ellipse cx="160" cy="70" rx="116" ry="50" fill="rgba(11,122,158,0.06)" stroke="#0B7A9E" stroke-width="1.8"/><line x1="44" y1="70" x2="276" y2="70" stroke="#808B99" stroke-width="1" stroke-dasharray="3 3"/><text x="24" y="64" font-family="monospace" font-size="9" fill="#D64527" font-weight="700">近日点</text><text x="278" y="64" font-family="monospace" font-size="9" fill="#0B7A9E">遠日点</text></g><g data-hl="sun"><circle cx="96" cy="70" r="8" fill="#B87B18"/><text x="96" y="92" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">太陽(焦点)</text><text x="68" y="64" font-family="monospace" font-size="9" fill="#D64527">r₁</text><text x="184" y="64" font-family="monospace" font-size="9" fill="#0B7A9E">r₂</text></g><g data-hl="sec"><path d="M 96 70 L 49 48 A 116 50 0 0 0 49 92 Z" fill="rgba(214,69,39,0.28)" stroke="#D64527" stroke-width="1.5"/><path d="M 96 70 L 274 61 A 116 50 0 0 1 274 79 Z" fill="rgba(184,123,24,0.24)" stroke="#B87B18" stroke-width="1.5"/><text x="160" y="133" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">同時間 Δt の掃引面積 S₁ = S₂（面積速度一定）</text></g></svg>',
         steps: [
           { label: '1. 近日点・遠日点の距離', hl: 'sun', math: 'r_{1} = a(1-e),\\quad r_{2} = a(1+e)', note: '近日点距離と遠日点距離。' },
           { label: '2. 面積速度一定の等式', hl: 'sec', math: '\\frac{1}{2}r_{1}v_{1} = \\frac{1}{2}r_{2}v_{2}', note: '近日点・遠日点での面積速度一定の式。' },
@@ -438,10 +442,12 @@
         ]
       },
       pitfalls: [
-        { ng: '楕円軌道の任意の位置で r₁v₁ = r₂v₂ と書いてしまう', ok: '一般の点では sin θ が掛かり \\frac{1}{2}rv\\sin θ となる。直交する近日点・遠日点のみ sin 90° = 1。' }
+        { ng: '× 任意の点でも面積速度を \\frac{1}{2}rv（sin θ 抜き）で計算してしまう', ok: '○ \\frac{1}{2}rv がそのまま使えるのは動径と速度が直交する近日点・遠日点のみ。一般の点では \\frac{1}{2}rv\\sinθ。' },
+        { ng: '× ケプラー第3法則 T²/a³ = 一定 の a を近日点距離や長軸 2a と取り違える', ok: '○ a は長軸の半分である「半長軸（長半径）」。楕円では a = \\frac{r₁ + r₂}{2} で求める。' }
       ],
       apply: [
-        { title: '近日点での急加速と掃引扇形', desc: 'deg = 0° と 180° を切り替えて同じ面積の扇形がどれだけ太く／長くなるか比較する。', action: '近日点の加速を観察する', params: { e: 0.65, deg: 0, a: 2.2 } }
+        { title: '近日点での急加速と掃引扇形', desc: 'deg = 0° と 180° を切り替えて同じ面積の扇形がどれだけ太く／長くなるか比較する。', action: '近日点の加速を観察する', params: { e: 0.65, deg: 0, a: 2.2 } },
+        { title: '真円軌道 e = 0 で等速円運動と一致を確認', desc: '離心率 e = 0 にすると焦点が中心に一致し、全周で速さ v と距離 r が一定になる。', action: '真円軌道 e = 0 を確認', params: { e: 0, deg: 45, a: 2.2 } }
       ]
     },
     quizzes: [

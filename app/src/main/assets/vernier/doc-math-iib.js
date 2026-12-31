@@ -476,7 +476,7 @@
       essence: '目的関数 k = x + my は「傾き −1/m の直線族の切片の大小」を測るものさしです。制約条件が作る凸多角形の上を平行移動させると、領域から最後に離れる点（または最初に触れる点）は必ず多角形の頂点になるため、境界の傾きと目的直線の傾きを比較するだけで最適解が即座に決まります。',
       proof: {
         title: '図解証明：凸領域と目的直線の平行移動',
-        svg: '<svg viewBox="0 0 300 120"><polygon data-hl="reg" points="40,100 170,100 125,55 40,20" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><line data-hl="obj" x1="60" y1="10" x2="210" y2="105" stroke="var(--accent-vermilion)" stroke-width="2.2"/><circle data-hl="vtx" cx="125" cy="55" r="4.5" fill="var(--accent-vermilion)"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="118" x2="292" y2="118" stroke="#808B99" stroke-width="1.2"/><line x1="48" y1="14" x2="48" y2="128" stroke="#808B99" stroke-width="1.2"/><text x="284" y="132" font-family="monospace" font-size="10" fill="#5A6370">x</text><text x="36" y="22" font-family="monospace" font-size="10" fill="#5A6370">y</text><g data-hl="reg"><polygon points="48,118 48,46 128,68 164,118" fill="rgba(11,122,158,0.18)" stroke="#0B7A9E" stroke-width="1.8"/><text x="74" y="96" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">実行可能領域</text></g><g data-hl="obj"><line x1="32" y1="78" x2="184" y2="124" stroke="#B87B18" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="40" y1="30" x2="224" y2="96" stroke="#D64527" stroke-width="2"/><text x="218" y="84" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">傾き −1/m</text><text x="218" y="98" font-family="monospace" font-size="9" fill="#5A6370">k↑ で右上移動</text></g><g data-hl="vtx"><circle cx="128" cy="68" r="5" fill="#D64527"/><circle cx="48" cy="46" r="3.5" fill="#0B7A9E"/><circle cx="164" cy="118" r="3.5" fill="#0B7A9E"/><text x="136" y="60" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">最適頂点 B</text></g></svg>',
         steps: [
           { label: '1. 凸多角形領域を描く', hl: 'reg', math: 'x + 2y ≤ L,\\quad 2x + y ≤ L', note: '制約条件をすべて満たす凸多角形領域を描く。' },
           { label: '2. 目的直線を平行移動', hl: 'obj', math: 'y = -\\frac{1}{m}x + \\frac{k}{m}', note: 'k を増やすほど直線は右上へ平行移動する。' },
@@ -484,10 +484,12 @@
         ]
       },
       pitfalls: [
-        { ng: '2直線の交点だけが常に最大値だと思い込む', ok: 'm > 2 や m < 0.5 になると傾きが逆転し、軸上の頂点 (0, L/2) や (L/2, 0) が最大になる。' }
+        { ng: '× 領域の境界の傾きを比べず、常に交点 B が最大値だと決めつける', ok: '○ 目的直線の傾き −\\frac{1}{m} が境界の傾き（−\\frac{1}{2} や −2）を超えると最適頂点が軸上の端点へ移る。' },
+        { ng: '× 切片 \\frac{k}{m} の符号を見落とし、m < 0 でも上端を最大としてしまう', ok: '○ y = −\\frac{1}{m}x + \\frac{k}{m} なので、m の符号によって「上に動かすほど k が増えるか減るか」を必ず確認する。' }
       ],
       apply: [
-        { title: '傾き逆転による最適頂点の切替', desc: 'm = 2.5 にすると交点 B ではなく y 軸上の頂点 C で最大値になる。', action: '傾き逆転 m = 2.5 で実験', params: { k: 7.5, m: 2.5, lim: 6 } }
+        { title: '傾き逆転による最適頂点の切替', desc: 'm = 2.5 にすると交点 B ではなく y 軸上の頂点 C で最大値になる。', action: '傾き逆転 m = 2.5 で実験', params: { k: 7.5, m: 2.5, lim: 6 } },
+        { title: 'x 軸上の頂点 A が最適になる傾き条件', desc: 'm = 0.35 にして目的直線を急にすると、交点 B ではなく x 軸上の端点 A で最大値 k をとる。', action: '急勾配 m = 0.35 で実験', params: { k: 6, m: 0.35, lim: 6 } }
       ]
     },
     quizzes: [
@@ -524,7 +526,7 @@
       essence: '動く直線群の通過領域は「パラメータ t を動かして全直線を塗る（順像法）」よりも、「点 (x, y) を固定し、そこを通る実数 t が存在するか？（逆像法）」へ視点を反転させると、ただの2次方程式の判別式 D ≥ 0 に帰着します。重解 D = 0 がそのまま全直線の接する境界（包絡線）を描き出します。',
       proof: {
         title: '図解証明：逆像法（判別式 D ≥ 0）と包絡線',
-        svg: '<svg viewBox="0 0 300 120"><path data-hl="env" d="M 40 20 Q 150 155 260 20" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><line data-hl="tan" x1="70" y1="95" x2="250" y2="35" stroke="var(--accent-vermilion)" stroke-width="2"/><circle data-hl="pt" cx="188" cy="56" r="4" fill="var(--accent-vermilion)"/></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="24" y1="114" x2="296" y2="114" stroke="#808B99" stroke-width="1"/><line x1="160" y1="14" x2="160" y2="128" stroke="#808B99" stroke-width="1"/><g data-hl="tan"><line x1="36" y1="120" x2="210" y2="28" stroke="#808B99" stroke-width="1.1" stroke-dasharray="3 2"/><line x1="110" y1="28" x2="284" y2="120" stroke="#808B99" stroke-width="1.1" stroke-dasharray="3 2"/><line x1="72" y1="124" x2="274" y2="44" stroke="#B87B18" stroke-width="1.8"/><text x="236" y="42" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">直線族 y=2atx−at²</text></g><g data-hl="env"><path d="M 52 120 Q 160 12 268 120" fill="rgba(11,122,158,0.14)" stroke="#0B7A9E" stroke-width="2.2"/><text x="160" y="96" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">通過領域 D ≥ 0</text><text x="160" y="109" text-anchor="middle" font-family="monospace" font-size="9" fill="#0B7A9E">(y ≤ ax²)</text></g><g data-hl="pt"><circle cx="195" cy="75" r="4.5" fill="#D64527"/><text x="204" y="74" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">接点 D=0 (t=x)</text></g></svg>',
         steps: [
           { label: '1. t の2次方程式と見る', hl: 'tan', math: 'at^{2} - 2axt + y = 0', note: '変数 t を主役にした2次方程式と見直す。' },
           { label: '2. 判別式 D ≥ 0 で領域確定', hl: 'env', math: 'D/4 = a^{2}x^{2} - ay ≥ 0 \\iff y ≤ ax^{2}', note: '実数解 t が存在する範囲がそのまま通過領域になる。' },
@@ -532,10 +534,12 @@
         ]
       },
       pitfalls: [
-        { ng: 't に範囲制限（例：t ≥ 0）があるのに D ≥ 0 だけで済ませてしまう', ok: 't の変域があるときは「解の配置問題」として軸と端点の符号も加える。' }
+        { ng: '× パラメータ t に範囲制限（例：t ≥ 0）があるのに D ≥ 0 だけで済ませてしまう', ok: '○ t に範囲があるときは「指定範囲内に実数解を少なくとも 1 つもつ条件（解の配置問題）」へ切り替える。' },
+        { ng: '× 逆像法で主役にする文字を x のままにして混乱する', ok: '○ 点 (x, y) は定数として固定し、存在を問うパラメータ t についての2次方程式 at² − 2axt + y = 0 に整理する。' }
       ],
       apply: [
-        { title: '3D で線織面から通過領域を見下ろす', desc: '3D 視点へ切り替えると、各時刻 t の直線がねじれ面を作り、その影が通過領域になる。', action: '3D 線織面で観察する', params: { t: 1.0, a: 0.5, n: 22 } }
+        { title: '3D で線織面から通過領域を見下ろす', desc: '3D 視点へ切り替えると、各時刻 t の直線がねじれ面を作り、その影が通過領域になる。', action: '3D 線織面で観察する', params: { t: 1.0, a: 0.5, n: 22 } },
+        { title: '曲率 a を大きくして包絡線の鋭さを確認', desc: 'a = 1.2・本数 n = 28 に増やすと、直線群の隙間が消えて鋭い放物線 y = 1.2x² がくっきり浮かび上がる。', action: '高密度 n=28, a=1.2 で観察', params: { t: 0.8, a: 1.2, n: 28 } }
       ]
     },
     quizzes: [
