@@ -553,4 +553,263 @@
     }
   });
 
+
+R.registerSim({
+    id: 'nonlinear_iv',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '電磁気・直流回路',
+    tag: '高物・電磁',
+    title: '非線形抵抗（電球）と負荷直線',
+    subtitle: 'I-V 特性曲線と I = (E − V)/R の交点（動作点）',
+    hint: '電源電圧 E と直列抵抗 R を動かし、負荷直線との交点と消費電力 P = IV を測定',
+    tags: ['#非線形抵抗', '#負荷直線', '#I-V曲線'],
+    params: [
+      { key: 'E', label: '電源電圧 E', min: 2.0, max: 12.0, step: 0.5, def: 8.0, unit: 'V', color: 'vermilion' },
+      { key: 'R', label: '直列抵抗 R', min: 5, max: 40, step: 1, def: 15, unit: 'Ω', color: 'cyan' },
+      { key: 'nBulb', label: '並列電球数', min: 1, max: 2, step: 1, def: 1, unit: '個', color: 'amber' }
+    ],
+    snaps: { E: [6, 8, 11], R: [10, 15, 25], nBulb: [1, 2] },
+    equation: function (p, ak) {
+      return 'I = (' + hl('E', fmtNum(p.E, 1), ak, 'vermilion') + ' − V) / ' + hl('R', String(Math.round(p.R)), ak, 'cyan') + '　[並列 ' + hl('nBulb', String(Math.round(p.nBulb)), ak, 'amber') + '個]';
+    },
+    critical: function (p) {
+      const bulbI = function (v) { return p.nBulb * (0.22 * Math.sqrt(Math.max(0, v)) + 0.012 * v); };
+      let lo = 0, hi = p.E;
+      for (let k = 0; k < 30; k++) {
+        const mid = 0.5 * (lo + hi);
+        if (bulbI(mid) < (p.E - mid) / p.R) lo = mid; else hi = mid;
+      }
+      const Vop = 0.5 * (lo + hi), Iop = bulbI(Vop);
+      return { text: '動作点：V = ' + fmtNum(Vop, 2) + ' V, I = ' + fmtNum(Iop, 2) + ' A（消費電力 P = ' + fmtNum(Vop * Iop, 2) + ' W）', tone: 'cyan' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      // Scale: x = V (0..12), y = 10*I (0..8.5)
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 13.5, 0.14, 0.84);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 12], [0, 8.5], [0, 3], ['V(V)', '10I(A)', 'P'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const bulbI = function (v) { return p.nBulb * (0.22 * Math.sqrt(Math.max(0, v)) + 0.012 * v); };
+      let lo = 0, hi = p.E;
+      for (let k = 0; k < 30; k++) {
+        const mid = 0.5 * (lo + hi);
+        if (bulbI(mid) < (p.E - mid) / p.R) lo = mid; else hi = mid;
+      }
+      const Vop = 0.5 * (lo + hi), Iop = bulbI(Vop);
+
+      ctx.save();
+      const r1 = proj.project(0, 0, 0), r2 = proj.project(Vop, 0, 0);
+      const r3 = proj.project(Vop, Iop * 10, 0), r4 = proj.project(0, Iop * 10, 0);
+      ctx.fillStyle = pal.amberSoft;
+      ctx.beginPath(); ctx.moveTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.lineTo(r3.x, r3.y); ctx.lineTo(r4.x, r4.y); ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const v = (12 * i) / 80;
+        const iv = Math.min(8.5, bulbI(v) * 10);
+        const pt = proj.project(v, iv, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      const vStart = Math.max(0, p.E - 0.85 * p.R);
+      const l1 = proj.project(vStart, ((p.E - vStart) / p.R) * 10, 0);
+      const l2 = proj.project(p.E, 0, 0);
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(l1.x, l1.y); ctx.lineTo(l2.x, l2.y); ctx.stroke();
+
+      const pOp = proj.project(Vop, Iop * 10, is3D ? Math.min(2.5, Vop * Iop * 0.4) : 0);
+      ctx.fillStyle = pal.amber;
+      ctx.beginPath(); ctx.arc(pOp.x, pOp.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = pal.ink; ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillText('(' + fmtNum(Vop, 1) + 'V, ' + fmtNum(Iop, 2) + 'A)', Math.min(W - 86, pOp.x + 8), pOp.y - 6);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'rl_transient',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '電磁気・電磁誘導',
+    tag: '高物・電磁',
+    title: '自己誘導と RL 回路の過渡現象',
+    subtitle: 'I(t) = (E/R)(1 − e^{−t/τ}) と時定数 τ = L/R・磁気エネルギー',
+    hint: '時刻 t・インダクタンス L・抵抗 R を動かし、コイル電流と逆起電力の過渡応答を観察',
+    tags: ['#RL回路', '#自己誘導', '#時定数'],
+    params: [
+      { key: 'L', label: '自己インダクタンス L', min: 0.2, max: 3.0, step: 0.1, def: 1.0, unit: 'H', color: 'vermilion' },
+      { key: 'R', label: '抵抗 R', min: 0.5, max: 5.0, step: 0.25, def: 2.0, unit: 'Ω', color: 'cyan' },
+      { key: 't', label: '経過時刻 t', min: 0.0, max: 4.0, step: 0.1, def: 0.5, unit: 's', color: 'amber' }
+    ],
+    snaps: { L: [1.0, 2.0, 3.0], R: [1.0, 2.0, 4.0], t: [0.0, 0.5, 2.5] },
+    equation: function (p, ak) {
+      const tau = p.L / p.R;
+      return 'τ = L/R = ' + hl('L', fmtNum(p.L, 1), ak, 'vermilion') + '/' + hl('R', fmtNum(p.R, 2), ak, 'cyan') + ' = ' + fmtNum(tau, 2) + ' s　[t=' + hl('t', fmtNum(p.t, 1), ak, 'amber') + ' s]';
+    },
+    critical: function (p) {
+      const E = 6.0;
+      const tau = p.L / p.R;
+      const Imax = E / p.R;
+      const It = Imax * (1 - Math.exp(-p.t / tau));
+      const ratio = It / Imax;
+      if (p.t < 0.05) return { text: 't = 0 直後：コイルが電流を遮断（I = 0, V_L = E = 6.0 V）', tone: 'vermilion' };
+      if (Math.abs(p.t - tau) < 0.08) return { text: '時定数 t ≈ τ = ' + fmtNum(tau, 2) + ' s（定常電流の 63.2% 到達）', tone: 'amber' };
+      if (ratio > 0.95) return { text: '定常状態（t ≫ τ）：V_L ≈ 0, I ≈ ' + fmtNum(Imax, 2) + ' A（U = ' + fmtNum(0.5 * p.L * It * It, 2) + ' J）', tone: 'cyan' };
+      return { text: '過渡応答中：I(t) = ' + fmtNum(It, 2) + ' A（' + fmtNum(ratio * 100, 1) + '% / V_L = ' + fmtNum(E * Math.exp(-p.t / tau), 2) + ' V）', tone: 'cyan' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 6.5, 0.14, 0.84);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 4.2], [0, 5.4], [0, 2], ['t(s)', 'I / V_L', 'U'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const E = 6.0;
+      const tau = p.L / p.R;
+      const Imax = Math.min(5.2, E / p.R);
+
+      ctx.save();
+      const a1 = proj.project(0, Imax, 0), a2 = proj.project(4.0, Imax, 0);
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = pal.gridStrong; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const tt = (4.0 * i) / 90;
+        const val = (E / p.R) * (1 - Math.exp(-tt / tau));
+        const pt = proj.project(tt, Math.min(5.3, val), 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.0; ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const tt = (4.0 * i) / 90;
+        const vl = (E * Math.exp(-tt / tau)) * 0.8;
+        const pt = proj.project(tt, vl, is3D ? 0.6 : 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (tau <= 4.0) {
+        const t0 = proj.project(tau, 0, 0), t1 = proj.project(tau, Math.min(5.3, (E / p.R) * 0.632), 0);
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.stroke();
+        ctx.fillStyle = pal.amber; ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText('τ', t0.x + 3, t0.y - 6);
+      }
+
+      const It = Math.min(5.3, (E / p.R) * (1 - Math.exp(-p.t / tau)));
+      const pm = proj.project(p.t, It, 0);
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(pm.x, pm.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'bohr_decay',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '原子・量子／原子核',
+    tag: '高物・原子',
+    title: 'ボーアの水素原子モデルと半減期',
+    subtitle: 'エネルギー準位遷移 E_n = −13.6/n² eV と放射性崩壊 (1/2)^{t/T}',
+    hint: 'mode=0 で量子遷移スペクトル（ライマン/バルマー）、mode=1 で半減期崩壊曲線を観測',
+    tags: ['#ボーアモデル', '#エネルギー準位', '#半減期'],
+    params: [
+      { key: 'mode', label: '切替 (0:準位 / 1:半減期)', min: 0, max: 1, step: 1, def: 0, unit: '', color: 'vermilion' },
+      { key: 'ni', label: '遷移前 n_i / 経過 t', min: 2, max: 6, step: 1, def: 3, unit: '', color: 'cyan' },
+      { key: 'nf', label: '遷移後 n_f / 半減期 T', min: 1, max: 3, step: 1, def: 2, unit: '', color: 'amber' }
+    ],
+    snaps: { mode: [0, 1], ni: [2, 3, 6], nf: [1, 2, 3] },
+    equation: function (p, ak) {
+      if (p.mode < 0.5) {
+        const nf = Math.min(p.nf, p.ni - 1);
+        const dE = 13.6 * (1 / (nf * nf) - 1 / (p.ni * p.ni));
+        return 'n=' + hl('ni', String(Math.round(p.ni)), ak, 'cyan') + ' → ' + hl('nf', String(Math.round(nf)), ak, 'amber') + '　ΔE = ' + fmtNum(dE, 2) + ' eV';
+      }
+      const rem = Math.pow(0.5, p.ni / p.nf);
+      return 'N/N₀ = (1/2)^{' + hl('ni', String(Math.round(p.ni)), ak, 'cyan') + '/' + hl('nf', String(Math.round(p.nf)), ak, 'amber') + '} = ' + fmtNum(rem * 100, 1) + '%';
+    },
+    critical: function (p) {
+      if (p.mode < 0.5) {
+        const nf = Math.min(p.nf, p.ni - 1);
+        const dE = 13.6 * (1 / (nf * nf) - 1 / (p.ni * p.ni));
+        const lamNm = 1240 / Math.max(0.01, dE);
+        const series = nf === 1 ? 'ライマン系列(紫外)' : (nf === 2 ? 'バルマー系列(可視)' : 'パッシェン系列(赤外)');
+        return { text: '遷移 n=' + p.ni + ' → ' + nf + '：' + series + ' / λ ≈ ' + fmtNum(lamNm, 0) + ' nm', tone: nf === 2 ? 'vermilion' : 'cyan' };
+      } else {
+        const rem = Math.pow(0.5, p.ni / p.nf);
+        return { text: '半減期 T=' + p.nf + ' で t=' + p.ni + ' 経過：残存率 N/N₀ = ' + fmtNum(rem * 100, 1) + '%', tone: 'amber' };
+      }
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 7.2, 0.14, 0.80);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 6], [-0.5, 5.2], [-1, 1], [p.mode < 0.5 ? '準位' : 't', p.mode < 0.5 ? 'E' : 'N/N₀', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      ctx.save();
+      if (p.mode < 0.5) {
+        const nf = Math.min(p.nf, p.ni - 1);
+        const yOfN = function (n) { return 4.8 - (13.6 / (n * n)) * 0.36; };
+        for (let n = 1; n <= 6; n++) {
+          const yy = yOfN(n);
+          const l1 = proj.project(0.4, yy, 0), l2 = proj.project(5.4, yy, 0);
+          ctx.strokeStyle = (n === p.ni || n === nf) ? pal.cyan : pal.gridStrong;
+          ctx.lineWidth = (n === p.ni || n === nf) ? 2.4 : 1.3;
+          ctx.beginPath(); ctx.moveTo(l1.x, l1.y); ctx.lineTo(l2.x, l2.y); ctx.stroke();
+          ctx.fillStyle = pal.ink; ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillText('n=' + n + ' (' + fmtNum(-13.6 / (n * n), 2) + 'eV)', Math.max(12, l2.x - 104), l2.y - 3);
+        }
+        const yi = yOfN(p.ni), yf = yOfN(nf);
+        const a1 = proj.project(2.0, yi, 0), a2 = proj.project(2.0, yf, 0);
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+        ctx.fillStyle = pal.vermilion;
+        ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(a2.x - 5, a2.y - 9); ctx.lineTo(a2.x + 5, a2.y - 9); ctx.closePath(); ctx.fill();
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText('hν 放出', a1.x + 10, (a1.y + a2.y) / 2);
+      } else {
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const tt = (6.0 * i) / 90;
+          const yy = 4.5 * Math.pow(0.5, tt / p.nf);
+          const pt = proj.project(tt, yy, 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        for (let k = 1; k <= 3; k++) {
+          const tk = k * p.nf;
+          if (tk > 6.0) break;
+          const yk = 4.5 * Math.pow(0.5, k);
+          const q0 = proj.project(tk, 0, 0), q1 = proj.project(tk, yk, 0);
+          ctx.setLineDash([3, 3]); ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(q1.x, q1.y, 4, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const yNow = 4.5 * Math.pow(0.5, p.ni / p.nf);
+        const pm = proj.project(p.ni, yNow, 0);
+        ctx.fillStyle = pal.amber;
+        ctx.beginPath(); ctx.arc(pm.x, pm.y, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      ctx.restore();
+    }
+  });
+
 })(window);

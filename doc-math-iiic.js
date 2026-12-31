@@ -470,4 +470,56 @@
     }
   });
 
+
+R.registerDoc('convex_ineq', {
+    strategy: {
+      pattern: '2階導関数 f″(x) の符号（[[凹凸]]）を用いて、e^{x} ≥ 1 + x や[[ジョルダンの不等式]] \\frac{2}{π}x \\le \\sin x \\le x を図形的に評価・証明せよ。',
+      presets: [
+        { label: 'eˣ ≥ 1 + x (下に凸)', params: { mode: 0, t: 0.0, x: 0.8 } },
+        { label: 'ジョルダンの不等式 (上に凸)', params: { mode: 1, t: 0.0, x: 0.8 } },
+        { label: '任意点 t=1.0 の接線評価', params: { mode: 0, t: 1.0, x: -0.2 } }
+      ],
+      checklist: [
+        'f″(x) > 0（下に凸）の区間では「曲線 ≥ 接線」かつ「割線 ≥ 曲線」が常に成り立つ。',
+        'f″(x) < 0（上に凸）の区間では逆に「接線 ≥ 曲線 ≥ 割線」で上下から挟み撃ちできる。',
+        '入試で頻出の「e^{x} ≥ 1 + x」「\\log x ≤ x − 1」「\\frac{2}{π}x ≤ \\sin x ≤ x」はすべて接線・割線評価の具体例。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: 'f″(x) > 0', text: '傾き f′(x) が増加し続ける「下に凸」。グラフはどの接線よりも上側に横たわる。' },
+        { sym: '[[イェンゼンの不等式]]', text: '下に凸な関数で、2点の平均の関数値より関数値の平均の方が大きい関係（割線が曲線の上）。' },
+        { sym: '[[ジョルダンの不等式]]', text: '0 ≤ x ≤ π/2 で sin x が上に凸であることから従う (2/π)x ≤ sin x ≤ x。定積分評価の切り札。' }
+      ],
+      essence: '複雑な不等式証明で行き詰まったとき、「差をとって微分する」だけでなく「曲線の凹凸と接線・割線の位置関係」に気づくと一瞬で見通しが立ちます。下に凸なら接線が下界を、割線が上界を与え、上に凸ならその逆がそのまま幾何学的な証明図になります。',
+      proof: {
+        title: '図解証明：上に凸の曲線と接線・割線の挟み撃ち',
+        svg: '<svg viewBox="0 0 320 140" class="proof-svg"><line x1="35" y1="118" x2="295" y2="118" stroke="#888" stroke-width="1.2"/><line x1="50" y1="15" x2="50" y2="128" stroke="#888" stroke-width="1.2"/><path d="M 50 118 Q 130 28 245 36" fill="none" stroke="#D64527" stroke-width="2.6" data-hl="curve"/><line x1="50" y1="118" x2="245" y2="36" stroke="#0B7A9E" stroke-width="2.0" data-hl="sec"/><line x1="50" y1="118" x2="185" y2="16" stroke="#B87B18" stroke-dasharray="4 3" stroke-width="2.0" data-hl="tan"/><line x1="145" y1="46" x2="145" y2="78" stroke="#B87B18" stroke-width="2.2"/><text x="190" y="24" font-size="10" fill="#B87B18">接線 y=x (上界)</text><text x="200" y="56" font-size="10" fill="#D64527">y=sin x</text><text x="165" y="96" font-size="10" fill="#0B7A9E">割線 (2/π)x (下界)</text></svg>',
+        steps: [
+          { label: '1. 凹凸の判定', hl: 'curve', math: '(\\sin x)″ = −\\sin x \\le 0', note: '0 ≤ x ≤ π/2 で f″(x) ≤ 0 なので上に凸。' },
+          { label: '2. 原点接線が上界', hl: 'tan', math: '\\sin x \\le x', note: '上に凸の曲線は原点での接線 y = x を決して上回らない。' },
+          { label: '3. 2点割線が下界', hl: 'sec', math: '\\frac{2}{π}x \\le \\sin x', note: '(0, 0) と (π/2, 1) を結ぶ割線が常に曲線の下側を通る。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 答案で「グラフが上に凸だから自明」と一言だけ書いて減点される', ok: '○ 必ず f″(x) の符号を計算して凹凸を明記するか、差 g(x) = sin x − (2/π)x の増減表を添えて厳密に示す。' },
+        { ng: '× 変曲点をまたぐ区間で接線との上下関係が一定だと誤認する', ok: '○ f″(x) の符号が変わる変曲点で接線は曲線を突き抜ける。必ず凹凸が一定の区間内に限定して適用する。' }
+      ],
+      apply: [
+        { title: 'ジョルダンの不等式で sin x を挟む', desc: 'mode = 1 に切り替えると [0, π/2] 上で割線 (2/π)x と接線 y = x が sin x を綺麗に挟み込む。', action: 'ジョルダンの不等式へ', params: { mode: 1, t: 0.0, x: 0.8 } },
+        { title: 'eˣ の任意接線でも下界になる確認', desc: '接点 t = 1.0 に移しても下に凸の性質は変わらず、すべての x で eˣ ≥ e(x) が成立する。', action: 't = 1.0 の接線で確認', params: { mode: 0, t: 1.0, x: -0.2 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数III',
+        q: '0 ≤ x ≤ π/2 において、ジョルダンの不等式が与える sin x の下界と上界の組み合わせは？',
+        choices: ['(2/π)x ≤ sin x ≤ x', 'x ≤ sin x ≤ (2/π)x', 'x/2 ≤ sin x ≤ x', '(1/π)x ≤ sin x ≤ 2x'],
+        ans: 0,
+        exp: 'sin x は [0, π/2] で上に凸なので、(0,0) と (π/2,1) を結ぶ割線 (2/π)x が下界、原点接線 x が上界になる。',
+        payload: { moduleId: 'convex_ineq', params: { mode: 1, t: 0.0, x: 0.8 } }
+      }
+    ]
+  });
+
 })(window);

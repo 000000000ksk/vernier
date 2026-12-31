@@ -956,4 +956,186 @@
     }
   });
 
+
+R.registerSim({
+    id: 'trig_synth',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数II・三角関数',
+    tag: '高数II',
+    title: '三角関数の合成（振幅と位相）',
+    subtitle: 'a sinθ + b cosθ = √(a²+b²) sin(θ+α) と点 (a, b)',
+    hint: '係数 a, b を動かすと合成振幅 r と位相ずれ α が波形へ即時反映',
+    tags: ['#三角関数の合成', '#位相シフト', '#最大最小'],
+    params: [
+      { key: 'a', label: 'sin係数 a', min: -3.0, max: 3.0, step: 0.1, def: 1.0, unit: '', color: 'vermilion' },
+      { key: 'b', label: 'cos係数 b', min: -3.0, max: 3.0, step: 0.1, def: 1.7, unit: '', color: 'cyan' },
+      { key: 'th', label: '検証角 θ', min: 0, max: 360, step: 5, def: 30, unit: '°', color: 'amber' }
+    ],
+    snaps: { a: [-1, 1, 1.7, 2.4], b: [-1, 1, 1.7, 2.4], th: [30, 45, 90, 180] },
+    equation: function (p, ak) {
+      const r = Math.hypot(p.a, p.b);
+      const deg = Math.atan2(p.b, p.a) * 180 / Math.PI;
+      return hl('a', fmtNum(p.a, 1), ak, 'vermilion') + 'sinθ + ' + hl('b', fmtNum(p.b, 1), ak, 'cyan') + 'cosθ = ' + fmtNum(r, 2) + 'sin(θ + ' + fmtNum(deg, 0) + '°)　[θ=' + hl('th', String(Math.round(p.th)) + '°', ak, 'amber') + ']';
+    },
+    critical: function (p) {
+      const r = Math.hypot(p.a, p.b);
+      const deg = Math.atan2(p.b, p.a) * 180 / Math.PI;
+      const rad = p.th * Math.PI / 180;
+      const val = p.a * Math.sin(rad) + p.b * Math.cos(rad);
+      if (r < 0.05) return { text: '恒等的に 0（a = b = 0）', tone: 'amber' };
+      if (Math.abs(val - r) < 0.08) return { text: '最大値到達！ y = +r = ' + fmtNum(r, 2) + '（θ+α ≈ 90°）', tone: 'vermilion' };
+      if (Math.abs(val + r) < 0.08) return { text: '最小値到達！ y = −r = ' + fmtNum(-r, 2) + '（θ+α ≈ 270°）', tone: 'cyan' };
+      return { text: '合成振幅 r = ' + fmtNum(r, 2) + ' / 位相 α = ' + fmtNum(deg, 1) + '° / y(θ) = ' + fmtNum(val, 2), tone: 'cyan' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 8.8, 0.14, 0.52);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 6.4], [-4.2, 4.2], [-1.5, 1.5], ['θ', 'y', '成分'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const r = Math.hypot(p.a, p.b);
+      const alpha = Math.atan2(p.b, p.a);
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.vermilionSoft; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const x = (2 * Math.PI * i) / 90;
+        const pt = proj.project(x, p.a * Math.sin(x), is3D ? -1.0 : 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = pal.cyanSoft; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const x = (2 * Math.PI * i) / 90;
+        const pt = proj.project(x, p.b * Math.cos(x), is3D ? 1.0 : 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (r > 0.05) {
+        ctx.setLineDash([2, 4]); ctx.strokeStyle = pal.gridStrong; ctx.lineWidth = 1.1;
+        [r, -r].forEach(function (yy) {
+          const e1 = proj.project(0, yy, 0), e2 = proj.project(2 * Math.PI, yy, 0);
+          ctx.beginPath(); ctx.moveTo(e1.x, e1.y); ctx.lineTo(e2.x, e2.y); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+      }
+
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const x = (2 * Math.PI * i) / 120;
+        const y = r * Math.sin(x + alpha);
+        const pt = proj.project(x, y, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      const rad = p.th * Math.PI / 180;
+      const yNow = p.a * Math.sin(rad) + p.b * Math.cos(rad);
+      const pm = proj.project(rad, yNow, 0);
+      const pm0 = proj.project(rad, 0, 0);
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pm0.x, pm0.y); ctx.lineTo(pm.x, pm.y); ctx.stroke();
+      ctx.fillStyle = pal.amber;
+      ctx.beginPath(); ctx.arc(pm.x, pm.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'stat_ci_test',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数B・統計的な推測',
+    tag: '高数B',
+    title: '母比率の信頼区間と仮説検定',
+    subtitle: '標本サイズ n・95%信頼区間と有意水準 5% の棄却域',
+    hint: '標本サイズ n を 4 倍にすると信頼区間の幅が半分になることを体感',
+    tags: ['#信頼区間', '#仮説検定', '#統計的推測'],
+    params: [
+      { key: 'phat', label: '標本比率 p̂', min: 0.10, max: 0.90, step: 0.02, def: 0.60, unit: '', color: 'vermilion' },
+      { key: 'n', label: '標本サイズ n', min: 40, max: 400, step: 20, def: 100, unit: '', color: 'cyan' },
+      { key: 'p0', label: '帰無仮説 p₀', min: 0.10, max: 0.90, step: 0.02, def: 0.50, unit: '', color: 'amber' }
+    ],
+    snaps: { phat: [0.50, 0.60, 0.62], n: [100, 200, 400], p0: [0.50] },
+    equation: function (p, ak) {
+      const half = 1.96 * Math.sqrt(p.phat * (1 - p.phat) / p.n);
+      return 'p̂=' + hl('phat', fmtNum(p.phat, 2), ak, 'vermilion') + ' ± ' + fmtNum(half, 3) + '　[n=' + hl('n', String(Math.round(p.n)), ak, 'cyan') + ', H₀:' + hl('p0', fmtNum(p.p0, 2), ak, 'amber') + ']';
+    },
+    critical: function (p) {
+      const se0 = Math.sqrt(p.p0 * (1 - p.p0) / p.n);
+      const z = (p.phat - p.p0) / Math.max(1e-6, se0);
+      if (Math.abs(z) >= 1.96) {
+        return { text: '有意差あり（|z| = ' + fmtNum(Math.abs(z), 2) + ' ≥ 1.96 → 帰無仮説 H₀ を棄却）', tone: 'vermilion' };
+      }
+      return { text: '棄却できず（|z| = ' + fmtNum(Math.abs(z), 2) + ' < 1.96 → 5%水準で有意差なし）', tone: 'cyan' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      // Coordinate system: x in [0, 10] represents p in [0, 1]; y in [-1, 4.5]
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 11.2, 0.12, 0.78);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 10], [-1, 4.5], [-1.5, 1.5], ['10p', '密度', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const se0 = Math.sqrt(p.p0 * (1 - p.p0) / p.n);
+      const se = Math.sqrt(p.phat * (1 - p.phat) / p.n);
+      const half = 1.96 * se;
+      const gauss = function (pp) {
+        const u = (pp - p.p0) / Math.max(1e-4, se0);
+        return Math.min(4.2, 3.6 * Math.exp(-0.5 * u * u));
+      };
+
+      ctx.save();
+      const critL = Math.max(0, p.p0 - 1.96 * se0);
+      const critR = Math.min(1, p.p0 + 1.96 * se0);
+      [ [0, critL], [critR, 1] ].forEach(function (seg) {
+        if (seg[1] <= seg[0]) return;
+        ctx.fillStyle = pal.vermilionSoft;
+        ctx.beginPath();
+        const b0 = proj.project(seg[0] * 10, 0, 0);
+        ctx.moveTo(b0.x, b0.y);
+        for (let i = 0; i <= 30; i++) {
+          const pp = seg[0] + (seg[1] - seg[0]) * i / 30;
+          const pt = proj.project(pp * 10, gauss(pp), 0);
+          ctx.lineTo(pt.x, pt.y);
+        }
+        const b1 = proj.project(seg[1] * 10, 0, 0);
+        ctx.lineTo(b1.x, b1.y); ctx.closePath(); ctx.fill();
+      });
+
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const pp = i / 100;
+        const pt = proj.project(pp * 10, gauss(pp), 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // 95% CI bar below x-axis
+      const ciL = proj.project(Math.max(0, p.phat - half) * 10, -0.65, is3D ? 0.5 : 0);
+      const ciR = proj.project(Math.min(1, p.phat + half) * 10, -0.65, is3D ? 0.5 : 0);
+      const ciM = proj.project(p.phat * 10, -0.65, is3D ? 0.5 : 0);
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(ciL.x, ciL.y); ctx.lineTo(ciR.x, ciR.y); ctx.stroke();
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(ciM.x, ciM.y, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      const ph0 = proj.project(p.phat * 10, 0, 0);
+      const ph1 = proj.project(p.phat * 10, Math.max(1.0, gauss(p.phat) + 0.6), 0);
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(ph0.x, ph0.y); ctx.lineTo(ph1.x, ph1.y); ctx.stroke();
+      ctx.fillStyle = pal.vermilion; ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillText('p̂=' + fmtNum(p.phat, 2), Math.min(W - 56, ph1.x + 5), ph1.y + 4);
+      ctx.restore();
+    }
+  });
+
 })(window);

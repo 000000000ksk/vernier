@@ -644,4 +644,95 @@
     }
   });
 
+
+R.registerSim({
+    id: 'thin_film',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '波動・光の干渉',
+    tag: '高物・波動',
+    title: '薄膜干渉とくさび形空気層',
+    subtitle: '光路差 2nd cos r と固定端反射（位相 π ずれ）の明暗条件',
+    hint: '膜厚 d・屈折率 n・波長 λ を動かし、反射光の強め合い／弱め合いを観察',
+    tags: ['#薄膜干渉', '#光路差', '#固定端反射'],
+    params: [
+      { key: 'd', label: '膜厚 d', min: 100, max: 600, step: 10, def: 220, unit: 'nm', color: 'vermilion' },
+      { key: 'n', label: '膜の屈折率 n', min: 1.10, max: 2.00, step: 0.05, def: 1.35, unit: '', color: 'cyan' },
+      { key: 'lam', label: '波長 λ', min: 400, max: 700, step: 10, def: 560, unit: 'nm', color: 'amber' }
+    ],
+    snaps: { d: [210, 310, 520], n: [1.35, 1.50], lam: [520, 560] },
+    equation: function (p, ak) {
+      const opd = 2 * p.n * p.d;
+      return '2nd = 2×' + hl('n', fmtNum(p.n, 2), ak, 'cyan') + '×' + hl('d', String(Math.round(p.d)), ak, 'vermilion') + ' = ' + fmtNum(opd, 0) + ' nm　[λ=' + hl('lam', String(Math.round(p.lam)), ak, 'amber') + ' nm]';
+    },
+    critical: function (p) {
+      const opd = 2 * p.n * p.d;
+      const ratio = opd / p.lam;
+      const frac = ratio - Math.floor(ratio);
+      const inten = Math.pow(Math.sin(Math.PI * ratio), 2);
+      if (Math.abs(frac - 0.5) < 0.08) {
+        return { text: '強め合い（明線）：2nd/λ = ' + fmtNum(ratio, 2) + ' ≈ m + 1/2（強度 ' + fmtNum(inten * 100, 0) + '%）', tone: 'vermilion' };
+      }
+      if (frac < 0.08 || frac > 0.92) {
+        return { text: '弱め合い（暗線）：2nd/λ = ' + fmtNum(ratio, 2) + ' ≈ m（強度 ' + fmtNum(inten * 100, 0) + '%）', tone: 'cyan' };
+      }
+      return { text: '中間干渉：2nd/λ = ' + fmtNum(ratio, 2) + '（反射強度 ' + fmtNum(inten * 100, 0) + '%）', tone: 'amber' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 8.0, 0.14, 0.58);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 6.2], [-2, 2.8], [-1.5, 1.5], ['x', 'y', 'I'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const thick = 0.4 + (p.d / 600) * 1.1;
+      const opd = 2 * p.n * p.d;
+      const ratio = opd / p.lam;
+      const inten = Math.pow(Math.sin(Math.PI * ratio), 2);
+
+      ctx.save();
+      const f1 = proj.project(0, 0, 0), f2 = proj.project(5.1, 0, 0);
+      const f3 = proj.project(5.1, -thick, 0), f4 = proj.project(0, -thick, 0);
+      ctx.fillStyle = pal.cyanSoft;
+      ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(f2.x, f2.y); ctx.lineTo(f3.x, f3.y); ctx.lineTo(f4.x, f4.y); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.8; ctx.stroke();
+
+      const pSrc = proj.project(0.7, 2.1, 0);
+      const pTop = proj.project(2.0, 0, 0);
+      const pRef1 = proj.project(3.3, 2.1, 0);
+      const pBot = proj.project(2.65, -thick, 0);
+      const pOut = proj.project(3.3, 0, 0);
+      const pRef2 = proj.project(4.6, 2.1, 0);
+
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(pSrc.x, pSrc.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pRef1.x, pRef1.y); ctx.stroke();
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.lineTo(pOut.x, pOut.y); ctx.lineTo(pRef2.x, pRef2.y); ctx.stroke();
+
+      ctx.fillStyle = pal.vermilion; ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillText('固定端(位相π)', Math.max(12, pTop.x - 24), pTop.y - 8);
+      ctx.fillStyle = pal.cyan;
+      ctx.fillText('自由端(0)', Math.max(12, pBot.x - 20), pBot.y + 14);
+
+      const barX = 5.3;
+      for (let i = 0; i < 18; i++) {
+        const dLocal = 100 + (500 * i) / 18;
+        const itLocal = Math.pow(Math.sin(Math.PI * (2 * p.n * dLocal) / p.lam), 2);
+        const y0 = -1.6 + i * 0.21;
+        const q1 = proj.project(barX, y0, 0), q2 = proj.project(barX + 0.65, y0, 0);
+        const q3 = proj.project(barX + 0.65, y0 + 0.21, 0), q4 = proj.project(barX, y0 + 0.21, 0);
+        ctx.fillStyle = 'rgba(214,69,39,' + (0.12 + 0.85 * itLocal).toFixed(2) + ')';
+        ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.lineTo(q3.x, q3.y); ctx.lineTo(q4.x, q4.y); ctx.closePath();
+        ctx.fill();
+      }
+
+      const piDot = proj.project(4.0, 1.4, is3D ? inten * 1.4 : 0);
+      ctx.fillStyle = inten > 0.5 ? pal.vermilion : pal.cyan;
+      ctx.beginPath(); ctx.arc(piDot.x, piDot.y, 4 + 5 * inten, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  });
+
 })(window);

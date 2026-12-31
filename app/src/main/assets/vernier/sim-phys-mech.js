@@ -889,4 +889,118 @@
     }
   });
 
+
+R.registerSim({
+    id: 'vert_circle',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '力学・円運動',
+    tag: '高物・力学',
+    title: '鉛直面内の円運動と糸がたるむ瞬間',
+    subtitle: '最高点通過条件 v₀ ≥ √(5gl) と T = 0 からの放物軌道',
+    hint: '初速 v₀ を √(2gl)〜√(5gl) の間へ動かすと、上半円で糸がたるみ斜方投射へ切替',
+    tags: ['#鉛直円運動', '#最高点通過', '#張力ゼロ'],
+    params: [
+      { key: 'v0', label: '最下点初速 v₀', min: 2.0, max: 10.0, step: 0.2, def: 6.0, unit: 'm/s', color: 'vermilion' },
+      { key: 'l', label: '糸の長さ l', min: 0.5, max: 2.5, step: 0.1, def: 1.0, unit: 'm', color: 'cyan' },
+      { key: 'th', label: '観測角 θ', min: 0, max: 180, step: 5, def: 120, unit: '°', color: 'amber' }
+    ],
+    snaps: { v0: [4.0, 6.0, 7.0, 7.2], l: [1.0, 2.0], th: [90, 120, 180] },
+    equation: function (p, ak) {
+      const vTop = Math.sqrt(5 * 9.8 * p.l);
+      return 'v₀=' + hl('v0', fmtNum(p.v0, 1), ak, 'vermilion') + ' m/s　[通過閾値 √(5gl)=' + fmtNum(vTop, 2) + ', l=' + hl('l', fmtNum(p.l, 1), ak, 'cyan') + 'm]';
+    },
+    critical: function (p) {
+      const g = 9.8;
+      const vTop = Math.sqrt(5 * g * p.l);
+      const vMid = Math.sqrt(2 * g * p.l);
+      if (p.v0 >= vTop - 0.05) {
+        return { text: '1周通過成功！（v₀ ≥ √(5gl) = ' + fmtNum(vTop, 2) + ' m/s）', tone: 'cyan' };
+      }
+      if (p.v0 <= vMid + 0.05) {
+        return { text: '下半円で往復単振り子（v₀ ≤ √(2gl) = ' + fmtNum(vMid, 2) + ' m/s）', tone: 'amber' };
+      }
+      const cosDet = (2 * g * p.l - p.v0 * p.v0) / (3 * g * p.l);
+      const degDet = Math.acos(Math.max(-1, Math.min(1, cosDet))) * 180 / Math.PI;
+      return { text: '糸がたるむ臨界角 θ* = ' + fmtNum(degDet, 1) + '°（ここで T = 0 → 放物運動）', tone: 'vermilion' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 6.2, 0.50, 0.52);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-2.8, 2.8], [-2.8, 2.8], [-1.5, 1.5], ['x', 'y', 'T'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const g = 9.8;
+      const Rl = p.l;
+
+      ctx.save();
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = pal.gridStrong; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) {
+        const a = (2 * Math.PI * i) / 72;
+        const pt = proj.project(Rl * Math.sin(a), -Rl * Math.cos(a), 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const vTop = Math.sqrt(5 * g * Rl);
+      const vMid = Math.sqrt(2 * g * Rl);
+      let maxAng = Math.PI;
+      let detAng = null;
+      if (p.v0 < vTop && p.v0 > vMid) {
+        const cosDet = (2 * g * Rl - p.v0 * p.v0) / (3 * g * Rl);
+        detAng = Math.acos(Math.max(-1, Math.min(1, cosDet)));
+        maxAng = detAng;
+      } else if (p.v0 <= vMid) {
+        const cosMax = 1 - (p.v0 * p.v0) / (2 * g * Rl);
+        maxAng = Math.acos(Math.max(-1, Math.min(1, cosMax)));
+      }
+
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const a = (maxAng * i) / 60;
+        const pt = proj.project(Rl * Math.sin(a), -Rl * Math.cos(a), 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      if (detAng !== null) {
+        const x0 = Rl * Math.sin(detAng), y0 = -Rl * Math.cos(detAng);
+        const vDet = Math.sqrt(Math.max(0, -g * Rl * Math.cos(detAng)));
+        const vx = vDet * Math.cos(detAng), vy = vDet * Math.sin(detAng);
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.4; ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 45; i++) {
+          const t = i * 0.025;
+          const x = x0 + vx * t;
+          const y = y0 + vy * t - 0.5 * g * t * t;
+          if (x * x + y * y > Rl * Rl * 1.05 && i > 4) break;
+          const pt = proj.project(x, y, 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const pDet = proj.project(x0, y0, 0);
+        ctx.fillStyle = pal.vermilion;
+        ctx.beginPath(); ctx.arc(pDet.x, pDet.y, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText('T=0 離脱', Math.min(W - 56, pDet.x + 7), pDet.y - 5);
+      }
+
+      const curA = Math.min(p.th * Math.PI / 180, maxAng);
+      const bx = Rl * Math.sin(curA), by = -Rl * Math.cos(curA);
+      const oPt = proj.project(0, 0, 0);
+      const bPt = proj.project(bx, by, 0);
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(oPt.x, oPt.y); ctx.lineTo(bPt.x, bPt.y); ctx.stroke();
+      ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.arc(oPt.x, oPt.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.amber; ctx.beginPath(); ctx.arc(bPt.x, bPt.y, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    }
+  });
+
 })(window);

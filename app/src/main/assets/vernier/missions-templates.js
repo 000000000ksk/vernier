@@ -671,7 +671,180 @@
         '② 増減と凹凸：f′(x) = 0 で極値、f″(x) = 0 で変曲点を調べ、増減表を作る。',
         '③ 挙動検証：パラメータ a, b, c を動かして平行移動・伸縮・臨界点の移動を確認する。'
       ]
+    },
+    quad_roots_loc: {
+      mission: {
+        goal: '頂点 k と軸 m を調整して、開区間 (p, p+4) の「外」へ解を1つ以上追い出せ（条件未達にせよ）',
+        hint: 'デフォルトでは区間内に2解があります。例えば軸 m = 1.0, k = −2.2 にして f(p) ≤ 0 を作ってみましょう。',
+        check: function (p) {
+          const q = p.p + 4.0;
+          const f = function (x) { return (x - p.m) * (x - p.m) + p.k; };
+          return !(p.k < -0.01 && p.m > p.p && p.m < q && f(p.p) > 0 && f(q) > 0);
+        },
+        sol: { m: 1.0, k: -2.2, p: 0.0 }
+      },
+      template: [
+        '① グラフ設定：f(x) = (x − m)^{2} + k と平方完成し、軸 x = m と下に凸の形状を確認する。',
+        '② 3条件立式：区間 (p, q) 内に異なる2解 ⇔ D > 0 かつ p < m < q かつ f(p) > 0, f(q) > 0 を連立する。',
+        '③ 共通範囲：3 つの不等式の共通部分（および端点解の例外有無）を数直線上で確定する。'
+      ]
+    },
+    data_corr: {
+      mission: {
+        goal: '外れ値 (x₀, y₀) を動かして、相関係数 r を 0.30 以下まで崩壊させよ',
+        hint: '外れ値を右下（x₀ = 9.0, y₀ = 1.2）または左上（x₀ = 1.2, y₀ = 9.0）へ大きく飛ばします。',
+        check: function (p) {
+          const basePts = [[2,2.2],[3,2.8],[3.5,3.8],[4.5,4.2],[5.2,5.4],[6,5.8],[6.8,7.0],[7.5,7.3]];
+          const pts = basePts.map(function (pt, idx) {
+            const dy = ((idx % 2 === 0 ? 1 : -1) * 0.45 * p.noise);
+            return [pt[0], Math.max(0.5, Math.min(9.5, pt[1] + dy))];
+          });
+          pts.push([p.ox, p.oy]);
+          let mx = 0, my = 0;
+          pts.forEach(function (q) { mx += q[0]; my += q[1]; });
+          mx /= pts.length; my /= pts.length;
+          let sxx = 0, syy = 0, sxy = 0;
+          pts.forEach(function (q) { sxx += (q[0] - mx) * (q[0] - mx); syy += (q[1] - my) * (q[1] - my); sxy += (q[0] - mx) * (q[1] - my); });
+          return (sxy / Math.max(1e-6, Math.sqrt(sxx * syy))) <= 0.30;
+        },
+        sol: { ox: 9.0, oy: 1.2, noise: 0.7 }
+      },
+      template: [
+        '① 平均・偏差：\\bar{x}, \\bar{y} を求め、各データの偏差 (x_{i} − \\bar{x}), (y_{i} − \\bar{y}) を並べる。',
+        '② 共分散と分散：s_{xy} = \\frac{1}{n}\\sum (x_{i}−\\bar{x})(y_{i}−\\bar{y}) と s_{x}, s_{y} を算出する。',
+        '③ 相関係数評価：r = \\frac{s_{xy}}{s_{x}s_{y}} を求め、−1 ≤ r ≤ 1 と外れ値・変換不変性を確認する。'
+      ]
+    },
+    trig_synth: {
+      mission: {
+        goal: '係数 a, b を調整して合成振幅 r = √(a² + b²) を 3.0 以上にし、かつ検証角 θ で最大値（y ≈ +r）を捉えよ',
+        hint: '例えば a = 2.4, b = 2.4（r ≈ 3.39, α = 45°）にして θ = 45° に合わせると θ + α = 90° で最大値になります。',
+        check: function (p) {
+          const r = Math.hypot(p.a, p.b);
+          const rad = p.th * Math.PI / 180;
+          const val = p.a * Math.sin(rad) + p.b * Math.cos(rad);
+          return r >= 3.0 && Math.abs(val - r) <= 0.12;
+        },
+        sol: { a: 2.4, b: 2.4, th: 45 }
+      },
+      template: [
+        '① 振幅と偏角：点 (a, b) から r = \\sqrt{a^{2}+b^{2}} と \\cosα = a/r, \\sinα = b/r を確定する。',
+        '② 単一正弦波化：a\\sinθ + b\\cosθ = r\\sin(θ + α) と合成する。',
+        '③ 角の範囲確認：定義域から θ + α の動く範囲を単位円上に図示し、最大・最小を読み取る。'
+      ]
+    },
+    stat_ci_test: {
+      mission: {
+        goal: '標本サイズ n を 360 以上に増やして、95% 信頼区間の片側幅 E を ±0.055 以下まで絞り込め',
+        hint: 'n を 400 に上げると 1/√n が半分になり、片側幅 E が ±0.048 程度まで縮みます。',
+        check: function (p) {
+          const half = 1.96 * Math.sqrt(p.phat * (1 - p.phat) / p.n);
+          return p.n >= 360 && half <= 0.055;
+        },
+        sol: { phat: 0.60, n: 400, p0: 0.50 }
+      },
+      template: [
+        '① 正規近似：標本比率 p̂ の標準誤差 SE = \\sqrt{p̂(1−p̂)/n}（検定時は p_{0} を代入）を計算する。',
+        '② 信頼区間：95% 信頼区間 p̂ − 1.96 SE ≤ p ≤ p̂ + 1.96 SE を構成する。',
+        '③ 検定判定：z = (p̂ − p_{0})/SE_{0} を求め、|z| ≥ 1.96 なら有意水準 5% で帰無仮説 H_{0} を棄却する。'
+      ]
+    },
+    convex_ineq: {
+      mission: {
+        goal: 'mode = 1（ジョルダンの不等式）へ切り替え、評価点 x = 0.8 で (2/π)x ≤ sin x ≤ x を表示せよ',
+        hint: 'mode を 1 に切り替え、評価点 x を 0.5〜1.2 の範囲に合わせます。',
+        check: function (p) { return p.mode >= 0.5 && p.x >= 0.5 && p.x <= 1.2; },
+        sol: { mode: 1, t: 0.0, x: 0.8 }
+      },
+      template: [
+        '① 2階導関数：f″(x) を計算し、対象区間での符号（下に凸 f″ > 0 / 上に凸 f″ < 0）を確定する。',
+        '② 接線・割線：凹凸から「曲線と接線」または「曲線と2点割線」の上下関係を不等式で書き下す。',
+        '③ 厳密検証：必要なら差 g(x) の増減表を添え、等号成立条件を明記して結論づける。'
+      ]
+    },
+    vert_circle: {
+      mission: {
+        goal: '最下点初速 v₀ を √(5gl) 以上へ引き上げ、小球を 1 周通過させよ',
+        hint: 'l = 1.0 m のとき √(5gl) = 7.00 m/s です。v₀ を 7.2 m/s 以上に上げてみましょう。',
+        check: function (p) { return p.v0 >= Math.sqrt(5 * 9.8 * p.l); },
+        sol: { v0: 7.2, l: 1.0, th: 180 }
+      },
+      template: [
+        '① エネルギー保存：\\frac{1}{2}mv^{2} + mgl(1 − \\cosθ) = \\frac{1}{2}mv_{0}^{2} から速さ v^{2} を求める。',
+        '② 中心方向運動方程式：m\\frac{v^{2}}{l} = T + mg\\cosθ に v^{2} を代入し張力 T を θ の式で表す。',
+        '③ 臨界条件：最高点通過は T(π) ≥ 0（v_{0} ≥ \\sqrt{5gl}）、糸がたるむ瞬間は T = 0 を解く。'
+      ]
+    },
+    thin_film: {
+      mission: {
+        goal: '膜厚 d を調整して反射強度 I/I₀ を 95% 以上（強め合い明線：2nd/λ ≈ m + 1/2）にせよ',
+        hint: 'n = 1.35, λ = 560 nm なら d = 310 nm 付近で 2nd/λ ≈ 1.50（強度 100%）になります。',
+        check: function (p) {
+          const inten = Math.pow(Math.sin(Math.PI * (2 * p.n * p.d) / p.lam), 2);
+          return inten >= 0.95;
+        },
+        sol: { d: 310, n: 1.35, lam: 560 }
+      },
+      template: [
+        '① 光路差算出：媒質内の往復距離に屈折率 n を掛けて光路差 Δ L = 2nd\\cos r を立てる。',
+        '② 固定端カウント：屈折率「小→大」の反射回数を数え、奇数回なら位相 π 反転（明暗入れ替え）を適用する。',
+        '③ 極限検算：d → 0 で明線か暗線かを確認し、2nd\\cos r = (m + \\frac{1}{2})λ（または mλ）を確定する。'
+      ]
+    },
+    nonlinear_iv: {
+      mission: {
+        goal: '電源 E と抵抗 R を調整して、電球の消費電力 P = IV を 3.0 W 以上へ引き上げよ',
+        hint: '例えば E = 11.0 V, R = 10 Ω にすると負荷直線が上がり消費電力が 3.5 W を超えます。',
+        check: function (p) {
+          const bulbI = function (v) { return p.nBulb * (0.22 * Math.sqrt(Math.max(0, v)) + 0.012 * v); };
+          let lo = 0, hi = p.E;
+          for (let k = 0; k < 30; k++) {
+            const mid = 0.5 * (lo + hi);
+            if (bulbI(mid) < (p.E - mid) / p.R) lo = mid; else hi = mid;
+          }
+          const Vop = 0.5 * (lo + hi);
+          return Vop * bulbI(Vop) >= 3.0;
+        },
+        sol: { E: 11.0, R: 10, nBulb: 1 }
+      },
+      template: [
+        '① 回路方程式：キルヒホッフ第2法則 E = V + RI を立て、I = −\\frac{1}{R}V + \\frac{E}{R} へ整理する。',
+        '② 負荷直線作図：V 切片 (E, 0) と I 切片 (0, E/R) を結び、電球の I-V 特性曲線との交点を読み取る。',
+        '③ 消費電力・接続：交点 (V_{op}, I_{op}) から P = V_{op}I_{op} を算出（並列なら曲線縦2倍・直列なら横2倍）。'
+      ]
+    },
+    rl_transient: {
+      mission: {
+        goal: '経過時刻 t を十分大きくして、電流が定常値 I_∞ = E/R の 95% 以上に達する定常状態を確認せよ',
+        hint: 'L = 1.0 H, R = 2.0 Ω なら τ = 0.5 s なので、t を 2.0 s 以上へ進めると定常状態になります。',
+        check: function (p) {
+          const tau = p.L / p.R;
+          return (1 - Math.exp(-p.t / tau)) >= 0.95;
+        },
+        sol: { L: 1.0, R: 2.0, t: 2.5 }
+      },
+      template: [
+        '① 投入直後 (t=0)：コイルは電流急変を妨げるため I = 0（断線扱い）、逆起電力 V_{L} = E と確定する。',
+        '② 定常状態 (t→∞)：dI/dt = 0 より V_{L} = 0（導線扱い）、I_{∞} = E/R となる。',
+        '③ 過渡応答・エネルギー：時定数 τ = L/R と磁気エネルギー U = \\frac{1}{2}LI^{2} を計算する。'
+      ]
+    },
+    bohr_decay: {
+      mission: {
+        goal: 'mode = 1（半減期モード）へ切り替え、残存率 N/N₀ をちょうど 12.5%（半減期 3 回分）に合わせよ',
+        hint: 'mode = 1 にして半減期 T = 2、経過時間 t = 6（t/T = 3）に設定します。',
+        check: function (p) {
+          return p.mode >= 0.5 && Math.abs(Math.pow(0.5, p.ni / p.nf) - 0.125) < 0.01;
+        },
+        sol: { mode: 1, ni: 6, nf: 2 }
+      },
+      template: [
+        '① 量子・振動数条件：2π r = n\\frac{h}{mv} と hν = \\frac{hc}{λ} = E_{i} − E_{f} を連立する。',
+        '② 準位と系列：E_{n} = −\\frac{13.6}{n^{2}} eV から ΔE > 0 を計算し、n_{f} = 1(紫外)/2(可視)/3(赤外) を判定する。',
+        '③ 半減期計算：N(t) = N_{0}(\\frac{1}{2})^{t/T} で残存数と崩壊数 N_{0} − N(t) を区別して求める。'
+      ]
     }
+
   };
 
   global.VERNIER_MISSIONS = DATA;

@@ -548,4 +548,219 @@
     }
   });
 
+
+R.registerSim({
+    id: 'quad_roots_loc',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数I・2次方程式',
+    tag: '高数I',
+    title: '2次方程式の解の配置',
+    subtitle: '判別式 D・軸の位置・端点符号 f(p) の3条件判定',
+    hint: '区間 (p, p+4) に2解が入る境界を D・軸・端点で同時監視',
+    tags: ['#解の配置', '#判別式', '#2次関数'],
+    params: [
+      { key: 'm', label: '軸の位置 m', min: -1.5, max: 5.5, step: 0.1, def: 2.0, unit: '', color: 'vermilion' },
+      { key: 'k', label: '頂点 y₀ (k)', min: -3.5, max: 2.5, step: 0.1, def: -1.5, unit: '', color: 'cyan' },
+      { key: 'p', label: '左端点 p', min: -1.0, max: 2.5, step: 0.1, def: 0.0, unit: '', color: 'amber' }
+    ],
+    snaps: { m: [0, 2, 4], k: [-2, 0, 1], p: [0, 1] },
+    equation: function (p, ak) {
+      return 'f(x) = (x − ' + hl('m', fmtNum(p.m, 1), ak, 'vermilion') + ')² + (' + hl('k', fmtNum(p.k, 1), ak, 'cyan') + ')　区間 (' + hl('p', fmtNum(p.p, 1), ak, 'amber') + ', ' + fmtNum(p.p + 4, 1) + ')';
+    },
+    critical: function (p) {
+      const q = p.p + 4.0;
+      const f = function (x) { return (x - p.m) * (x - p.m) + p.k; };
+      const D = -4 * p.k;
+      const fp = f(p.p), fq = f(q);
+      const okD = D > 0.01;
+      const okAxis = p.m > p.p && p.m < q;
+      const okEnd = fp > 0 && fq > 0;
+      if (okD && okAxis && okEnd) {
+        return { text: '区間 (' + fmtNum(p.p, 1) + ', ' + fmtNum(q, 1) + ') 内に異なる2解（D>0, 軸内, f(p)>0, f(q)>0）', tone: 'cyan' };
+      }
+      if (Math.abs(p.k) < 0.06 && okAxis) {
+        return { text: '重解臨界：D = 0（x軸に接する）', tone: 'amber' };
+      }
+      const miss = [];
+      if (!okD) miss.push('D≤0');
+      if (!okAxis) miss.push('軸が外');
+      if (fp <= 0) miss.push('f(p)≤0');
+      if (fq <= 0) miss.push('f(q)≤0');
+      return { text: '条件未達：' + miss.join(' / '), tone: 'vermilion' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 10.5, 0.34, 0.62);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-2, 6], [-4, 6], [-2, 2], ['x', 'y', 'k'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const q = p.p + 4.0;
+      const f = function (x) { return (x - p.m) * (x - p.m) + p.k; };
+
+      ctx.save();
+      const b1 = proj.project(p.p, -4, 0), b2 = proj.project(q, -4, 0);
+      const b3 = proj.project(q, 6, 0), b4 = proj.project(p.p, 6, 0);
+      ctx.fillStyle = pal.cyanSoft;
+      ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(b3.x, b3.y); ctx.lineTo(b4.x, b4.y); ctx.closePath();
+      ctx.fill();
+
+      const a1 = proj.project(p.m, -4, 0), a2 = proj.project(p.m, 6, 0);
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (is3D) {
+        for (let dk = -1.5; dk <= 1.5; dk += 0.75) {
+          if (Math.abs(dk) < 0.05) continue;
+          ctx.strokeStyle = pal.gridStrong; ctx.lineWidth = 1;
+          ctx.beginPath();
+          let st = false;
+          for (let i = 0; i <= 60; i++) {
+            const x = -2 + (8 * i) / 60;
+            const y = (x - p.m) * (x - p.m) + p.k + dk;
+            if (y < -4.5 || y > 6.5) { st = false; continue; }
+            const pt = proj.project(x, y, dk * 0.8);
+            if (!st) { ctx.moveTo(pt.x, pt.y); st = true; } else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 100; i++) {
+        const x = -2 + (8 * i) / 100;
+        const y = f(x);
+        if (y < -4.6 || y > 6.6) { started = false; continue; }
+        const pt = proj.project(x, y, 0);
+        if (!started) { ctx.moveTo(pt.x, pt.y); started = true; } else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      [ { x: p.p, lbl: 'f(p)=' + fmtNum(f(p.p), 1) }, { x: q, lbl: 'f(q)=' + fmtNum(f(q), 1) } ].forEach(function (ep) {
+        const yv = Math.max(-4.2, Math.min(6.2, f(ep.x)));
+        const pt = proj.project(ep.x, yv, 0);
+        const px0 = proj.project(ep.x, 0, 0);
+        ctx.strokeStyle = f(ep.x) > 0 ? pal.cyan : pal.vermilion;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(px0.x, px0.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+        ctx.fillStyle = f(ep.x) > 0 ? pal.cyan : pal.vermilion;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(ep.lbl, pt.x + 6, pt.y - 4);
+      });
+
+      if (p.k <= 0) {
+        const r = Math.sqrt(Math.max(0, -p.k));
+        [p.m - r, p.m + r].forEach(function (rx) {
+          if (rx >= -2 && rx <= 6) {
+            const pt = proj.project(rx, 0, 0);
+            ctx.fillStyle = (rx > p.p && rx < q) ? pal.cyan : pal.vermilion;
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.5; ctx.stroke();
+          }
+        });
+      }
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'data_corr',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数I・データの分析',
+    tag: '高数I',
+    title: 'データの分析（相関係数 r と外れ値）',
+    subtitle: '散布図・共分散 s_xy と1点の外れ値による r の急変',
+    hint: '外れ値 (x₀, y₀) を動かすと相関係数 r と回帰直線が大きく振れる',
+    tags: ['#相関係数', '#共分散', '#外れ値'],
+    params: [
+      { key: 'ox', label: '外れ値 x₀', min: 1.0, max: 9.0, step: 0.2, def: 5.0, unit: '', color: 'vermilion' },
+      { key: 'oy', label: '外れ値 y₀', min: 1.0, max: 9.0, step: 0.2, def: 5.0, unit: '', color: 'cyan' },
+      { key: 'noise', label: '基本散布幅', min: 0.2, max: 2.0, step: 0.1, def: 0.7, unit: '', color: 'amber' }
+    ],
+    snaps: { ox: [1.2, 5.0, 9.0], oy: [1.2, 5.0, 9.0], noise: [0.5, 1.0, 1.8] },
+    equation: function (p, ak) {
+      return '外れ値 (' + hl('ox', fmtNum(p.ox, 1), ak, 'vermilion') + ', ' + hl('oy', fmtNum(p.oy, 1), ak, 'cyan') + ')　散布幅=' + hl('noise', fmtNum(p.noise, 1), ak, 'amber');
+    },
+    critical: function (p) {
+      const basePts = [[2,2.2],[3,2.8],[3.5,3.8],[4.5,4.2],[5.2,5.4],[6,5.8],[6.8,7.0],[7.5,7.3]];
+      const pts = basePts.map(function (pt, idx) {
+        const dy = ((idx % 2 === 0 ? 1 : -1) * 0.45 * p.noise);
+        return [pt[0], Math.max(0.5, Math.min(9.5, pt[1] + dy))];
+      });
+      pts.push([p.ox, p.oy]);
+      let mx = 0, my = 0;
+      pts.forEach(function (q) { mx += q[0]; my += q[1]; });
+      mx /= pts.length; my /= pts.length;
+      let sxx = 0, syy = 0, sxy = 0;
+      pts.forEach(function (q) { sxx += (q[0] - mx) * (q[0] - mx); syy += (q[1] - my) * (q[1] - my); sxy += (q[0] - mx) * (q[1] - my); });
+      const r = sxy / Math.max(1e-6, Math.sqrt(sxx * syy));
+      if (r >= 0.7) return { text: '強い正の相関：r = ' + fmtNum(r, 3) + '（共分散 s_xy = ' + fmtNum(sxy / pts.length, 2) + '）', tone: 'cyan' };
+      if (r <= 0.3) return { text: '外れ値で相関崩壊：r = ' + fmtNum(r, 3) + '（共分散 s_xy = ' + fmtNum(sxy / pts.length, 2) + '）', tone: 'vermilion' };
+      return { text: '中程度の相関：r = ' + fmtNum(r, 3) + '（共分散 s_xy = ' + fmtNum(sxy / pts.length, 2) + '）', tone: 'amber' };
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 11.2, 0.14, 0.86);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 10], [0, 10], [-2.5, 2.5], ['x', 'y', '偏差積'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const basePts = [[2,2.2],[3,2.8],[3.5,3.8],[4.5,4.2],[5.2,5.4],[6,5.8],[6.8,7.0],[7.5,7.3]];
+      const pts = basePts.map(function (pt, idx) {
+        const dy = ((idx % 2 === 0 ? 1 : -1) * 0.45 * p.noise);
+        return [pt[0], Math.max(0.5, Math.min(9.5, pt[1] + dy))];
+      });
+      pts.push([p.ox, p.oy]);
+      let mx = 0, my = 0;
+      pts.forEach(function (q) { mx += q[0]; my += q[1]; });
+      mx /= pts.length; my /= pts.length;
+      let sxx = 0, sxy = 0;
+      pts.forEach(function (q) { sxx += (q[0] - mx) * (q[0] - mx); sxy += (q[0] - mx) * (q[1] - my); });
+      const slope = sxy / Math.max(1e-6, sxx);
+
+      ctx.save();
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.2;
+      const mx1 = proj.project(mx, 0, 0), mx2 = proj.project(mx, 10, 0);
+      const my1 = proj.project(0, my, 0), my2 = proj.project(10, my, 0);
+      ctx.beginPath(); ctx.moveTo(mx1.x, mx1.y); ctx.lineTo(mx2.x, mx2.y); ctx.moveTo(my1.x, my1.y); ctx.lineTo(my2.x, my2.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const yL = my + slope * (0.5 - mx), yR = my + slope * (9.5 - mx);
+      const rl1 = proj.project(0.5, Math.max(0, Math.min(10, yL)), 0);
+      const rl2 = proj.project(9.5, Math.max(0, Math.min(10, yR)), 0);
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(rl1.x, rl1.y); ctx.lineTo(rl2.x, rl2.y); ctx.stroke();
+
+      pts.forEach(function (q, idx) {
+        const isOut = idx === pts.length - 1;
+        const devProd = ((q[0] - mx) * (q[1] - my)) / 6;
+        const z = is3D ? Math.max(-2.5, Math.min(2.5, devProd)) : 0;
+        const pt = proj.project(q[0], q[1], z);
+        if (is3D) {
+          const p0 = proj.project(q[0], q[1], 0);
+          ctx.strokeStyle = devProd >= 0 ? pal.cyan : pal.vermilion;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+        }
+        ctx.fillStyle = isOut ? pal.vermilion : pal.ink;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, isOut ? 6.5 : 4.2, 0, Math.PI * 2); ctx.fill();
+        if (isOut) {
+          ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.fillStyle = pal.vermilion;
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          ctx.fillText('外れ値', Math.min(W - 46, pt.x + 8), pt.y - 6);
+        }
+      });
+
+      const pc = proj.project(mx, my, 0);
+      ctx.fillStyle = pal.amber;
+      ctx.beginPath(); ctx.arc(pc.x, pc.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  });
+
 })(window);

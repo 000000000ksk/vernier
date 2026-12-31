@@ -338,4 +338,107 @@
     ]
   });
 
+
+R.registerDoc('quad_roots_loc', {
+    strategy: {
+      pattern: '2次方程式 f(x) = 0 が指定区間 (p, q) 内に異なる 2 つの実数解をもつための係数条件（[[解の配置]]）を求めよ。',
+      presets: [
+        { label: '区間内に2解あり', params: { m: 2.0, k: -1.5, p: 0.0 } },
+        { label: '端点 f(p)≤0 で1解外れ', params: { m: 1.0, k: -2.2, p: 0.0 } },
+        { label: '重解臨界 D=0', params: { m: 2.0, k: 0.0, p: 0.0 } }
+      ],
+      checklist: [
+        '必ず「① [[判別式]] D > 0」「② 軸の位置 p < m < q」「③ 端点の符号 f(p) > 0 かつ f(q) > 0」の 3 条件をセットで並べる。',
+        '3 つのうち 1 つでも欠けると「区間外に 2 解」や「1 解だけ区間内」のケースを排除できない。',
+        '逆に「区間 (p, q) にちょうど 1 解」なら f(p)f(q) < 0（中間値の定理）だけで D > 0 と軸条件が自動成立する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[解の配置]]', text: '2次方程式の実数解が指定区間のどこに存在するか、放物線のグラフ形状から条件を書き下す定石。' },
+        { sym: 'D > 0', text: 'x 軸と異なる 2 点で交わるための前提条件（下に凸なら頂点の y 座標 k < 0 と同値）。' },
+        { sym: 'f(p), f(q)', text: '区間の両端でのグラフの高さ。下に凸で両端が正なら、解は区間の外へ逃げられない。' }
+      ],
+      essence: '解の配置は式を暗記する単元ではなく、「下に凸の放物線を区間 (p, q) の枠内に閉じ込めるには、どこを押さえれば逃げられないか」という幾何学的な囲い込みです。頂点が x 軸より下（D > 0）かつ枠の中（軸条件）にあり、さらに両端の壁（f(p) > 0, f(q) > 0）が x 軸より上にあれば、放物線は必ず枠内で 2 回 x 軸を横切ります。',
+      proof: {
+        title: '図解証明：3条件（判別式・軸・端点）の役割分担',
+        svg: '<svg viewBox="0 0 320 140" class="proof-svg"><rect x="75" y="15" width="170" height="105" fill="#0B7A9E14" stroke="none"/><line x1="20" y1="88" x2="300" y2="88" stroke="#888" stroke-width="1.2"/><line x1="75" y1="15" x2="75" y2="120" stroke="#0B7A9E" stroke-dasharray="4 3" data-hl="end"/><line x1="245" y1="15" x2="245" y2="120" stroke="#0B7A9E" stroke-dasharray="4 3" data-hl="end"/><line x1="160" y1="18" x2="160" y2="125" stroke="#B87B18" stroke-dasharray="3 3" stroke-width="1.6" data-hl="axis"/><path d="M 55 25 Q 160 175 265 25" fill="none" stroke="#D64527" stroke-width="2.4"/><circle cx="160" cy="100" r="4.5" fill="#D64527" data-hl="disc"/><circle cx="75" cy="52" r="4" fill="#0B7A9E" data-hl="end"/><circle cx="245" cy="52" r="4" fill="#0B7A9E" data-hl="end"/><text x="64" y="132" font-size="11" fill="#0B7A9E">p</text><text x="242" y="132" font-size="11" fill="#0B7A9E">q</text><text x="150" y="14" font-size="10" fill="#B87B18">軸 m</text><text x="167" y="106" font-size="10" fill="#D64527">頂点&lt;0</text></svg>',
+        steps: [
+          { label: '1. 判別式 D > 0', hl: 'disc', math: 'D > 0 \\iff 頂点の y 座標 < 0', note: '放物線が x 軸より下へ潜り込み、異なる 2 交点をもつ保証。' },
+          { label: '2. 軸の位置', hl: 'axis', math: 'p < 軸 m < q', note: '2 解の中心が区間外へ飛び出さないように中央を固定する。' },
+          { label: '3. 端点の符号', hl: 'end', math: 'f(p) > 0 かつ f(q) > 0', note: '両端で x 軸より上にあれば、2 解は必ず (p, q) の内側に収まる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 「2解とも正」の条件で D > 0 と f(0) > 0 だけ書き、軸 > 0 を落とす', ok: '○ 軸 < 0 でも D > 0 かつ f(0) > 0 を満たす「2解とも負」の放物線が作れてしまう。必ず軸の不等式も書く。' },
+        { ng: '× 「区間 (p, q) に少なくとも 1 解」をすべて f(p)f(q) < 0 だけで済ませる', ok: '○ f(p)f(q) < 0 は「1解だけ内部」の十分条件に過ぎず、2解とも内部にあるケースや端点解 f(p)=0 を別枠で検討する必要がある。' }
+      ],
+      apply: [
+        { title: '端点符号の崩れを観察する', desc: '軸は区間内でも頂点が深すぎると f(p) ≤ 0 となり、左側の解が区間外へ流出する。', action: 'f(p) ≤ 0 の流出を確認', params: { m: 1.0, k: -2.2, p: 0.0 } },
+        { title: '重解臨界 D = 0 を確認する', desc: '頂点の y 座標を 0 に合わせると 2 解が 1 点に合体し、x 軸に接する境界が見える。', action: 'D = 0 の接点へ移動', params: { m: 2.0, k: 0.0, p: 0.0 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数I',
+        q: '下に凸の2次関数 f(x) = 0 が「異なる2つの正の解」をもつための3条件のうち、誤っているものは？',
+        choices: ['判別式 D > 0', '軸の位置 > 0', 'f(0) > 0', 'f(0) < 0'],
+        ans: 3,
+        exp: 'f(0) < 0 だと x = 0 を挟んで正と負に 1 解ずつ（異符号の 2 解）になってしまう。',
+        payload: { moduleId: 'quad_roots_loc', params: { m: 1.0, k: -2.2, p: 0.0 } }
+      }
+    ]
+  });
+
+  R.registerDoc('data_corr', {
+    strategy: {
+      pattern: '2変量データ (x_{i}, y_{i}) の散布図から[[共分散]]と[[相関係数]] r を求め、[[外れ値]]が相関に与える影響を分析せよ。',
+      presets: [
+        { label: '強い正の相関 (正常)', params: { ox: 5.0, oy: 5.0, noise: 0.6 } },
+        { label: '右下外れ値で相関崩壊', params: { ox: 9.0, oy: 1.2, noise: 0.6 } },
+        { label: '左上外れ値で符号逆転', params: { ox: 1.2, oy: 9.0, noise: 0.8 } }
+      ],
+      checklist: [
+        '[[相関係数]] r = \\frac{s_{xy}}{s_{x}s_{y}} は必ず −1 ≤ r ≤ 1 に収まり、単位の変換（cm → m など）に依存しない無次元量。',
+        '散布図の重心 (\\bar{x}, \\bar{y}) を原点に見立て、第1・第3象限の点は共分散を正へ、第2・第4象限の点は負へ引っ張る。',
+        '相関 r が高くても「因果関係」は証明されない（第3の交絡因子の存在に注意）。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[共分散]] s_{xy}', text: '各点の偏差の積 (x_{i} − \\bar{x})(y_{i} − \\bar{y}) の平均。正なら右上がり傾向、負なら右下がり傾向。' },
+        { sym: '[[相関係数]] r', text: '共分散を標準偏差の積 s_{x}s_{y} で割って −1〜1 に正規化した指標。' },
+        { sym: '[[外れ値]]', text: '他のデータ群から大きく離れた点。偏差が二乗や積で効くため r を 1 点で劇的に歪める。' }
+      ],
+      essence: '相関係数 r は、2つのデータ列を平均で中心化した偏差ベクトル同士の「なす角の余弦 cosθ」そのものです。だから −1 ≤ r ≤ 1 がコーシー・シュワルツの不等式から必然的に成り立ち、たった 1 点でも第2・第4象限の遠方に外れ値が置かれると内積が一気に負へ傾き、見かけの相関が崩壊します。',
+      proof: {
+        title: '図解証明：重心周りの4象限と偏差積の符号',
+        svg: '<svg viewBox="0 0 320 140" class="proof-svg"><line x1="150" y1="15" x2="150" y2="125" stroke="#B87B18" stroke-dasharray="4 3" data-hl="mean"/><line x1="30" y1="70" x2="290" y2="70" stroke="#B87B18" stroke-dasharray="4 3" data-hl="mean"/><rect x="150" y="15" width="130" height="55" fill="#0B7A9E16" data-hl="pos"/><rect x="35" y="70" width="115" height="55" fill="#0B7A9E16" data-hl="pos"/><rect x="150" y="70" width="130" height="55" fill="#D6452718" data-hl="out"/><circle cx="80" cy="105" r="3.5" fill="#222"/><circle cx="115" cy="90" r="3.5" fill="#222"/><circle cx="185" cy="50" r="3.5" fill="#222"/><circle cx="220" cy="34" r="3.5" fill="#222"/><circle cx="258" cy="112" r="5.5" fill="#D64527" data-hl="out"/><text x="156" y="29" font-size="10" fill="#0B7A9E">偏差積 (+)</text><text x="42" y="118" font-size="10" fill="#0B7A9E">偏差積 (+)</text><text x="200" y="116" font-size="10" fill="#D64527">外れ値 (−大)</text><text x="154" y="66" font-size="10" fill="#B87B18">重心</text></svg>',
+        steps: [
+          { label: '1. 重心で4分割', hl: 'mean', math: '(\\bar{x}, \\bar{y}) を基準に偏差を測る', note: '平均の十字線で散布図を 4 象限に区切る。' },
+          { label: '2. 正の偏差積', hl: 'pos', math: '(x_{i}−\\bar{x})(y_{i}−\\bar{y}) > 0', note: '右上・左下の点が多いほど共分散と r は +1 に近づく。' },
+          { label: '3. 外れ値の破壊力', hl: 'out', math: 'r = \\frac{s_{xy}}{s_{x}s_{y}}', note: '右下・左上の遠方に 1 点あるだけで巨大な負の積が入り r が急落する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 相関係数 r = 0 を「x と y は完全に無関係」と解釈してしまう', ok: '○ r は「直線的な関係」しか測らない。放物線 y = x² のように強い曲線関係があっても r ≈ 0 になる。' },
+        { ng: '× データを 2 倍すると相関係数 r も 2 倍になると思い込む', ok: '○ 分子 s_{xy} と分母 s_{x}s_{y} の両方が同じ倍率で掛かるため約分され、正の定数倍で r は不変（負倍なら符号反転）。' }
+      ],
+      apply: [
+        { title: '1点の外れ値で相関を壊す実験', desc: '外れ値を右下 (9.0, 1.2) へ動かすと、残り8点が一直線でも r が急激に低下する。', action: '右下外れ値で実験', params: { ox: 9.0, oy: 1.2, noise: 0.6 } },
+        { title: '散布幅を広げて r の鈍化を見る', desc: '外れ値を中央へ戻しつつ基本散布幅を 1.8 に広げ、回帰直線からの散らばりと r の関係を測る。', action: '散布幅 1.8 で確認', params: { ox: 5.0, oy: 5.0, noise: 1.8 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数I',
+        q: '全データの x の値を 3 倍し、y の値に +10 を加えたとき、相関係数 r はどう変化するか？',
+        choices: ['3倍になる', '変化しない', '符号が反転する', '10増える'],
+        ans: 1,
+        exp: '正の定数倍と平行移動では標準化後の値が不変なので、相関係数 r は一切変化しない。',
+        payload: { moduleId: 'data_corr', params: { ox: 5.0, oy: 5.0, noise: 0.7 } }
+      }
+    ]
+  });
+
 })(window);

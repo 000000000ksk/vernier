@@ -370,4 +370,158 @@
     }
   });
 
+
+R.registerDoc('nonlinear_iv', {
+    strategy: {
+      pattern: 'オームの法則に従わない電球（[[非線形抵抗]]）と抵抗 R・電源 E を接続した回路で、[[負荷直線]]の交点から動作電圧 V・電流 I・消費電力 P を求めよ。',
+      presets: [
+        { label: '標準動作 (E=8V, R=15Ω)', params: { E: 8.0, R: 15, nBulb: 1 } },
+        { label: '高電圧・低抵抗 (大電力)', params: { E: 11.0, R: 10, nBulb: 1 } },
+        { label: '電球2個並列 (電流2倍)', params: { E: 8.0, R: 15, nBulb: 2 } }
+      ],
+      checklist: [
+        '電球にかかる電圧 V と流れる電流 I についてキルヒホッフ第2法則 E = V + RI を立て、I = −\\frac{1}{R}V + \\frac{E}{R}（[[負荷直線]]）へ変形する。',
+        'V 切片 (E, 0) と I 切片 (0, E/R) を結んだ直線と、与えられた電球の I-V 特性曲線の交点が唯一の動作点になる。',
+        '電球 2 個を並列に繋ぐと、同じ電圧 V で全体の電流が 2 倍になるため、特性曲線を縦方向（I 方向）に 2 倍した曲線と交点をとる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[非線形抵抗]]', text: '電流が増えるとフィラメント温度が上がり抵抗値 R = V/I が増加するため、I-V 曲線が上に凸に曲がる素子。' },
+        { sym: '[[負荷直線]]', text: '回路方程式 I = (E − V)/R を I-V グラフ上に引いた右下がりの直線。傾きは −1/R。' },
+        { sym: 'P = IV', text: '動作点 (V, I) と原点で作る長方形の面積が、そのまま電球の消費電力（明るさ）を表す。' }
+      ],
+      essence: '非線形素子を含む回路は、抵抗値 R が定数でないため連立1次方程式として代数的に解けません。そこで「素子自身のルール（I-V 曲線）」と「外部回路のルール（負荷直線）」を同じグラフ上に描き、2つのルールを同時に満たす交点を幾何学的に読み取るのが電気回路の普遍定石です。',
+      proof: {
+        title: '図解証明：I-V 特性曲線と負荷直線の交点（動作点）',
+        svg: '<svg viewBox="0 0 320 140" class="proof-svg"><line x1="40" y1="115" x2="290" y2="115" stroke="#888" stroke-width="1.2"/><line x1="40" y1="18" x2="40" y2="115" stroke="#888" stroke-width="1.2"/><rect x="40" y="61" width="122" height="54" fill="#B87B1822" data-hl="pow"/><path d="M 40 115 Q 95 62 270 36" fill="none" stroke="#D64527" stroke-width="2.6" data-hl="iv"/><line x1="40" y1="26" x2="265" y2="115" stroke="#0B7A9E" stroke-width="2.2" data-hl="load"/><circle cx="162" cy="61" r="5" fill="#B87B18" data-hl="pow"/><text x="242" y="34" font-size="10" fill="#D64527">I-V 曲線</text><text x="225" y="106" font-size="10" fill="#0B7A9E">負荷直線 (傾き−1/R)</text><text x="64" y="92" font-size="10" fill="#B87B18">面積 = P = IV</text><text x="256" y="128" font-size="10" fill="#0B7A9E">E</text></svg>',
+        steps: [
+          { label: '1. 素子の特性曲線', hl: 'iv', math: 'I = f(V) （温度上昇で上に凸）', note: '電圧を上げるほど抵抗が増え、電流の伸びが鈍化する。' },
+          { label: '2. 回路の負荷直線', hl: 'load', math: 'I = \\frac{E − V}{R}', note: '切片 (E, 0) と (0, E/R) を結ぶ直線が外部回路の制約。' },
+          { label: '3. 交点と消費電力', hl: 'pow', math: 'P = V_{op} I_{op}', note: '2 線の交点が動作点となり、左下矩形の面積が消費電力を与える。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 並列接続なのに I-V 曲線を横方向（V 方向）に 2 倍してしまう', ok: '○ 並列は「電圧共通・電流2倍」なので縦 (I) 方向に 2 倍。直列なら「電流共通・電圧2倍」なので横 (V) 方向に 2 倍する。' },
+        { ng: '× 負荷直線の傾きを −R と間違えてプロットしてしまう', ok: '○ 縦軸が I・横軸が V なので I = −(1/R)V + E/R より傾きは −1/R。V 切片 E と I 切片 E/R の 2 点を結ぶのが最も安全。' }
+      ],
+      apply: [
+        { title: '電球 2 個並列での動作点移動を確認', desc: '並列電球数を 2 にすると I-V 曲線が縦に 2 倍になり、全電流は増えるが電球1個あたりの電圧 V は下がる。', action: '電球2個並列へ切替', params: { E: 8.0, R: 15, nBulb: 2 } },
+        { title: '直列抵抗を下げて大電力点へ移動', desc: 'R = 10 Ω・E = 11 V にすると負荷直線が立ち上がり、消費電力の矩形面積が大きく拡大する。', action: '大電力条件 (E=11, R=10)', params: { E: 11.0, R: 10, nBulb: 1 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・電磁気',
+        q: '起電力 E の電池に抵抗 R と非線形電球 1 個を直列に繋いだとき、電球の I-V グラフに引く負荷直線の V 切片と I 切片は？',
+        choices: ['V切片 R, I切片 E', 'V切片 E, I切片 E/R', 'V切片 E/R, I切片 E', 'V切片 E, I切片 ER'],
+        ans: 1,
+        exp: 'キルヒホッフ則 E = V + RI より I = 0 で V = E、V = 0 で I = E/R。',
+        payload: { moduleId: 'nonlinear_iv', params: { E: 8.0, R: 15, nBulb: 1 } }
+      }
+    ]
+  });
+
+  R.registerDoc('rl_transient', {
+    strategy: {
+      pattern: '自己インダクタンス L のコイルと抵抗 R を電池 E に繋いだ [[RL回路]]で、スイッチ投入直後 (t=0)・定常状態 (t→∞)・[[時定数]] τ における電流と逆起電力を求めよ。',
+      presets: [
+        { label: '時定数 t = τ = 0.5s (63.2%)', params: { L: 1.0, R: 2.0, t: 0.5 } },
+        { label: '投入直後 t = 0 (I=0, V_L=E)', params: { L: 1.0, R: 2.0, t: 0.0 } },
+        { label: '定常状態 t = 3.5s (I≈E/R)', params: { L: 1.0, R: 2.0, t: 3.5 } }
+      ],
+      checklist: [
+        'スイッチ投入直後 (t = 0) はコイルが急な電流変化を全力で拒むため「電流 I = 0（断線と同じ）、逆起電力 V_{L} = E」となる。',
+        '十分時間経過した定常状態 (t → ∞) では電流変化 dI/dt = 0 なので「V_{L} = 0（ただの抵抗 0 の導線と同じ）、I = E/R」となる。',
+        '立ち上がりの速さは[[時定数]] τ = L/R で決まり、コイルに蓄えられる磁気エネルギーは U = \\frac{1}{2}LI^{2}。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: 'V_{L} = L\\frac{dI}{dt}', text: '電流の変化を妨げる向きに生じる自己誘導起電力。変化が急なほど大きくなる。' },
+        { sym: '[[時定数]] τ = \\frac{L}{R}', text: '電流が定常値の 1 − 1/e ≈ 63.2% まで立ち上がる所要時間。L が大きいほど応答が遅い。' },
+        { sym: 'U = \\frac{1}{2}LI^{2}', text: 'コイルの磁場に蓄えられる磁気エネルギー。運動エネルギー \\frac{1}{2}mv^{2} と完全に対応する。' }
+      ],
+      essence: 'コンデンサーとコイルは過渡現象で真逆の振る舞いをします。スイッチ投入直後、空のコンデンサーは「導線（V=0）」に見えますが、コイルは「断線（I=0）」に見えます。逆に十分時間が経つと、コンデンサーは「断線（I=0）」、コイルは「導線（V=0）」へ切り替わるという対称性を押さえれば、初期値と最終値は暗算で確定します。',
+      proof: {
+        title: '図解証明：RL回路の微分方程式と指数関数応答',
+        svg: '<svg viewBox="0 0 320 140" class="proof-svg"><line x1="38" y1="115" x2="295" y2="115" stroke="#888" stroke-width="1.2"/><line x1="38" y1="18" x2="38" y2="115" stroke="#888" stroke-width="1.2"/><line x1="38" y1="32" x2="290" y2="32" stroke="#888" stroke-dasharray="4 3" data-hl="inf"/><path d="M 38 115 Q 75 45 288 34" fill="none" stroke="#D64527" stroke-width="2.6" data-hl="curr"/><path d="M 38 32 Q 75 102 288 113" fill="none" stroke="#0B7A9E" stroke-dasharray="5 3" stroke-width="2.2" data-hl="vl"/><line x1="102" y1="62" x2="102" y2="115" stroke="#B87B18" stroke-width="1.8" data-hl="curr"/><text x="195" y="27" font-size="10" fill="#888">定常値 I_∞ = E/R</text><text x="175" y="54" font-size="10" fill="#D64527">I(t) = (E/R)(1−e^{-t/τ})</text><text x="170" y="102" font-size="10" fill="#0B7A9E">V_L(t) = E e^{-t/τ}</text><text x="95" y="128" font-size="10" fill="#B87B18">τ=L/R</text></svg>',
+        steps: [
+          { label: '1. 回路方程式', hl: 'vl', math: 'E = RI + L\\frac{dI}{dt}', note: '電池の起電力が抵抗の電圧降下とコイルの逆起電力に分かれる。' },
+          { label: '2. 過渡電流 I(t)', hl: 'curr', math: 'I(t) = \\frac{E}{R}(1 − e^{−t/τ}), τ = \\frac{L}{R}', note: 't = τ で 63.2% に達し、L が大きいほど立ち上がりが緩やか。' },
+          { label: '3. 定常状態と磁気エネルギー', hl: 'inf', math: 't → ∞ \\Rightarrow V_{L}=0, U = \\frac{1}{2}L(\\frac{E}{R})^{2}', note: '最終的には抵抗だけで電流が決まり、コイルにエネルギーが蓄えられる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× コイルのスイッチ投入直後に「抵抗が R だけだから I = E/R」と計算してしまう', ok: '○ コイルの電流は不連続にジャンプできない（もし飛ぶと V_L = L dI/dt = ∞ になる）。投入直後は必ず直前の値 I = 0 から始まる。' },
+        { ng: '× 時定数を RC 回路と混同して τ = LR と書いてしまう', ok: '○ 単位チェックで一発確認できる：L/R = [V·s/A] / [V/A] = [s]。必ず τ = L/R。' }
+      ],
+      apply: [
+        { title: '投入直後 t = 0 の遮断状態を確認', desc: 't = 0.0 s では I = 0 A かつ逆起電力 V_L = 6.0 V = E となり、電源電圧のすべてをコイルが受け止める。', action: '投入直後 (t=0) を確認', params: { L: 1.0, R: 2.0, t: 0.0 } },
+        { title: 'インダクタンス L を 3 倍にして遅れを体感', desc: 'L = 3.0 H に増やすと時定数 τ = 1.5 s へ伸び、同じ t = 0.5 s でも電流の立ち上がりが鈍くなる。', action: 'L = 3.0 H で遅延確認', params: { L: 3.0, R: 2.0, t: 0.5 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・電磁気',
+        q: '起電力 E、抵抗 R、コイル L を直列に繋いでスイッチを閉じた「直後」の電流 I とコイルの逆起電力 V_L は？',
+        choices: ['I = E/R, V_L = 0', 'I = 0, V_L = E', 'I = E/R, V_L = E', 'I = 0, V_L = 0'],
+        ans: 1,
+        exp: 'コイルは電流の急変を妨げるため投入直後は I = 0、よって RI = 0 となり回路方程式から V_L = E。',
+        payload: { moduleId: 'rl_transient', params: { L: 1.0, R: 2.0, t: 0.0 } }
+      }
+    ]
+  });
+
+  R.registerDoc('bohr_decay', {
+    strategy: {
+      pattern: '[[ボーアモデル]]のエネルギー準位 E_{n} = −\\frac{13.6}{n^{2}} eV 間の光子放出波長と、放射性原子核の[[半減期]] N(t) = N_{0}(\\frac{1}{2})^{t/T} を求めよ。',
+      presets: [
+        { label: 'バルマー線 n=3→2 (可視赤)', params: { mode: 0, ni: 3, nf: 2 } },
+        { label: 'ライマン線 n=2→1 (紫外線)', params: { mode: 0, ni: 2, nf: 1 } },
+        { label: '半減期崩壊モード (T=2, t=6)', params: { mode: 1, ni: 6, nf: 2 } }
+      ],
+      checklist: [
+        'ボーアの振動数条件 hν = \\frac{hc}{λ} = E_{i} − E_{f} と量子条件 2π r = n\\frac{h}{mv} の 2 本が水素原子の核。',
+        'n_{f} = 1 へ落ちるのがライマン系列（紫外）、n_{f} = 2 がバルマー系列（可視光）、n_{f} = 3 がパッシェン系列（赤外）。',
+        '半減期 T は「元の個数が 1/2 になる時間」であり、t = kT 経過後の残存率は (\\frac{1}{2})^{k}、崩壊した割合は 1 − (\\frac{1}{2})^{k}。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[ボーアモデル]]', text: '電子の軌道周長がド・ブロイ波長の整数倍 2πr = nλ になるときだけ定常状態として安定する量子モデル。' },
+        { sym: 'E_{n} = −\\frac{13.6}{n^{2}}', text: '水素原子のエネルギー準位 [eV]。n = 1 が基底状態 (−13.6 eV)、n → ∞ が電離状態 (0 eV)。' },
+        { sym: '[[半減期]] T', text: '放射性原子核の数が半分に減る固有時間。温度や圧力などの外部環境に一切依存しない。' }
+      ],
+      essence: '原子分野の 2 大頻出計算は「ボーアの離散準位」と「半減期の指数崩壊」です。ボーア準位は 1/n² に比例するため n が増えるほど間隔が急激に詰まり、n=2→1 の落差 (10.2 eV) だけで全体の 75% を占めます。半減期は「1回ごとに半分」の等比数列であり、残存数と崩壊数の取り違えさえ防げば確実に得点できます。',
+      proof: {
+        title: '図解証明：水素原子のエネルギー準位と量子遷移',
+        svg: '<svg viewBox="0 0 320 140" class="proof-svg"><line x1="45" y1="22" x2="265" y2="22" stroke="#888" stroke-dasharray="3 3"/><line x1="45" y1="36" x2="265" y2="36" stroke="#0B7A9E" stroke-width="1.8" data-hl="upper"/><line x1="45" y1="62" x2="265" y2="62" stroke="#0B7A9E" stroke-width="2.0" data-hl="balmer"/><line x1="45" y1="122" x2="265" y2="122" stroke="#222" stroke-width="2.2" data-hl="lyman"/><line x1="115" y1="36" x2="115" y2="60" stroke="#D64527" stroke-width="2.6" data-hl="balmer"/><line x1="185" y1="62" x2="185" y2="120" stroke="#B87B18" stroke-width="2.6" data-hl="lyman"/><text x="270" y="25" font-size="9" fill="#888">0 eV</text><text x="270" y="39" font-size="9" fill="#0B7A9E">n=3</text><text x="270" y="65" font-size="9" fill="#0B7A9E">n=2</text><text x="270" y="125" font-size="9" fill="#222">n=1</text><text x="52" y="52" font-size="10" fill="#D64527">バルマー(可視)</text><text x="192" y="96" font-size="10" fill="#B87B18">ライマン(紫外)</text></svg>',
+        steps: [
+          { label: '1. 量子条件と準位', hl: 'upper', math: '2π r = n\\frac{h}{mv} \\Rightarrow E_{n} = −\\frac{13.6}{n^{2}}  eV', note: '電子波が定常波を作る飛び飛びの軌道だけが許される。' },
+          { label: '2. バルマー系列 (可視光)', hl: 'balmer', math: 'n_{i} → 2 : Δ E = 1.89  eV (赤  656  nm)', note: 'n=3 → 2 の遷移は人間の目に見える赤い輝線 (Hα線) になる。' },
+          { label: '3. ライマン系列 (大落差)', hl: 'lyman', math: 'n_{i} → 1 : Δ E ≥ 10.2  eV (紫外線)', note: '基底状態 n=1 への落下はエネルギー差が大きく短波長の紫外線を出す。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 遷移エネルギー差を E_i + E_f で足し算したり、負号を間違えて波長を負にする', ok: '○ E_n は負の値なので、高い準位から低い準位への放出エネルギーは必ず ΔE = E_i − E_f = 13.6(1/n_f² − 1/n_i²) > 0 と書く。' },
+        { ng: '× 「半減期の 2 倍の時間が経つと 0 になる（全部崩壊する）」と答える', ok: '○ 半減期 1 回で 1/2、2 回で (1/2)² = 1/4、3 回で 1/8 が残る指数関数であり、理論上 0 にはならない。' }
+      ],
+      apply: [
+        { title: 'ライマン系列 (n=2→1) の巨大エネルギー差を確認', desc: 'nf = 1 に下げると ΔE = 10.2 eV・波長 λ ≈ 122 nm の紫外線領域へ一気に跳ねる。', action: 'ライマン線 (2→1) へ', params: { mode: 0, ni: 2, nf: 1 } },
+        { title: '半減期モードで 3T 経過後の 12.5% を確認', desc: 'mode = 1・T = 2・t = 6 にすると半減期 3 回分となり、残存率がちょうど (1/2)³ = 12.5% になる。', action: '半減期 3回 (12.5%) へ', params: { mode: 1, ni: 6, nf: 2 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・原子',
+        q: '半減期 T の放射性物質が、元の個数の 1/8 に減少するまでにかかる時間は？',
+        choices: ['2T', '3T', '4T', '8T'],
+        ans: 1,
+        exp: '(1/2)³ = 1/8 なので、半減期を 3 回分（3T）経過した時点で残存数が 1/8 になる。',
+        payload: { moduleId: 'bohr_decay', params: { mode: 1, ni: 6, nf: 2 } }
+      }
+    ]
+  });
+
 })(window);

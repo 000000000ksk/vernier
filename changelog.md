@@ -1,5 +1,14 @@
 # VERNIER Changelog
 
+## v1.5.0 (2026-12-31)
+- **Android**: `versionCode = 19` / `versionName = "1.5.0"` / `cacheEpoch = 19`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1500'`)
+- **変更ファイル**: `sim-math-ia.js`, `doc-math-ia.js`, `sim-math-iib.js`, `doc-math-iib.js`, `sim-math-iiic.js`, `doc-math-iiic.js`, `sim-phys-mech.js`, `doc-phys-mech.js`, `sim-phys-wave-thermo.js`, `doc-phys-wave-thermo.js`, `sim-phys-em-atom.js`, `doc-phys-em-atom.js`, `glossary.js`, `quiz-bank-extra.js`, `missions-templates.js`, `index.html`, `app.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **60単元・完全版達成（入試コア10単元を追加）**: 数学5単元（2次方程式の解の配置・データの分析と相関係数r/外れ値・三角関数の合成・母比率の信頼区間と仮説検定・凹凸と接線/割線による不等式評価）および物理5単元（鉛直面内の円運動と糸がたるむ瞬間・薄膜干渉とくさび形空気層・非線形抵抗と負荷直線・自己誘導とRL回路の過渡現象・ボーアの水素原子モデルと半減期）を 2D/3D 描画・ステップ連動図解証明SVG・落とし穴2件・応用プリセット2件付きで実装。
+  - **用語辞典 100 語・逆引きクイズ 150 問・盤面ミッション＆答案の型 60 単元**: 新10単元に対応する20語（計100語）、30問（計150問）、10ミッション＆3行答案テンプレート（計60単元）を完全統合。
+  - **自動検証ゲート**: 全23 JS 構文検査、60単元×2D/3D描画（NaN=0・エラー0）、全100用語リンク整合性、未変換LaTeX=0、全60ミッション初期未達＆解答達成を確認。
+
 ## v1.4.0 (2026-12-31) — Phase 4: 弱点ヒートマップ＆今日の復習モード（簡易SRS）完成
 - **簡易SRS・今日の復習モード (`scanner.js`, `index.html`)**: 4段階ライトナー方式（誤答→即時 / 正解→1日後→3日後→7日後）の復習スケジュールを `vernier-quiz-stats` へ追加。クイズモーダルに「今日の復習」タブを新設し、誤答・期限到来・未挑戦の問題を優先して最大10問を自動選出。
 - **全50単元 弱点ヒートマップ＆習熟バッジ (`app.js`, `vernier.css`)**: カタログ上部に「実技達成数・クイズ累計正解数・要復習単元数」と50マスの習熟ヒートマップ（朱=弱点 / 琥珀=学習中 / シアン=習得・実技済 / 灰=未挑戦）を新設。各マスをタップして該当単元へ直接ジャンプ可能。各単元カードにも正答率・実技済バッジと弱点ハイライトを表示。

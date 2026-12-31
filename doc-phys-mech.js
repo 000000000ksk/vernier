@@ -581,4 +581,56 @@
     }
   });
 
+
+R.registerDoc('vert_circle', {
+    strategy: {
+      pattern: '長さ l の糸につけた小球に最下点で初速 v_{0} を与えて鉛直面内で円運動させるとき、[[最高点通過条件]]と糸がたるむ瞬間（T = 0）の角度を求めよ。',
+      presets: [
+        { label: '途中で糸がたるむ (v₀=6.0)', params: { v0: 6.0, l: 1.0, th: 120 } },
+        { label: '1周通過 (v₀=7.2 ≥ √5gl)', params: { v0: 7.2, l: 1.0, th: 180 } },
+        { label: '下半円往復 (v₀=4.0)', params: { v0: 4.0, l: 1.0, th: 75 } }
+      ],
+      checklist: [
+        '常に「① エネルギー保存則」と「② 中心方向の円運動方程式 m\\frac{v^{2}}{l} = T + mg\\cosθ」の 2 本立てで連立する。',
+        '糸やレールの最高点通過条件は「最高点で T ≥ 0（速さ v ≥ \\sqrt{gl}）」であり、最下点初速では v_{0} ≥ \\sqrt{5gl} となる。',
+        '\\sqrt{2gl} < v_{0} < \\sqrt{5gl} では上半円で T = 0 となった瞬間に糸がたるみ、その点の接線速度で斜方投射（放物運動）へ移行する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[最高点通過条件]]', text: '糸や内側レールで最高点を通過するには張力・垂直抗力 T ≥ 0 すなわち v_{top} ≥ \\sqrt{gl} が必要。' },
+        { sym: 'v_{0} ≥ \\sqrt{5gl}', text: '最高点通過に必要な最下点初速。高さ 2l 分の 4gl と最高点の運動エネルギー gl の合計が 5gl。' },
+        { sym: 'T = 0', text: '糸がたるむ（または面から離れる）臨界条件。速さ v = 0 ではない点に最大の注意が必要。' }
+      ],
+      essence: '鉛直円運動で最も多い誤解は「最高点で速さ v = 0 になれば到達できる」という思い込みです。糸は押す力が出せないため、重力 mg だけで向心力を賄う限界速度 v = √(gl) を下回ると、最高点に届く前に円軌道の内側へ落ち込んでしまいます。だから軽くて剛性のある棒なら √(4gl) で足りますが、糸では √(5gl) が必要になります。',
+      proof: {
+        title: '図解証明：エネルギー保存と中心方向運動方程式の連立',
+        svg: '<svg viewBox="0 0 320 140" class="proof-svg"><circle cx="150" cy="70" r="52" fill="none" stroke="#888" stroke-dasharray="4 3" stroke-width="1.4"/><circle cx="150" cy="70" r="3" fill="#222"/><line x1="150" y1="70" x2="188" y2="34" stroke="#222" stroke-width="1.6"/><circle cx="188" cy="34" r="5.5" fill="#B87B18" data-hl="ball"/><line x1="188" y1="34" x2="164" y2="57" stroke="#0B7A9E" stroke-width="2.4" data-hl="cent"/><line x1="188" y1="34" x2="188" y2="66" stroke="#D64527" stroke-width="2.2" data-hl="grav"/><path d="M 188 34 Q 160 10 120 42" fill="none" stroke="#D64527" stroke-dasharray="4 3" stroke-width="2" data-hl="para"/><text x="196" y="34" font-size="10" fill="#B87B18">T=0 離脱点</text><text x="193" y="64" font-size="10" fill="#D64527">mg</text><text x="148" y="54" font-size="10" fill="#0B7A9E">T</text><text x="72" y="28" font-size="10" fill="#D64527">放物軌道</text></svg>',
+        steps: [
+          { label: '1. エネルギー保存', hl: 'ball', math: '\\frac{1}{2}mv^{2} + mgl(1−\\cosθ) = \\frac{1}{2}mv_{0}^{2}', note: '角度 θ における速さ v² を最下点初速 v₀ で表す。' },
+          { label: '2. 中心方向の運動方程式', hl: 'cent', math: 'm\\frac{v^{2}}{l} = T + mg\\cosθ', note: '糸の張力 T と重力の中心成分を足したものが向心力。' },
+          { label: '3. T=0 で離脱・放物へ', hl: 'para', math: 'T = 0 \\Rightarrow \\cosθ^{*} = \\frac{2gl − v_{0}^{2}}{3gl}', note: '張力が 0 になった瞬間に円運動を終了し放物運動へ移る。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 糸の最高点通過条件を「最高点で v ≥ 0（つまり v₀ ≥ √(4gl)）」と解いてしまう', ok: '○ v₀ ≥ √(4gl) は「軽い剛体棒」や「両側ガイドレール」の条件。糸や片側レールは必ず T ≥ 0 → v₀ ≥ √(5gl) を使う。' },
+        { ng: '× 糸がたるむ瞬間の速さを v = 0 だと勘違いして最高到達高さを誤る', ok: '○ 上半円で糸がたるむ瞬間も接線方向に速さ v = √(−gl cosθ*) > 0 をもっており、そのまま斜方投射でさらに少し上昇する。' }
+      ],
+      apply: [
+        { title: '1周通過の境界 v₀ = √(5gl) を確認', desc: 'l = 1.0 m では √(5gl) = 7.00 m/s。v₀ = 7.2 m/s に上げると最高点でも張力 T > 0 を保って通過する。', action: '1周通過 (v₀=7.2) へ', params: { v0: 7.2, l: 1.0, th: 180 } },
+        { title: '下半円だけの往復振り子モード', desc: 'v₀ = 4.0 m/s ≤ √(2gl) = 4.43 m/s に下げると水平面より下で v = 0 になり、糸は一度もたるまない。', action: '下半円往復 (v₀=4.0) へ', params: { v0: 4.0, l: 1.0, th: 75 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・力学',
+        q: '長さ l の糸につけた小球が最下点から出発して鉛直面内を 1 周するための最下点初速 v₀ の最小値は？',
+        choices: ['√(2gl)', '√(3gl)', '√(4gl)', '√(5gl)'],
+        ans: 3,
+        exp: '最高点で張力 T ≥ 0 より v_top² ≥ gl。エネルギー保存 v₀² = v_top² + 4gl より v₀ ≥ √(5gl)。',
+        payload: { moduleId: 'vert_circle', params: { v0: 7.2, l: 1.0, th: 180 } }
+      }
+    ]
+  });
+
 })(window);

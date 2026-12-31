@@ -750,4 +750,116 @@
     }
   });
 
+
+R.registerSim({
+    id: 'convex_ineq',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数III・微分法の応用',
+    tag: '高数III',
+    title: '凹凸と接線・割線による不等式評価',
+    subtitle: 'f″(x) の符号と eˣ ≥ 1+x / イェンゼン・ジョルダン不等式',
+    hint: 'mode で下に凸 (eˣ) / 上に凸 (sin x) を切替え、接線と割線の上下関係を確認',
+    tags: ['#凹凸と接線', '#不等式証明', '#イェンゼン'],
+    params: [
+      { key: 'mode', label: '関数 (0:eˣ / 1:sinx)', min: 0, max: 1, step: 1, def: 0, unit: '', color: 'vermilion' },
+      { key: 't', label: '接点 x = t', min: -1.0, max: 1.5, step: 0.1, def: 0.0, unit: '', color: 'cyan' },
+      { key: 'x', label: '評価点 x', min: -1.2, max: 1.5, step: 0.1, def: 0.8, unit: '', color: 'amber' }
+    ],
+    snaps: { mode: [0, 1], t: [0, 1], x: [0, 0.8, 1.0] },
+    equation: function (p, ak) {
+      if (p.mode < 0.5) return 'eˣ ≥ eᵗ(1 + x − t)　[接点 t=' + hl('t', fmtNum(p.t, 1), ak, 'cyan') + ', 評価 x=' + hl('x', fmtNum(p.x, 1), ak, 'amber') + ']';
+      return '(2/π)x ≤ sin x ≤ x　[ジョルダン / x=' + hl('x', fmtNum(Math.max(0, Math.min(Math.PI / 2, p.x)), 2), ak, 'amber') + ']';
+    },
+    critical: function (p) {
+      if (p.mode < 0.5) {
+        const fx = Math.exp(p.x);
+        const lx = Math.exp(p.t) * (1 + (p.x - p.t));
+        const gap = fx - lx;
+        if (Math.abs(p.x - p.t) < 0.06) return { text: '等号成立点（x = t）：eˣ = 接線値', tone: 'amber' };
+        return { text: '下に凸 (f″>0)：eˣ − 接線 = +' + fmtNum(gap, 3) + ' ≥ 0', tone: 'cyan' };
+      } else {
+        const xc = Math.max(0, Math.min(Math.PI / 2, p.x));
+        const fx = Math.sin(xc);
+        const sec = (2 / Math.PI) * xc;
+        return { text: '上に凸 (f″<0)：(2/π)x=' + fmtNum(sec, 2) + ' ≤ sin x=' + fmtNum(fx, 2) + ' ≤ x=' + fmtNum(xc, 2), tone: 'vermilion' };
+      }
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) / 6.2, 0.44, 0.78);
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-1.8, 2.2], [-1.0, 4.4], [-1.5, 1.5], ['x', 'y', '差'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      ctx.save();
+      if (p.mode < 0.5) {
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let st = false;
+        for (let i = 0; i <= 100; i++) {
+          const x = -1.6 + 3.2 * i / 100;
+          const y = Math.exp(x);
+          if (y > 4.5) { st = false; continue; }
+          const pt = proj.project(x, y, 0);
+          if (!st) { ctx.moveTo(pt.x, pt.y); st = true; } else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        const ft = Math.exp(p.t);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        let st2 = false;
+        for (let i = 0; i <= 60; i++) {
+          const x = -1.6 + 3.2 * i / 60;
+          const y = ft * (1 + (x - p.t));
+          if (y < -1.1 || y > 4.5) { st2 = false; continue; }
+          const pt = proj.project(x, y, 0);
+          if (!st2) { ctx.moveTo(pt.x, pt.y); st2 = true; } else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        const fx = Math.exp(p.x), lx = ft * (1 + (p.x - p.t));
+        if (fx <= 4.5 && lx >= -1.1) {
+          const p1 = proj.project(p.x, lx, 0), p2 = proj.project(p.x, fx, 0);
+          ctx.strokeStyle = pal.amber; ctx.lineWidth = 3.0;
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          ctx.fillStyle = pal.amber;
+          ctx.beginPath(); ctx.arc(p2.x, p2.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        const ptT = proj.project(p.t, ft, 0);
+        ctx.fillStyle = pal.cyan;
+        ctx.beginPath(); ctx.arc(ptT.x, ptT.y, 5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const halfPi = Math.PI / 2;
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const x = halfPi * i / 80;
+          const pt = proj.project(x, Math.sin(x), 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        const s0 = proj.project(0, 0, 0), s1 = proj.project(halfPi, 1, 0);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
+
+        const t1 = proj.project(halfPi, halfPi, 0);
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(t1.x, t1.y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        const xc = Math.max(0, Math.min(halfPi, p.x));
+        const pSec = proj.project(xc, (2 / Math.PI) * xc, 0);
+        const pSin = proj.project(xc, Math.sin(xc), 0);
+        const pTan = proj.project(xc, xc, 0);
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(pSec.x, pSec.y); ctx.lineTo(pTan.x, pTan.y); ctx.stroke();
+        ctx.fillStyle = pal.vermilion;
+        ctx.beginPath(); ctx.arc(pSin.x, pSin.y, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  });
+
 })(window);
