@@ -21,6 +21,12 @@
       .replace(/\\Rightarrow/g, '⇒')
       .replace(/\\to/g, '→')
       .replace(/\\det\b/g, 'det')
+      .replace(/\\leftrightarrow/g, '↔')
+      .replace(/\\le\b/g, '≤')
+      .replace(/\\int(?![a-zA-Z])/g, '∫')
+      .replace(/\\(cos|sin|tan|log)(?![a-zA-Z])/g, '$1')
+      .replace(/\\\{/g, '{')
+      .replace(/\\\}/g, '}')
       .replace(/\\ /g, '&nbsp;');
 
     // Run 2 passes to support nested \sqrt{\frac{...}{...}} and \frac{...}{\sqrt{...}}

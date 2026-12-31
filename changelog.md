@@ -1,5 +1,13 @@
 # VERNIER Changelog
 
+## v0.5.0 (2026-12-31)
+- **Android**: `versionCode = 7` / `versionName = "0.5.0"` / `cacheEpoch = 7`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v050'`)
+- **変更ファイル**: `sim-hs-math.js`, `doc-hs-math.js`, `glossary.js`, `math-ui.js`, `sw.js`, `changelog.md`
+- **変更内容**:
+  - Step B（高校数学パック拡充）として8単元を新規追加（高校数学計10単元・全体計13単元）：単位円と三角関数、円と直線の位置関係、指数関数と対数関数、定積分と1/6公式、漸化式と特性方程式、ベクトルの内積と正射影、複素数平面の回転と拡大、正規分布と標準化。
+  - 全新規単元に2D/3D投影・磁気スナップ臨界点・ステップ連動図解証明SVGを実装し、`glossary.js` に11語を追加（計25語）。
+
 ## v0.4.2 (2026-12-31)
 - **Android**: `versionCode = 6` / `versionName = "0.4.2"` / `cacheEpoch = 6`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v042'`)
