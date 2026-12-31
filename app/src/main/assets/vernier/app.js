@@ -159,13 +159,62 @@
       const crit = mod.critical ? mod.critical(state.params) : null;
       const badge = $('criticalBadge');
       if (crit) {
-        badge.textContent = crit.label;
-        badge.className = 'critical-badge is-visible' + (crit.type === 'crit' ? ' is-snapped' : '');
+        badge.textContent = crit.label || crit.text || '';
+        const isHot = crit.type === 'crit' || crit.tone === 'amber' || crit.tone === 'vermilion';
+        badge.className = 'critical-badge is-visible' + (isHot ? ' is-snapped' : '');
       } else {
         badge.textContent = '';
         badge.className = 'critical-badge';
       }
       $('dragHint').textContent = mod.hint || '';
+      updateMissionUI();
+    }
+
+    const MISSION_KEY = 'vernier-mission-cleared';
+    let missionCleared = {};
+    try { missionCleared = JSON.parse(localStorage.getItem(MISSION_KEY) || '{}') || {}; } catch (e) { missionCleared = {}; }
+    let missionHintOpen = false;
+    let lastMissionModId = '';
+
+    function saveMissionCleared() {
+      try { localStorage.setItem(MISSION_KEY, JSON.stringify(missionCleared)); } catch (e) {}
+    }
+
+    function updateMissionUI() {
+      const strip = $('missionStrip');
+      if (!strip) return;
+      const mod = currentMod();
+      const pack = (global.VERNIER_MISSIONS || {})[mod.id];
+      if (!pack || !pack.mission) {
+        strip.innerHTML = '';
+        strip.style.display = 'none';
+        return;
+      }
+      strip.style.display = '';
+      if (lastMissionModId !== mod.id) {
+        lastMissionModId = mod.id;
+        missionHintOpen = false;
+      }
+      const m = pack.mission;
+      let hit = false;
+      try { hit = Boolean(m.check(state.params)); } catch (e) { hit = false; }
+      const wasCleared = Boolean(missionCleared[mod.id]);
+      if (hit && !wasCleared) {
+        missionCleared[mod.id] = true;
+        saveMissionCleared();
+        playTick(true);
+      }
+      const cleared = Boolean(missionCleared[mod.id]);
+      const clearedCount = Object.keys(missionCleared).filter(function (k) { return missionCleared[k]; }).length;
+      strip.className = 'mission-strip' + (hit ? ' is-hit' : '') + (cleared ? ' is-cleared' : '');
+      strip.innerHTML =
+        '<div class="mission-top">' +
+        '<span class="mission-badge">' + (hit ? 'CLEAR!' : (cleared ? 'CLEARED' : 'MISSION')) + '</span>' +
+        '<span class="mission-prog">' + clearedCount + '/' + CARTRIDGES.length + '</span>' +
+        '<button type="button" class="mission-hint-btn" data-toggle-mhint="1">' + (missionHintOpen ? 'ヒントを閉じる' : 'ヒント') + '</button>' +
+        '</div>' +
+        '<div class="mission-goal">' + M.render(m.goal) + '</div>' +
+        (missionHintOpen ? '<div class="mission-hint">' + M.render(m.hint) + '</div>' : '');
     }
 
     function updateParamChips() {
@@ -308,7 +357,15 @@
         (L.essence ? '<div><div class="lesson-block-title">02 / 概念の本質（なぜ成り立つか）</div><div class="guide-intuition">' + M.render(L.essence) + '</div></div>' : '') +
         (L.proof ? '<div><div class="lesson-block-title">03 / ' + M.render(L.proof.title || '図解証明') + '</div>' + renderProofHtml(L.proof, isModal ? 'modal' : 'inline') + '</div>' : '') +
         '<div><div class="lesson-block-title">04 / よくある落とし穴</div><div class="pitfall-list">' + pitfallsHtml + '</div></div>' +
-        '<div><div class="lesson-block-title">05 / 応用の仕方・盤面実験</div><div class="apply-list">' + applyHtml + '</div></div>';
+        '<div><div class="lesson-block-title">05 / 応用の仕方・盤面実験</div><div class="apply-list">' + applyHtml + '</div></div>' +
+        (function () {
+          const pack = (global.VERNIER_MISSIONS || {})[mod.id];
+          if (!pack || !pack.template || !pack.template.length) return '';
+          const lines = pack.template.map(function (ln) {
+            return '<div class="template-line">' + M.render(ln) + '</div>';
+          }).join('');
+          return '<div><div class="lesson-block-title">06 / 答案の型（入試記述3行テンプレート）</div><div class="template-list">' + lines + '</div></div>';
+        })();
     }
 
     function updateGuideAndLesson() {
@@ -874,6 +931,15 @@
     }
 
     drawVernierTicks();
+    if ($('missionStrip')) {
+      $('missionStrip').addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-toggle-mhint]')) {
+          missionHintOpen = !missionHintOpen;
+          updateMissionUI();
+          playTick(false);
+        }
+      });
+    }
     selectModule(0);
     if (global.VernierStepD) global.VernierStepD.init();
     resizeCanvas();

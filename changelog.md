@@ -1,5 +1,12 @@
 # VERNIER Changelog
 
+## v1.3.0 (2026-12-31) — Phase 3: 全50単元 盤面実技ミッション＆答案の型（入試記述3行テンプレート）
+- **盤面実技ミッション 50課題実装 (`missions-templates.js`, `index.html`, `app.js`, `vernier.css`)**: 全50単元に副尺を操作して臨界条件・特定現象を再現するハンズオン課題を追加。達成時に光学シアンへ点灯し、`localStorage`（`vernier-mission-cleared`）へ進捗 `X/50` を自動保存。折りたたみ式のヒント機能付き。
+- **06 / 答案の型（入試記述3行テンプレート）追加 (`missions-templates.js`, `app.js`)**: 全50単元の解説モーダル末尾に「①設定宣言 → ②立式・法則適用 → ③結論・検算」の3行記述テンプレートを新設し、紙の問題集演習へそのまま持ち帰れる構成へ拡張。
+- **臨界バッジ互換修正 (`app.js`)**: `updateHUD()` が `crit.label` と `crit.text` の両形式を表示できるよう統一し、全50単元で盤面上の臨界点バッジが確実に点灯するよう改善。
+- **自動検証ゲート**: 全50ミッションの初期未達成（自動クリア 0件）・範囲内到達可能（50/50達成確認）、全50テンプレートの数式変換エラー 0件を確認。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v1300`（全25フラットファイル、`missions-templates.js` 追加）へ更新、Android 版を `versionCode = 17` / `versionName = "1.3.0"` / `cacheEpoch = 17` へ更新。
+
 ## v1.2.0 (2026-12-31) — Phase 2: 入試「複合定番」8単元追加（全50単元・80語・120問）
 - **高校数学・複合定番 4単元追加 (`sim/doc-math-iib.js`, `sim/doc-math-iiic.js`)**: `prob_markov`（確率漸化式・状態遷移と定常分布）、`cubic_tangents`（3次曲線への接線の本数と領域）、`complex_apollonius`（複素数平面・アポロニウスの円と垂直二等分線）、`riemann_sum`（区分求積法と積分不等式評価）を追加。
 - **高校物理・複合定番 4単元追加 (`sim/doc-phys-mech.js`, `sim/doc-phys-em-atom.js`)**: `inertial_force`（慣性力と見かけの重力・台車系／地上系切替）、`moving_wedge`（動く台の上の小物体・運動量保存＋エネルギー保存複合）、`two_body_spring`（2物体ばね単振動・換算質量と重心系）、`cap_switch`（コンデンサーのスイッチ切替・孤立導体の電荷保存とジュール熱収支）を追加。

@@ -626,3 +626,83 @@ body {
   .tab-section.is-hidden-desktop { display: none !important; }
   .tab-section.is-shown-desktop { display: flex !important; }
 }
+
+/* v1.3.0 Interactive Mission Strip & Exam Write-Up Template */
+.mission-strip {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong, rgba(27,31,36,0.16));
+  border-left: 3px solid var(--vermilion, #D64527);
+  border-radius: 6px;
+  background: var(--surface-soft, rgba(27,31,36,0.03));
+  font-size: 12px;
+  line-height: 1.5;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.mission-strip.is-cleared {
+  border-left-color: var(--cyan, #0B7A9E);
+}
+.mission-strip.is-hit {
+  border-left-color: var(--cyan, #0B7A9E);
+  background: rgba(11, 122, 158, 0.09);
+}
+.mission-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.mission-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--vermilion, #D64527);
+  color: #fff;
+}
+.mission-strip.is-cleared .mission-badge,
+.mission-strip.is-hit .mission-badge {
+  background: var(--cyan, #0B7A9E);
+}
+.mission-prog {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-soft, #5A6370);
+}
+.mission-hint-btn {
+  margin-left: auto;
+  border: 1px solid var(--line-strong, rgba(27,31,36,0.18));
+  background: transparent;
+  color: var(--ink-soft, #5A6370);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.mission-goal {
+  color: var(--ink, #1B1F24);
+  font-weight: 500;
+}
+.mission-hint {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line-strong, rgba(27,31,36,0.16));
+  color: var(--ink-soft, #5A6370);
+  font-size: 11.5px;
+}
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.template-line {
+  padding: 8px 10px;
+  border-left: 3px solid var(--amber, #B87B18);
+  background: var(--surface-soft, rgba(184,123,24,0.06));
+  border-radius: 4px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink, #1B1F24);
+}
