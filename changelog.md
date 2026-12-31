@@ -1,5 +1,14 @@
 # VERNIER Changelog
 
+## v1.5.2 (2026-12-31)
+- **Android**: `versionCode = 21` / `versionName = "1.5.2"` / `cacheEpoch = 21`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1502'`)
+- **変更ファイル**: `vernier.css`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **スマホ上部バーの単元名幅を拡大**：520px未満の画面幅でアイコンボタン群と余白を精密に詰め、単元タイトル表示幅を約 +56px 拡張。
+  - **盤面下部ヒント帯のスリム化**：`.drag-hint` と `2D/3D/FIT` ボタンを下端へ寄せて薄型・半透明化し、グラフ下部の `MIN` / `頂点` ラベルとの干渉を軽減。
+  - **全画面モーダルの没入感改善**：`.modal-backdrop` にぼかし暗幕（`backdrop-filter: blur(4px)`）と濃度調整を加え、`.modal-sheet` の最大高さを `92dvh` へ拡張。
+
 ## v1.5.1 (2026-12-31)
 - **Android**: `versionCode = 20` / `versionName = "1.5.1"` / `cacheEpoch = 20`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1501'`)
