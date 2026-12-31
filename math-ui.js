@@ -1,0 +1,61 @@
+(function (global) {
+  'use strict';
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderMath(raw) {
+    if (!raw) return '';
+    let s = escHtml(raw);
+
+    // 0. Common LaTeX symbols & spacing
+    s = s
+      .replace(/\\left\(/g, '(')
+      .replace(/\\right\)/g, ')')
+      .replace(/\\quad/g, '&ensp;&ensp;')
+      .replace(/\\iff/g, '⇔')
+      .replace(/\\Rightarrow/g, '⇒')
+      .replace(/\\to/g, '→')
+      .replace(/\\det\b/g, 'det')
+      .replace(/\\ /g, '&nbsp;');
+
+    // Run 2 passes to support nested \sqrt{\frac{...}{...}} and \frac{...}{\sqrt{...}}
+    for (let pass = 0; pass < 2; pass++) {
+      // 1. Superscripts & Subscripts: ^{...} / _{...}
+      s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+      s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+
+      // 2. Vectors: \vec{x}
+      s = s.replace(/\\vec\{([^{}]+)\}/g, function (_, body) {
+        return '<span class="m-vec">' + body + '</span>';
+      });
+
+      // 3. Fractions: \frac{num}{den}
+      s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, function (_, num, den) {
+        return '<span class="m-frac"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>';
+      });
+
+      // 4. Square roots: \sqrt{body}
+      s = s.replace(/\\sqrt\{([^{}]+)\}/g, function (_, body) {
+        return '<span class="m-sqrt"><span class="rad">√</span><span class="body">' + body + '</span></span>';
+      });
+    }
+
+    // 5. Inline glossary terms: [[key|label]] or [[key]]
+    s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, key, label) {
+      const k = key.trim();
+      const text = (label || key).trim();
+      return '<button type="button" class="term-link" data-term="' + k + '">' + text + '</button>';
+    });
+
+    return s;
+  }
+
+  global.VernierMath = {
+    render: renderMath
+  };
+})(window);

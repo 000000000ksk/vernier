@@ -1,0 +1,825 @@
+(function (global) {
+  'use strict';
+
+  const S = global.VernierSpace;
+  const M = global.VernierMath;
+
+  function bootApp() {
+    const CARTRIDGES = global.VERNIER_CARTRIDGES || [];
+    const GLOSSARY = global.VERNIER_GLOSSARY || {};
+    if (!CARTRIDGES.length) return;
+
+    const $ = function (id) { return document.getElementById(id); };
+    const canvas = $('benchCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      modIdx: 0,
+      params: {},
+      selectedKey: '',
+      order: 1,
+      fineCenter: 0,
+      soundOn: true,
+      theme: 'light',
+      mobileTab: 'dial',
+      desktopDoc: 'guide',
+      catalogSubj: 'all',
+      lastSnapKey: '',
+      audioCtx: null,
+      drag: { active: false, which: null },
+      pointers: new Map(),
+      lastPinchDist: 0,
+      lastTapTime: 0,
+      rafId: 0
+    };
+
+    function currentMod() {
+      return CARTRIDGES[state.modIdx] || CARTRIDGES[0];
+    }
+
+    function currentParamMeta() {
+      const mod = currentMod();
+      return mod.params.find(function (p) { return p.key === state.selectedKey; }) || mod.params[0];
+    }
+
+    function getPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = function (k) { return cs.getPropertyValue(k).trim(); };
+      return {
+        bgStage: get('--bg-stage') || '#FAF9F5',
+        ink: get('--ink') || '#1B1E23',
+        inkSoft: get('--ink-soft') || '#434B56',
+        inkMuted: get('--ink-muted') || '#6E7784',
+        gridMinor: get('--grid-minor') || 'rgba(27,30,35,0.06)',
+        gridMajor: get('--grid-major') || 'rgba(27,30,35,0.14)',
+        axis: get('--axis') || 'rgba(27,30,35,0.45)',
+        vermilion: get('--accent-vermilion') || '#D64527',
+        vermilionSoft: get('--accent-vermilion-soft') || 'rgba(214,69,39,0.14)',
+        cyan: get('--accent-cyan') || '#0B7A9E',
+        cyanSoft: get('--accent-cyan-soft') || 'rgba(11,122,158,0.14)',
+        amber: get('--accent-amber') || '#B87B18'
+      };
+    }
+
+    function playTick(isSnap) {
+      if (!state.soundOn) return;
+      try {
+        if (!state.audioCtx) {
+          const AC = global.AudioContext || global.webkitAudioContext;
+          if (!AC) return;
+          state.audioCtx = new AC();
+        }
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+        const t = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = isSnap ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isSnap ? 980 : 620, t);
+        osc.frequency.exponentialRampToValueAtTime(isSnap ? 440 : 280, t + 0.025);
+        gain.gain.setValueAtTime(isSnap ? 0.09 : 0.035, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.032);
+      } catch (e) {}
+    }
+
+    function getTrackBounds(meta) {
+      if (state.order === 0.1) {
+        const span = (meta.max - meta.min) * 0.15;
+        let lo = state.fineCenter - span / 2;
+        let hi = state.fineCenter + span / 2;
+        if (lo < meta.min) { hi += (meta.min - lo); lo = meta.min; }
+        if (hi > meta.max) { lo -= (hi - meta.max); hi = meta.max; }
+        return { min: Math.max(meta.min, lo), max: Math.min(meta.max, hi) };
+      }
+      return { min: meta.min, max: meta.max };
+    }
+
+    function setParam(key, rawVal, silent) {
+      const mod = currentMod();
+      const meta = mod.params.find(function (p) { return p.key === key; });
+      if (!meta) return;
+      let val = Math.max(meta.min, Math.min(meta.max, rawVal));
+
+      // Magnetic snap to critical points
+      const snaps = (mod.snaps && mod.snaps[key]) || [];
+      const snapTol = (meta.max - meta.min) * (state.order === 0.1 ? 0.006 : 0.02);
+      let snapped = false;
+      for (let i = 0; i < snaps.length; i++) {
+        if (Math.abs(val - snaps[i]) <= snapTol) {
+          val = snaps[i];
+          snapped = true;
+          break;
+        }
+      }
+
+      if (!snapped) {
+        const effStep = state.order === 0.1 ? meta.step * 0.2 : meta.step;
+        val = Math.round(val / effStep) * effStep;
+        val = Math.max(meta.min, Math.min(meta.max, val));
+      }
+
+      const prev = state.params[key];
+      state.params[key] = val;
+
+      if (!silent && prev !== undefined && Math.abs(prev - val) > 1e-7) {
+        const snapSig = snapped ? (key + ':' + val) : '';
+        if (snapped && state.lastSnapKey !== snapSig) {
+          playTick(true);
+          state.lastSnapKey = snapSig;
+        } else if (!snapped) {
+          state.lastSnapKey = '';
+          if (Math.floor(prev / meta.step) !== Math.floor(val / meta.step)) playTick(false);
+        }
+      }
+
+      updateHUD();
+      updateParamChips();
+      updateVernierUI();
+      scheduleRender();
+    }
+
+    function applyPreset(presetParams) {
+      Object.keys(presetParams).forEach(function (k) {
+        setParam(k, presetParams[k], true);
+      });
+      const meta = currentParamMeta();
+      state.fineCenter = state.params[meta.key];
+      playTick(true);
+      updateVernierUI();
+      scheduleRender();
+    }
+
+    function updateHUD() {
+      const mod = currentMod();
+      $('formulaOverlay').innerHTML = '<span class="math-expr">' + mod.equation(state.params, state.selectedKey) + '</span>';
+      const crit = mod.critical ? mod.critical(state.params) : null;
+      const badge = $('criticalBadge');
+      if (crit) {
+        badge.textContent = crit.label;
+        badge.className = 'critical-badge is-visible' + (crit.type === 'crit' ? ' is-snapped' : '');
+      } else {
+        badge.textContent = '';
+        badge.className = 'critical-badge';
+      }
+      $('dragHint').textContent = mod.hint || '';
+    }
+
+    function updateParamChips() {
+      const mod = currentMod();
+      const wrap = $('paramChips');
+      wrap.innerHTML = mod.params.map(function (pm) {
+        const val = state.params[pm.key];
+        const digits = pm.step >= 1 ? 0 : 2;
+        const sel = pm.key === state.selectedKey ? ' is-selected' : '';
+        return '<button type="button" class="param-chip' + sel + '" data-pkey="' + pm.key + '">' +
+          '<span class="p-sym">' + pm.label + '</span>' +
+          '<span class="p-val">' + S.fmtNum(val, digits) + (pm.unit ? ' ' + pm.unit : '') + '</span>' +
+          '</button>';
+      }).join('');
+    }
+
+    function drawVernierTicks() {
+      const svg = $('vernierScaleSvg');
+      let lines = '';
+      for (let i = 0; i <= 40; i++) {
+        const x = (i / 40) * 100;
+        const major = i % 10 === 0;
+        const mid = i % 5 === 0;
+        const y2 = major ? 18 : (mid ? 12 : 7);
+        const op = major ? 0.5 : (mid ? 0.32 : 0.18);
+        lines += '<line x1="' + x + '%" y1="0" x2="' + x + '%" y2="' + y2 + '" stroke="currentColor" stroke-opacity="' + op + '" stroke-width="1"/>';
+      }
+      svg.innerHTML = lines;
+    }
+
+    function updateVernierUI() {
+      const mod = currentMod();
+      const meta = currentParamMeta();
+      const val = state.params[meta.key];
+      const bounds = getTrackBounds(meta);
+      const pct = Math.max(0, Math.min(100, ((val - bounds.min) / (bounds.max - bounds.min)) * 100));
+      const digits = meta.step >= 1 && state.order >= 1 ? 0 : 2;
+
+      $('vernierName').textContent = meta.label;
+      $('vernierReadout').textContent = S.fmtNum(val, digits) + (meta.unit ? ' ' + meta.unit : '');
+      $('vernierFill').style.width = pct + '%';
+      $('vernierCursor').style.left = pct + '%';
+      $('limMin').textContent = S.fmtNum(bounds.min, digits);
+      $('limMax').textContent = S.fmtNum(bounds.max, digits);
+      $('limSnapHint').textContent = state.order === 0.1 ? '微調ズーム中（±15%拡大）' : '臨界点に磁気スナップ';
+
+      const track = $('vernierTrack');
+      const snaps = (mod.snaps && mod.snaps[meta.key]) || [];
+      const isSnapped = snaps.some(function (sv) { return Math.abs(val - sv) < 1e-6; });
+      track.classList.toggle('is-snapped', isSnapped);
+      track.classList.toggle('is-fine', state.order === 0.1);
+
+      const notchesEl = $('vernierNotches');
+      notchesEl.innerHTML = snaps.filter(function (sv) {
+        return sv >= bounds.min && sv <= bounds.max;
+      }).map(function (sv) {
+        const np = ((sv - bounds.min) / (bounds.max - bounds.min)) * 100;
+        return '<div class="vernier-notch" style="left:' + np + '%"></div>';
+      }).join('');
+    }
+
+    function renderTriggers(containerId) {
+      const mod = currentMod();
+      const el = $(containerId);
+      if (!el) return;
+      el.innerHTML = (mod.guide.triggers || []).map(function (tr, idx) {
+        return '<button type="button" class="trigger-chip" data-trig="' + idx + '"><span class="dot"></span><span>' + tr.label + '</span></button>';
+      }).join('');
+    }
+
+    function renderProofHtml(proof, uid) {
+      if (!proof) return '';
+      const first = proof.steps[0];
+      const btns = proof.steps.map(function (st, i) {
+        return '<button type="button" class="proof-step-btn' + (i === 0 ? ' is-active' : '') + '" data-pstep="' + i + '">' + st.label + '</button>';
+      }).join('');
+      return '<div class="proof-box" data-proof-uid="' + uid + '">' +
+        '<div class="proof-svg-wrap">' + proof.svg + '</div>' +
+        '<div class="proof-step-tabs">' + btns + '</div>' +
+        '<div class="proof-step-detail">' +
+        '<div class="proof-math">' + M.render(first.math) + '</div>' +
+        '<div class="proof-note">' + M.render(first.note) + '</div>' +
+        '</div>' +
+        '</div>';
+    }
+
+    function bindProofHighlight(rootEl, proof) {
+      if (!rootEl || !proof) return;
+      const box = rootEl.querySelector('.proof-box');
+      if (!box) return;
+      const applyStep = function (idx) {
+        const st = proof.steps[idx];
+        if (!st) return;
+        const wrap = box.querySelector('.proof-svg-wrap');
+        wrap.classList.add('has-focus');
+        wrap.querySelectorAll('[data-hl]').forEach(function (el) {
+          el.classList.toggle('is-lit', st.hl.indexOf(el.getAttribute('data-hl')) !== -1);
+        });
+        box.querySelectorAll('.proof-step-btn').forEach(function (btn, bi) {
+          btn.classList.toggle('is-active', bi === idx);
+        });
+        box.querySelector('.proof-math').innerHTML = M.render(st.math);
+        box.querySelector('.proof-note').innerHTML = M.render(st.note);
+      };
+      applyStep(0);
+      box.addEventListener('click', function (ev) {
+        const btn = ev.target.closest('.proof-step-btn');
+        if (!btn) return;
+        applyStep(Number(btn.getAttribute('data-pstep')) || 0);
+        playTick(false);
+      });
+    }
+
+    function buildLessonInnerHtml(mod, isModal) {
+      const L = mod.lesson;
+      const basicsHtml = (L.basics || []).map(function (b) {
+        return '<div class="basics-item"><span class="basics-term">' + M.render(b.sym) + '</span><span class="basics-desc">' + M.render(b.text) + '</span></div>';
+      }).join('');
+
+      const pitfallsHtml = (L.pitfalls || []).map(function (pf) {
+        return '<div class="pitfall-item"><div class="pitfall-ng">' + M.render(pf.ng) + '</div><div class="pitfall-ok">' + M.render(pf.ok) + '</div></div>';
+      }).join('');
+
+      const applyHtml = (L.apply || []).map(function (ap, idx) {
+        return '<div class="apply-item">' +
+          '<div class="apply-head">' + ap.title + '</div>' +
+          '<div class="apply-desc">' + M.render(ap.desc) + '</div>' +
+          '<button type="button" class="apply-action" data-apply="' + idx + '">' + ap.action + '</button>' +
+          '</div>';
+      }).join('');
+
+      const headRow = isModal ? '' :
+        '<div class="lesson-head-row">' +
+        '<div class="lesson-title">' + mod.tag + ' — ' + mod.title + '</div>' +
+        '<button type="button" class="open-lesson-btn" data-open-lesson-modal="1">全画面で読む</button>' +
+        '</div>';
+
+      return headRow +
+        '<div><div class="lesson-block-title">01 / 基礎チェック（記号と前提）</div><div class="basics-list">' + basicsHtml + '</div></div>' +
+        '<div><div class="lesson-block-title">02 / 概念の本質（なぜ成り立つか）</div><div class="guide-intuition">' + M.render(L.essence) + '</div></div>' +
+        (L.proof ? '<div><div class="lesson-block-title">03 / ' + M.render(L.proof.title) + '</div>' + renderProofHtml(L.proof, isModal ? 'modal' : 'inline') + '</div>' : '') +
+        '<div><div class="lesson-block-title">04 / よくある落とし穴</div><div class="pitfall-list">' + pitfallsHtml + '</div></div>' +
+        '<div><div class="lesson-block-title">05 / 応用の仕方・盤面実験</div><div class="apply-list">' + applyHtml + '</div></div>';
+    }
+
+    function updateGuideAndLesson() {
+      const mod = currentMod();
+      $('trigTag').textContent = mod.tag;
+      $('trigTitle').textContent = mod.title;
+      $('guidePattern').innerHTML = M.render(mod.guide.pattern);
+      $('guideSteps').innerHTML = (mod.guide.steps || []).map(function (st) {
+        return '<li>' + M.render(st) + '</li>';
+      }).join('');
+      renderTriggers('quickTriggers');
+      renderTriggers('guideTriggers');
+
+      const inlineCard = $('inlineLessonCard');
+      inlineCard.innerHTML = buildLessonInnerHtml(mod, false);
+      bindProofHighlight(inlineCard, mod.lesson.proof);
+    }
+
+    function selectModule(idxOrId) {
+      let idx = typeof idxOrId === 'number' ? idxOrId : CARTRIDGES.findIndex(function (c) { return c.id === idxOrId; });
+      if (idx < 0 || idx >= CARTRIDGES.length) idx = 0;
+      state.modIdx = idx;
+      const mod = currentMod();
+      state.params = {};
+      mod.params.forEach(function (pm) { state.params[pm.key] = pm.def; });
+      state.selectedKey = mod.params[0].key;
+      state.order = 1;
+      state.fineCenter = state.params[state.selectedKey];
+      state.lastSnapKey = '';
+      document.querySelectorAll('.order-btn').forEach(function (b) {
+        b.classList.toggle('is-active', Number(b.getAttribute('data-order')) === 1);
+      });
+      S.cam.panX = 0; S.cam.panY = 0; S.cam.zoom = 1;
+      updateHUD();
+      updateParamChips();
+      updateVernierUI();
+      updateGuideAndLesson();
+      scheduleRender();
+    }
+
+    function openCatalogModal(initialSubj) {
+      if (initialSubj) state.catalogSubj = initialSubj;
+      renderCatalogBody();
+      $('catalogModal').classList.add('is-open');
+    }
+
+    function closeCatalogModal() {
+      $('catalogModal').classList.remove('is-open');
+    }
+
+    function renderCatalogBody() {
+      document.querySelectorAll('.subj-tab').forEach(function (t) {
+        t.classList.toggle('is-active', t.getAttribute('data-subj') === state.catalogSubj);
+      });
+      const body = $('catalogBody');
+
+      if (state.catalogSubj === 'glossary') {
+        const keys = Object.keys(GLOSSARY);
+        body.innerHTML = keys.map(function (k) {
+          const g = GLOSSARY[k];
+          return '<div class="gloss-card">' +
+            '<div class="gloss-head">' +
+            '<span class="gloss-term">' + k + ' <span class="gloss-read">(' + g.read + ')</span></span>' +
+            '<span class="tp-cat">' + g.cat + '</span>' +
+            '</div>' +
+            '<div class="gloss-def">' + M.render(g.def) + '</div>' +
+            '<div class="gloss-vs">' + M.render(g.vs) + '</div>' +
+            '</div>';
+        }).join('');
+        return;
+      }
+
+      const filtered = CARTRIDGES.filter(function (c) {
+        return state.catalogSubj === 'all' || c.subject === state.catalogSubj;
+      });
+      const groups = {};
+      filtered.forEach(function (c) {
+        const gKey = c.subjectLabel + ' / ' + c.field;
+        if (!groups[gKey]) groups[gKey] = [];
+        groups[gKey].push(c);
+      });
+      const curId = currentMod().id;
+      body.innerHTML = Object.keys(groups).map(function (gKey) {
+        const items = groups[gKey].map(function (c) {
+          const isCur = c.id === curId ? ' is-current' : '';
+          return '<button type="button" class="cat-item-btn' + isCur + '" data-mod-id="' + c.id + '">' +
+            '<span class="cat-item-main">' +
+            '<span class="cat-item-name">' + c.title + '</span>' +
+            '<span class="cat-item-sub">' + c.subtitle + '</span>' +
+            '</span>' +
+            '<span class="cat-item-badge">' + (isCur ? '使用中' : c.tag) + '</span>' +
+            '</button>';
+        }).join('');
+        return '<div class="field-group"><div class="field-heading">' + gKey + '</div>' + items + '</div>';
+      }).join('');
+    }
+
+    function openLessonModal() {
+      const mod = currentMod();
+      $('lessonModalTitle').textContent = mod.tag + ' — ' + mod.title;
+      const body = $('lessonModalBody');
+      body.innerHTML = buildLessonInnerHtml(mod, true);
+      bindProofHighlight(body, mod.lesson.proof);
+      $('lessonModal').classList.add('is-open');
+    }
+
+    function closeLessonModal() {
+      $('lessonModal').classList.remove('is-open');
+    }
+
+    function openTermPopover(key) {
+      const g = GLOSSARY[key];
+      if (!g) return;
+      $('tpName').textContent = key;
+      $('tpRead').textContent = g.read ? '(' + g.read + ')' : '';
+      $('tpCat').textContent = g.cat || '';
+      $('tpDef').innerHTML = M.render(g.def);
+      $('tpVs').innerHTML = M.render(g.vs || '');
+      const jumpBtn = $('tpJumpBtn');
+      if (g.modId && g.modId !== currentMod().id) {
+        jumpBtn.style.display = 'inline-flex';
+        jumpBtn.setAttribute('data-jump-mod', g.modId);
+      } else {
+        jumpBtn.style.display = 'none';
+      }
+      $('termPopover').classList.add('is-open');
+      playTick(false);
+    }
+
+    function closeTermPopover() {
+      $('termPopover').classList.remove('is-open');
+    }
+
+    function setMobileTab(tab) {
+      state.mobileTab = tab;
+      document.querySelectorAll('.pane-tab').forEach(function (b) {
+        const on = b.getAttribute('data-tab') === tab;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $('secDial').classList.toggle('is-hidden-mobile', tab !== 'dial');
+      $('secGuide').classList.toggle('is-hidden-mobile', tab !== 'guide');
+      $('secLesson').classList.toggle('is-hidden-mobile', tab !== 'lesson');
+    }
+
+    function setDesktopDoc(doc) {
+      state.desktopDoc = doc;
+      document.querySelectorAll('.doc-seg-btn').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-doc') === doc);
+      });
+      $('secGuide').classList.toggle('is-shown-desktop', doc === 'guide');
+      $('secGuide').classList.toggle('is-hidden-desktop', doc !== 'guide');
+      $('secLesson').classList.toggle('is-shown-desktop', doc === 'lesson');
+      $('secLesson').classList.toggle('is-hidden-desktop', doc !== 'lesson');
+    }
+
+    function setViewMode(mode) {
+      S.cam.mode = mode;
+      $('btnView2D').classList.toggle('is-active', mode === '2d');
+      $('btnView3D').classList.toggle('is-active', mode === '3d');
+      if (mode === '3d') {
+        S.animateCamera({ rotX: 0.42, rotY: -0.58, panX: 0, panY: 0, zoom: 1 });
+      } else {
+        S.animateCamera({ rotX: 0, rotY: 0, panX: 0, panY: 0, zoom: 1 });
+      }
+      scheduleRender();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(global.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scheduleRender();
+    }
+
+    function render() {
+      state.rafId = 0;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (W < 2 || H < 2) return;
+      const pal = getPalette();
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = pal.bgStage;
+      ctx.fillRect(0, 0, W, H);
+
+      // Camera smoothing
+      if (S.cam.anim) {
+        const a = S.cam.anim;
+        const k = 0.22;
+        S.cam.rotX += (a.rotX - S.cam.rotX) * k;
+        S.cam.rotY += (a.rotY - S.cam.rotY) * k;
+        S.cam.panX += (a.panX - S.cam.panX) * k;
+        S.cam.panY += (a.panY - S.cam.panY) * k;
+        S.cam.zoom += (a.zoom - S.cam.zoom) * k;
+        const err = Math.abs(a.rotX - S.cam.rotX) + Math.abs(a.rotY - S.cam.rotY) +
+          Math.abs(a.panX - S.cam.panX) + Math.abs(a.panY - S.cam.panY) + Math.abs(a.zoom - S.cam.zoom);
+        if (err < 0.004) {
+          S.cam.rotX = a.rotX; S.cam.rotY = a.rotY; S.cam.panX = a.panX; S.cam.panY = a.panY; S.cam.zoom = a.zoom;
+          S.cam.anim = null;
+        } else {
+          scheduleRender();
+        }
+      }
+
+      const mod = currentMod();
+      mod.draw(ctx, W, H, state.params, pal, state.drag);
+    }
+
+    function scheduleRender() {
+      if (!state.rafId) state.rafId = requestAnimationFrame(render);
+    }
+
+    // --- Vernier Track Pointer Control ---
+    const track = $('vernierTrack');
+    let trackDragging = false;
+    function updateFromTrackClientX(clientX) {
+      const rect = track.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const meta = currentParamMeta();
+      const bounds = getTrackBounds(meta);
+      setParam(meta.key, bounds.min + ratio * (bounds.max - bounds.min));
+    }
+    track.addEventListener('pointerdown', function (e) {
+      trackDragging = true;
+      track.setPointerCapture(e.pointerId);
+      updateFromTrackClientX(e.clientX);
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!trackDragging) return;
+      updateFromTrackClientX(e.clientX);
+    });
+    track.addEventListener('pointerup', function () { trackDragging = false; });
+    track.addEventListener('pointercancel', function () { trackDragging = false; });
+
+    $('btnStepDec').addEventListener('click', function () {
+      const meta = currentParamMeta();
+      const delta = meta.step * (state.order === 0.1 ? 0.2 : (state.order === 10 ? 5 : 1));
+      setParam(meta.key, state.params[meta.key] - delta);
+    });
+    $('btnStepInc').addEventListener('click', function () {
+      const meta = currentParamMeta();
+      const delta = meta.step * (state.order === 0.1 ? 0.2 : (state.order === 10 ? 5 : 1));
+      setParam(meta.key, state.params[meta.key] + delta);
+    });
+
+    // --- Canvas Pointer (Drag handle / 2D Pan / 3D Orbit / Pinch Zoom / Double-tap FIT) ---
+    canvas.addEventListener('pointerdown', function (e) {
+      canvas.setPointerCapture(e.pointerId);
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      state.pointers.set(e.pointerId, { x: x, y: y });
+
+      const now = Date.now();
+      if (state.pointers.size === 1 && now - state.lastTapTime < 280) {
+        S.animateCamera({ rotX: S.cam.mode === '3d' ? 0.42 : 0, rotY: S.cam.mode === '3d' ? -0.58 : 0, panX: 0, panY: 0, zoom: 1 });
+        scheduleRender();
+      }
+      state.lastTapTime = now;
+
+      if (state.pointers.size === 1) {
+        const mod = currentMod();
+        if (mod.drag && mod.drag.hit) {
+          const hitRes = mod.drag.hit(x, y, rect.width, rect.height, state.params);
+          if (hitRes) {
+            state.drag.active = true;
+            state.drag.which = hitRes;
+            canvas.classList.add('is-dragging');
+            scheduleRender();
+            return;
+          }
+        }
+        canvas.classList.add('is-dragging');
+      } else if (state.pointers.size === 2) {
+        state.drag.active = false;
+        const pts = Array.from(state.pointers.values());
+        state.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', function (e) {
+      if (!state.pointers.has(e.pointerId)) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const prev = state.pointers.get(e.pointerId);
+      const dx = x - prev.x;
+      const dy = y - prev.y;
+      state.pointers.set(e.pointerId, { x: x, y: y });
+
+      if (state.pointers.size === 2) {
+        const pts = Array.from(state.pointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (state.lastPinchDist > 4) {
+          S.cam.zoom = Math.max(0.45, Math.min(3.5, S.cam.zoom * (dist / state.lastPinchDist)));
+          scheduleRender();
+        }
+        state.lastPinchDist = dist;
+        return;
+      }
+
+      if (state.drag.active) {
+        const mod = currentMod();
+        const fingerOffset = e.pointerType === 'touch' ? -24 : 0;
+        if (mod.drag && mod.drag.move) {
+          mod.drag.move(x, y + fingerOffset, rect.width, rect.height, state.params, setParam, state.drag.which);
+        }
+        return;
+      }
+
+      if (S.cam.mode === '3d') {
+        S.cam.rotY += dx * 0.008;
+        S.cam.rotX = Math.max(-1.2, Math.min(1.2, S.cam.rotX + dy * 0.008));
+      } else {
+        S.cam.panX += dx;
+        S.cam.panY += dy;
+      }
+      scheduleRender();
+    });
+
+    function endPointer(e) {
+      state.pointers.delete(e.pointerId);
+      if (state.pointers.size === 0) {
+        state.drag.active = false;
+        state.drag.which = null;
+        canvas.classList.remove('is-dragging');
+        scheduleRender();
+      }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+
+    canvas.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.09 : 0.92;
+      S.cam.zoom = Math.max(0.45, Math.min(3.5, S.cam.zoom * factor));
+      scheduleRender();
+    }, { passive: false });
+
+    // --- UI Event Bindings ---
+    $('paramChips').addEventListener('click', function (e) {
+      const btn = e.target.closest('.param-chip');
+      if (!btn) return;
+      state.selectedKey = btn.getAttribute('data-pkey');
+      state.fineCenter = state.params[state.selectedKey];
+      updateHUD();
+      updateParamChips();
+      updateVernierUI();
+      playTick(false);
+    });
+
+    document.querySelectorAll('.order-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.order = Number(btn.getAttribute('data-order')) || 1;
+        state.fineCenter = state.params[state.selectedKey];
+        document.querySelectorAll('.order-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        updateVernierUI();
+        playTick(false);
+      });
+    });
+
+    document.querySelectorAll('.pane-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setMobileTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    document.querySelectorAll('.doc-seg-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setDesktopDoc(btn.getAttribute('data-doc'));
+      });
+    });
+
+    $('btnView2D').addEventListener('click', function () { setViewMode('2d'); });
+    $('btnView3D').addEventListener('click', function () { setViewMode('3d'); });
+    $('btnViewFit').addEventListener('click', function () {
+      S.animateCamera({ rotX: S.cam.mode === '3d' ? 0.42 : 0, rotY: S.cam.mode === '3d' ? -0.58 : 0, panX: 0, panY: 0, zoom: 1 });
+      scheduleRender();
+    });
+
+    $('btnSound').addEventListener('click', function () {
+      state.soundOn = !state.soundOn;
+      $('btnSound').classList.toggle('is-active', state.soundOn);
+      $('soundWave').style.display = state.soundOn ? '' : 'none';
+      if (state.soundOn) playTick(true);
+    });
+
+    $('btnTheme').addEventListener('click', function () {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      try { localStorage.setItem('vernier-theme', state.theme); } catch (e) {}
+      scheduleRender();
+    });
+
+    $('btnReset').addEventListener('click', function () {
+      selectModule(state.modIdx);
+      playTick(true);
+    });
+
+    $('catalogTrigger').addEventListener('click', function () { openCatalogModal(); });
+    $('btnCloseCatalog').addEventListener('click', closeCatalogModal);
+    $('catalogModal').addEventListener('click', function (e) {
+      if (e.target === $('catalogModal')) closeCatalogModal();
+    });
+
+    document.querySelectorAll('.subj-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        state.catalogSubj = tab.getAttribute('data-subj');
+        renderCatalogBody();
+      });
+    });
+
+    $('catalogBody').addEventListener('click', function (e) {
+      const btn = e.target.closest('.cat-item-btn');
+      if (!btn) return;
+      selectModule(btn.getAttribute('data-mod-id'));
+      closeCatalogModal();
+      playTick(true);
+    });
+
+    $('btnGuideToLesson').addEventListener('click', openLessonModal);
+    $('btnDesktopExpandLesson').addEventListener('click', openLessonModal);
+    $('btnCloseLesson').addEventListener('click', closeLessonModal);
+    $('lessonModal').addEventListener('click', function (e) {
+      if (e.target === $('lessonModal')) closeLessonModal();
+    });
+
+    $('btnCloseTerm').addEventListener('click', closeTermPopover);
+    $('termPopover').addEventListener('click', function (e) {
+      if (e.target === $('termPopover')) closeTermPopover();
+    });
+    $('tpJumpBtn').addEventListener('click', function () {
+      const modId = $('tpJumpBtn').getAttribute('data-jump-mod');
+      if (modId) {
+        selectModule(modId);
+        closeTermPopover();
+        closeLessonModal();
+        closeCatalogModal();
+        setMobileTab('dial');
+      }
+    });
+
+    // Global delegated clicks: triggers, apply actions, inline lesson expand, glossary term links
+    document.addEventListener('click', function (e) {
+      const termBtn = e.target.closest('.term-link');
+      if (termBtn) {
+        e.stopPropagation();
+        openTermPopover(termBtn.getAttribute('data-term'));
+        return;
+      }
+      const trigBtn = e.target.closest('.trigger-chip');
+      if (trigBtn) {
+        const idx = Number(trigBtn.getAttribute('data-trig'));
+        const tr = currentMod().guide.triggers[idx];
+        if (tr) applyPreset(tr.params);
+        return;
+      }
+      const applyBtn = e.target.closest('.apply-action[data-apply]');
+      if (applyBtn) {
+        const idx = Number(applyBtn.getAttribute('data-apply'));
+        const ap = currentMod().lesson.apply[idx];
+        if (ap && ap.params) {
+          applyPreset(ap.params);
+          closeLessonModal();
+          setMobileTab('dial');
+        }
+        return;
+      }
+      const expandBtn = e.target.closest('[data-open-lesson-modal]');
+      if (expandBtn) {
+        openLessonModal();
+      }
+    });
+
+    // Restore saved theme
+    try {
+      const savedTheme = localStorage.getItem('vernier-theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        state.theme = savedTheme;
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) {}
+
+    // Public API for future Camera/OCR payload injection
+    global.VERNIER_API = {
+      selectModule: selectModule,
+      setParams: applyPreset,
+      openGlossaryTerm: openTermPopover,
+      loadPayload: function (payload) {
+        if (!payload) return false;
+        if (payload.moduleId) selectModule(payload.moduleId);
+        if (payload.params) applyPreset(payload.params);
+        if (payload.view === '3d' || payload.view === '2d') setViewMode(payload.view);
+        return true;
+      }
+    };
+
+    // Register Network-First SW only on real http/https origin
+    if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+
+    drawVernierTicks();
+    selectModule(0);
+    resizeCanvas();
+    global.addEventListener('resize', resizeCanvas);
+  }
+
+  bootApp();
+})(window);
