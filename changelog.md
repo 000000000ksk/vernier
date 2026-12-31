@@ -1,5 +1,11 @@
 # VERNIER Changelog
 
+## v0.8.0 (2026-12-31) — Step E: 40単元体制リファクタ・定石逆引き検索・分散クイズ基盤
+- **分野別ファイル分割（12ファイル体制）**: `sim-hs-math.js` / `doc-hs-math.js` / `sim-hs-phys.js` / `doc-hs-phys.js` を `sim/doc-math-ia.js`, `iib.js`, `iiic.js` および `sim/doc-phys-mech.js`, `wave-thermo.js`, `em-atom.js` の12ファイルへ無劣化分割。今後の数IA〜IIIC・物理全分野拡張に備えた保守構造へ移行。
+- **カタログ検索＆定石タグ逆引き (`index.html`, `app.js`, `vernier.css`, `space3d.js`)**: カタログモーダルにインクリメンタル検索バーと人気定石タグ（`#軸が動く`, `#極値`, `#1/6公式`, `#摩擦`, `#干渉`, `#共振`, `#虚像`, `#行列式`）を追加。全22単元へ定石タグを付与し、単元・定石・用語辞典を横断検索可能に拡張。
+- **分散クイズ基盤＆苦手問題トラッキング (`space3d.js`, `scanner.js`, 各 `doc-*.js`)**: `VERNIER_REGISTRY.registerQuiz` / `getQuizzes` を導入し、クイズを各単元ファイル側へ分散登録（12問→全22単元網羅の22問へ拡充）。分野フィルタ（すべて／高校数学／高校物理／大学・自由／苦手）と連続正解・苦手問題の端末内保存 (`vernier-quiz-stats`) を追加。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v080` へ更新（全23フラットファイル構成）、Android 版を `versionCode = 10` / `versionName = "0.8.0"` / `cacheEpoch = 10` へ更新。
+
 ## v0.7.0 (2026-12-31) — Step D: 汎用数式プロッター・カメラ/写真OCR・逆引きクイズ
 - **新規モジュール (`plotter.js`)**: `eval` を使わない安全な再帰下降数式パーサ (`VernierExpr`) と自由解析カートリッジ `custom_plot` (`y = f(x; a, b, c)`) を追加。2D 曲線と 3D `a` 軸スライス曲面に対応し、全22単元構成へ拡張。
 - **カメラ/写真OCR＆オフライン式ルーター (`scanner.js`, `index.html`, `vernier.css`)**: ヘッダーに撮影・式入力モーダル (`#scanModal`) を追加。APIキー不要のオフライン数式パーサ（レンズ公式・2次関数頂点形・任意式 `f(x; a,b,c)` の自動振り分け＋プリセットチップ）に加え、端末内保存の Gemini API キー (`gemini-2.5-flash`) によるカメラ/写真数式OCRに対応。

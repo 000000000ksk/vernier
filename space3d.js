@@ -189,6 +189,25 @@
   };
   const _sims = [];
   const _docs = {};
+  const _tags = {};
+  const _quizzes = [];
+
+  function addTags(id, tags) {
+    if (!id || !Array.isArray(tags)) return;
+    if (!_tags[id]) _tags[id] = [];
+    tags.forEach(function (t) {
+      if (t && _tags[id].indexOf(t) === -1) _tags[id].push(t);
+    });
+  }
+
+  function addQuizzes(id, items) {
+    if (!id || !Array.isArray(items)) return;
+    items.forEach(function (item, idx) {
+      const qid = item.qid || (id + '_' + idx);
+      if (_quizzes.some(function (q) { return q.qid === qid; })) return;
+      _quizzes.push(Object.assign({}, item, { qid: qid, moduleId: id }));
+    });
+  }
 
   global.VERNIER_REGISTRY = {
     registerSim: function (sim) {
@@ -199,13 +218,27 @@
     registerDoc: function (id, doc) {
       if (!id || !doc) return;
       _docs[id] = doc;
+      if (doc.tags) addTags(id, doc.tags);
+      if (doc.quizzes) addQuizzes(id, doc.quizzes);
     },
+    registerTags: addTags,
+    registerQuiz: addQuizzes,
     buildCartridges: function () {
       return _sims.map(function (sim) {
         const d = _docs[sim.id] || {};
         return Object.assign({}, sim, {
+          tags: (_tags[sim.id] || []).slice(),
           guide: d.guide || sim.guide || { pattern: '', triggers: [], steps: [] },
           lesson: d.lesson || sim.lesson || { basics: [], essence: '', pitfalls: [], apply: [] }
+        });
+      });
+    },
+    getQuizzes: function () {
+      return _quizzes.map(function (q) {
+        const sim = _sims.find(function (s) { return s.id === q.moduleId; });
+        return Object.assign({}, q, {
+          subject: q.subject || (sim ? sim.subject : 'uni'),
+          cat: q.cat || (sim ? sim.tag : '数理')
         });
       });
     }

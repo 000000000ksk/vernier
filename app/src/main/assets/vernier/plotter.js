@@ -285,4 +285,18 @@
       ]
     }
   });
+
+  R.registerTags('custom_plot', ['自由式', 'グラフ変形', 'パラメータ解析', 'カメラOCR']);
+
+  R.registerQuiz('custom_plot', [
+    {
+      cat: '自由解析',
+      q: '関数 y = a sin(bx) + c において、グラフを上下方向へ平行移動させるパラメータはどれか？',
+      choices: ['係数 a（振幅）', '係数 b（角周波数）', '定数 c（縦シフト）', '変数 x'],
+      ans: 2,
+      exp: 'a は縦の伸縮（振幅）、b は横の伸縮（周期）、c が全体の縦方向平行移動を担う。',
+      payload: { moduleId: 'custom_plot', expr: 'a*sin(b*x)+c', params: { a: 1.5, b: 1.2, c: 1.0 } }
+    }
+  ]);
+
 })(window);

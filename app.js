@@ -24,6 +24,7 @@
       mobileTab: 'dial',
       desktopDoc: 'guide',
       catalogSubj: 'all',
+      catalogQuery: '',
       lastSnapKey: '',
       audioCtx: null,
       drag: { active: false, which: null },
@@ -362,10 +363,25 @@
       document.querySelectorAll('.subj-tab').forEach(function (t) {
         t.classList.toggle('is-active', t.getAttribute('data-subj') === state.catalogSubj);
       });
+      const qRaw = String(state.catalogQuery || '').trim();
+      const q = qRaw.toLowerCase();
+      if ($('btnClearCatSearch')) $('btnClearCatSearch').style.display = qRaw ? 'inline-flex' : 'none';
+      document.querySelectorAll('.cat-quick-tag').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-qtag') === qRaw);
+      });
       const body = $('catalogBody');
 
       if (state.catalogSubj === 'glossary') {
-        const keys = Object.keys(GLOSSARY);
+        const keys = Object.keys(GLOSSARY).filter(function (k) {
+          if (!q) return true;
+          const g = GLOSSARY[k];
+          const hay = (k + ' ' + (g.read || '') + ' ' + (g.cat || '') + ' ' + (g.def || '') + ' ' + (g.vs || '')).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+        if (!keys.length) {
+          body.innerHTML = '<div class="cat-empty">一致する用語が見つかりません。検索語を変えてお試しください。</div>';
+          return;
+        }
         body.innerHTML = keys.map(function (k) {
           const g = GLOSSARY[k];
           return '<div class="gloss-card">' +
@@ -381,8 +397,21 @@
       }
 
       const filtered = CARTRIDGES.filter(function (c) {
-        return state.catalogSubj === 'all' || c.subject === state.catalogSubj;
+        if (state.catalogSubj !== 'all' && c.subject !== state.catalogSubj) return false;
+        if (!q) return true;
+        const hay = [
+          c.title, c.subtitle, c.field, c.tag, c.subjectLabel,
+          (c.guide && c.guide.pattern) || '',
+          (c.tags || []).join(' ')
+        ].join(' ').toLowerCase();
+        return hay.indexOf(q) !== -1;
       });
+
+      if (!filtered.length) {
+        body.innerHTML = '<div class="cat-empty">一致する単元・定石が見つかりません。タブを「すべて」にするか検索語を変更してください。</div>';
+        return;
+      }
+
       const groups = {};
       filtered.forEach(function (c) {
         const gKey = c.subjectLabel + ' / ' + c.field;
@@ -393,10 +422,16 @@
       body.innerHTML = Object.keys(groups).map(function (gKey) {
         const items = groups[gKey].map(function (c) {
           const isCur = c.id === curId ? ' is-current' : '';
+          const tagHtml = (c.tags && c.tags.length)
+            ? '<span class="cat-tag-row">' + c.tags.map(function (tg) {
+                return '<span class="cat-tag-pill">#' + tg + '</span>';
+              }).join('') + '</span>'
+            : '';
           return '<button type="button" class="cat-item-btn' + isCur + '" data-mod-id="' + c.id + '">' +
             '<span class="cat-item-main">' +
             '<span class="cat-item-name">' + c.title + '</span>' +
             '<span class="cat-item-sub">' + c.subtitle + '</span>' +
+            tagHtml +
             '</span>' +
             '<span class="cat-item-badge">' + (isCur ? '使用中' : c.tag) + '</span>' +
             '</button>';
@@ -720,6 +755,29 @@
     document.querySelectorAll('.subj-tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
         state.catalogSubj = tab.getAttribute('data-subj');
+        renderCatalogBody();
+      });
+    });
+
+    if ($('catalogSearchInput')) {
+      $('catalogSearchInput').addEventListener('input', function (e) {
+        state.catalogQuery = e.target.value || '';
+        renderCatalogBody();
+      });
+    }
+    if ($('btnClearCatSearch')) {
+      $('btnClearCatSearch').addEventListener('click', function () {
+        state.catalogQuery = '';
+        if ($('catalogSearchInput')) $('catalogSearchInput').value = '';
+        renderCatalogBody();
+      });
+    }
+    document.querySelectorAll('.cat-quick-tag').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const tg = btn.getAttribute('data-qtag') || '';
+        state.catalogQuery = state.catalogQuery === tg ? '' : tg;
+        if (state.catalogSubj === 'glossary') state.catalogSubj = 'all';
+        if ($('catalogSearchInput')) $('catalogSearchInput').value = state.catalogQuery;
         renderCatalogBody();
       });
     });

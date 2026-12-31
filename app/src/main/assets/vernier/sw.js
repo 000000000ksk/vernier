@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vernier-v070';
+const CACHE_NAME = 'vernier-v080';
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,10 +6,18 @@ const ASSETS = [
   "./math-ui.js",
   "./glossary.js",
   "./space3d.js",
-  "./sim-hs-math.js",
-  "./doc-hs-math.js",
-  "./sim-hs-phys.js",
-  "./doc-hs-phys.js",
+  "./sim-math-ia.js",
+  "./doc-math-ia.js",
+  "./sim-math-iib.js",
+  "./doc-math-iib.js",
+  "./sim-math-iiic.js",
+  "./doc-math-iiic.js",
+  "./sim-phys-mech.js",
+  "./doc-phys-mech.js",
+  "./sim-phys-wave-thermo.js",
+  "./doc-phys-wave-thermo.js",
+  "./sim-phys-em-atom.js",
+  "./doc-phys-em-atom.js",
   "./sim-uni.js",
   "./doc-uni.js",
   "./plotter.js",

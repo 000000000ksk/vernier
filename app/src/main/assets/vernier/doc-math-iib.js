@@ -2,110 +2,6 @@
   'use strict';
   const R = global.VERNIER_REGISTRY;
 
-  R.registerDoc('quadratic', {
-    guide: {
-      pattern: '閉区間 0 ≤ x ≤ 2 における 2次関数 y = a(x − p)^{2} + q の最大値・最小値を、[[定義域]]と軸 x = p の位置関係で場合分けせよ。',
-      triggers: [
-        { label: '軸が左外 (p = −0.6)', params: { a: 1, p: -0.6, q: -1 } },
-        { label: '軸が中央 (p = 1.0)', params: { a: 1, p: 1, q: -1 } },
-        { label: '軸が右外 (p = 2.6)', params: { a: 1, p: 2.6, q: -1 } },
-        { label: '上に凸 (a = −1)', params: { a: -1, p: 1, q: 1.5 } }
-      ],
-      steps: [
-        '式を[[平方完成]]して y = a(x − p)^{2} + q の形にし、軸 x = p と頂点 (p, q) を確定する。',
-        '下に凸 (a > 0) の最小値は「軸が[[定義域]] [0, 2] の左外 (p < 0)・内部 (0 ≤ p ≤ 2)・右外 (p > 2)」の3パターンで切り替わる。',
-        '最大値は「軸が区間の中央 x = \\frac{0 + 2}{2} = 1 より左か右か」で決まる（p = 1 が両端等値の臨界点）。'
-      ]
-    },
-    lesson: {
-      basics: [
-        { sym: 'a の符号', text: 'a > 0 なら下に凸（谷型）、a < 0 なら上に凸（山型）。a = 0 で 2次関数ではなく直線になる。' },
-        { sym: '軸 x = p', text: '放物線の左右対称の中心線。[[平方完成]]で標準形に直すと一発で読める。' },
-        { sym: '[[定義域]] [0, 2]', text: 'x が動ける範囲。グラフ全体ではなく、この区間に切り取られた実線部分だけで最大・最小を読む。' }
-      ],
-      essence: '放物線は「軸 x = p からの距離 |x − p| が大きいほど、下に凸なら高く（上に凸なら低く）なる」という単純な距離のルールだけで動いています。だから最小値は「軸に一番近い点」、最大値は「軸から一番遠い端点」を探すだけで必ず解けます。',
-      proof: {
-        title: '図解証明：平方完成の幾何学と軸の公式',
-        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">' +
-          '<g data-hl="sq1">' +
-          '<rect x="18" y="22" width="66" height="66" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.6"/>' +
-          '<text x="51" y="59" text-anchor="middle" font-family="monospace" font-size="13" fill="#0B7A9E" font-weight="700">x²</text>' +
-          '<text x="51" y="16" text-anchor="middle" font-family="monospace" font-size="10" fill="#5A6370">x</text>' +
-          '<text x="11" y="58" text-anchor="middle" font-family="monospace" font-size="10" fill="#5A6370">x</text>' +
-          '</g>' +
-          '<g data-hl="sq2">' +
-          '<rect x="84" y="22" width="28" height="66" fill="rgba(214,69,39,0.16)" stroke="#D64527" stroke-width="1.5"/>' +
-          '<rect x="18" y="88" width="66" height="28" fill="rgba(214,69,39,0.16)" stroke="#D64527" stroke-width="1.5"/>' +
-          '<text x="98" y="59" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">b/2a·x</text>' +
-          '<text x="51" y="106" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">b/2a·x</text>' +
-          '</g>' +
-          '<g data-hl="sq3">' +
-          '<rect x="84" y="88" width="28" height="28" fill="rgba(184,123,24,0.28)" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="3 2"/>' +
-          '<text x="98" y="106" text-anchor="middle" font-family="monospace" font-size="9" fill="#B87B18" font-weight="700">+(b/2a)²</text>' +
-          '</g>' +
-          '<g data-hl="axis">' +
-          '<line x1="158" y1="112" x2="304" y2="112" stroke="#808B99" stroke-width="1"/>' +
-          '<path d="M 176 34 Q 230 144 284 34" fill="none" stroke="#D64527" stroke-width="2"/>' +
-          '<line x1="230" y1="22" x2="230" y2="122" stroke="#0B7A9E" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-          '<circle cx="230" cy="89" r="4" fill="#B87B18"/>' +
-          '<text x="230" y="16" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">軸 x = -b/2a</text>' +
-          '<text x="230" y="132" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18">頂点 (p, q)</text>' +
-          '</g>' +
-          '</svg>',
-        steps: [
-          {
-            label: '1. x² をくくる',
-            hl: ['sq1'],
-            math: 'y = a\\left(x^{2} + \\frac{b}{a}x\\right) + c',
-            note: 'まず2次の係数 a で x の項だけをくくり、1辺が x の正方形を作る。'
-          },
-          {
-            label: '2. 長方形を2分割',
-            hl: ['sq1', 'sq2'],
-            math: '\\frac{b}{a}x = \\frac{b}{2a}x + \\frac{b}{2a}x',
-            note: '1次の項を半分ずつ縦・横に貼り付けると、大きな正方形の「右下だけ欠けた形」になる。'
-          },
-          {
-            label: '3. 欠けた角を足して引く',
-            hl: ['sq1', 'sq2', 'sq3'],
-            math: 'y = a\\left(x + \\frac{b}{2a}\\right)^{2} - \\frac{b^{2} - 4ac}{4a}',
-            note: '欠けた小正方形 (\\frac{b}{2a})^{2} を足して同じ分だけ引くことで、完全な2乗（[[平方完成]]）が完成する。'
-          },
-          {
-            label: '4. 軸と頂点を読む',
-            hl: ['axis'],
-            math: 'p = -\\frac{b}{2a}, \\quad q = -\\frac{b^{2}-4ac}{4a}',
-            note: '2乗の中身が 0 になる x = p が対称軸。ここから[[定義域]]との距離だけで最大・最小が決まる。'
-          }
-        ]
-      },
-      pitfalls: [
-        {
-          ng: '× 最小値と最大値で同じ 3パターンの場合分けをしてしまう',
-          ok: '○ 下に凸では「最小値は軸と両端（0, 2）の3分割」「最大値は軸と中央（1）の2分割」と基準点が異なる。'
-        },
-        {
-          ng: '× a < 0（上に凸）のときに最大・最小のルールを反転し忘れる',
-          ok: '○ 上に凸は上下逆転するため、最大値が3分割、最小値が中央基準の2分割になる。'
-        }
-      ],
-      apply: [
-        {
-          title: '応用①：最大値が両端で同時に現れる瞬間',
-          desc: '軸を区間の中央 p = 1 に合わせると f(0) = f(2) となり、最大値が切り替わる分岐点を体感できる。',
-          action: '盤面へ反映 (p=1.0)',
-          params: { a: 1, p: 1, q: -1 }
-        },
-        {
-          title: '応用②：上に凸での最大値・最小値の逆転',
-          desc: 'a = −1 に切り替えると頂点が「最大値」に変わり、端点が「最小値」へ入れ替わる。',
-          action: '盤面へ反映 (a=−1)',
-          params: { a: -1, p: 0.7, q: 1.5 }
-        }
-      ]
-    }
-  });
-
   R.registerDoc('cubic', {
     guide: {
       pattern: '3次関数 f(x) = ax^{3} + bx + c が[[極値]]をもつための条件を、[[導関数]] f′(x) の[[判別式]]から導け。',
@@ -212,12 +108,6 @@
       ]
     }
   });
-
-})(window);
-
-(function (global) {
-  'use strict';
-  const R = global.VERNIER_REGISTRY;
 
   R.registerDoc('trig_circle', {
     guide: {
@@ -494,168 +384,72 @@
     }
   });
 
-  R.registerDoc('vector_dot', {
-    guide: {
-      pattern: '2つのベクトル \\vec{a}, \\vec{b} の[[内積]]と[[正射影]]、および直交条件を幾何学的に理解せよ。',
-      triggers: [
-        { label: '鋭角 (θ=45°)', params: { ax: 2.5, blen: 2.2, deg: 45 } },
-        { label: '直交臨界 (θ=90°)', params: { ax: 2.5, blen: 2.2, deg: 90 } },
-        { label: '鈍角・負の内積 (θ=135°)', params: { ax: 2.5, blen: 2.2, deg: 135 } }
-      ],
-      steps: [
-        '[[内積]]の定義は \\vec{a}·\\vec{b} = |\\vec{a}||\\vec{b}|cos θ。成分表示では a_{1}b_{1} + a_{2}b_{2}。',
-        '|\\vec{b}|cos θ は \\vec{b} を \\vec{a} 方向へ垂直に落とした影（[[正射影]]）の符号付き長さになる。',
-        'θ = 90° で影の長さが 0 になるため、直交条件と \\vec{a}·\\vec{b} = 0 が完全に一致する。'
-      ]
-    },
-    lesson: {
-      basics: [
-        { sym: '[[内積]]の符号', text: '鋭角 (θ<90°) で正、直角 (θ=90°) で 0、鈍角 (θ>90°) で負。' },
-        { sym: '[[正射影]]ベクトル', text: '\\vec{h} = \\frac{\\vec{a}·\\vec{b}}{|\\vec{a}|^{2}}\\vec{a}。垂線の足の座標を一発で出せる最強ツール。' }
-      ],
-      essence: '内積は「同じ方向にどれだけ協力し合っているか」の掛け算です。物理の「仕事 W = F·s = |F||s|cos θ」とまったく同じ構造をしています。',
-      proof: {
-        title: '図解証明：余弦定理から内積の成分公式を導く',
-        svg: '<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg">' +
-          '<g data-hl="vecs">' +
-          '<line x1="60" y1="104" x2="250" y2="104" stroke="#D64527" stroke-width="2.6"/>' +
-          '<line x1="60" y1="104" x2="180" y2="30" stroke="#0B7A9E" stroke-width="2.6"/>' +
-          '<text x="155" y="122" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#D64527" font-weight="700">a</text>' +
-          '<text x="108" y="60" font-family="monospace" font-size="10.5" fill="#0B7A9E" font-weight="700">b</text>' +
-          '</g>' +
-          '<g data-hl="diff">' +
-          '<line x1="180" y1="30" x2="250" y2="104" stroke="#5A6370" stroke-width="1.8" stroke-dasharray="4 3"/>' +
-          '<text x="226" y="62" font-family="monospace" font-size="10" fill="#5A6370" font-weight="700">a − b</text>' +
-          '</g>' +
-          '<g data-hl="proj">' +
-          '<line x1="180" y1="30" x2="180" y2="104" stroke="#B87B18" stroke-width="1.4" stroke-dasharray="3 2"/>' +
-          '<line x1="60" y1="104" x2="180" y2="104" stroke="#B87B18" stroke-width="4.5" opacity="0.55"/>' +
-          '<text x="120" y="96" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">|b|cosθ</text>' +
-          '</g>' +
-          '</svg>',
-        steps: [
-          { label: '1. 差ベクトルで三角形', hl: ['vecs', 'diff'], math: '|\\vec{a}-\\vec{b}|^{2} = |\\vec{a}|^{2}+|\\vec{b}|^{2}-2|\\vec{a}||\\vec{b}|\\cos θ', note: '3辺が |a|, |b|, |a−b| の三角形に余弦定理を適用する。' },
-          { label: '2. 成分で左辺を展開', hl: ['diff'], math: '(a_{1}-b_{1})^{2}+(a_{2}-b_{2})^{2} = |\\vec{a}|^{2}+|\\vec{b}|^{2}-2(a_{1}b_{1}+a_{2}b_{2})', note: '成分の2乗を展開すると |a|² + |b|² が両辺から打ち消し合う。' },
-          { label: '3. 定義と成分が一致', hl: ['vecs', 'proj'], math: '\\vec{a}·\\vec{b} = |\\vec{a}||\\vec{b}|\\cos θ = a_{1}b_{1}+a_{2}b_{2}', note: '角度ベースの定義と成分計算が完全に一致することが証明される。' }
-        ]
-      },
-      pitfalls: [
-        { ng: '× 内積の結果をベクトル（矢印）だと勘違いする', ok: '○ 内積はただの数値（スカラー）。影のベクトルが欲しいときは正射影ベクトルを使う。' }
-      ],
-      apply: [
-        { title: '応用：直交条件 θ = 90° の確認', desc: 'θ = 90° で黄色い影が原点に潰れて内積 0 になる。3D表示では外積ベクトルも同時に立ち上がる。', action: '盤面へ反映 (θ=90°)', params: { ax: 2.5, blen: 2.2, deg: 90 } }
-      ]
-    }
-  });
+  R.registerTags('cubic', ['極値', '導関数', '判別式', '接線の本数']);
+  R.registerTags('trig_circle', ['単位円', '三角関数合成', '周期と位相', '最大最小']);
+  R.registerTags('circle_line', ['円と直線', '点と直線の距離', '接線条件', '弦の長さ']);
+  R.registerTags('exp_log', ['指数・対数', '逆関数', 'y=x対称', '底の大小']);
+  R.registerTags('integral_area', ['定積分', '1/6公式', '面積最小', '交点差の3乗']);
+  R.registerTags('sequence_rec', ['漸化式', '特性方程式', '等比型帰着', '収束と発散']);
 
-  R.registerDoc('complex_rot', {
-    guide: {
-      pattern: '複素数 z = r(cos θ + i sin θ) のべき乗 z^{n} の軌跡を[[極形式]]とド・モアブルの定理で調べよ。',
-      triggers: [
-        { label: '正8角形回転 (r=1, 45°)', params: { r: 1, deg: 45, n: 8 } },
-        { label: '正6角形 (r=1, 60°)', params: { r: 1, deg: 60, n: 6 } },
-        { label: '縮小らせん (r=0.88)', params: { r: 0.88, deg: 45, n: 10 } },
-        { label: '拡大らせん (r=1.12)', params: { r: 1.12, deg: 40, n: 8 } }
-      ],
-      steps: [
-        '複素数を[[極形式]] z = r(cos θ + i sin θ) へ直すと、絶対値 r が拡大率、偏角 θ が回転角になる。',
-        'ド・モアブルの定理より z^{n} = r^{n}(cos nθ + i sin nθ)。掛けるたびに r 倍＆角度 +θ 回転する。',
-        'r = 1 かつ θ = \\frac{360°}{n} のとき、z^{n} = 1 となり単位円上の正 n 角形の頂点を描く。'
-      ]
-    },
-    lesson: {
-      basics: [
-        { sym: '[[極形式]]', text: 'z = r(cos θ + i sin θ)。原点からの距離 r と実軸からの角度 θ で位置を指定する。' },
-        { sym: 'ド・モアブルの定理', text: '(cos θ + i sin θ)^{n} = cos nθ + i sin nθ。三角関数の倍角公式もここから一発で出る。' }
-      ],
-      essence: '複素数の掛け算は「回転と拡大」そのものです。実数の掛け算（数直線上の伸縮）を2次元平面へ拡張したものが複素数平面です。',
-      proof: {
-        title: '図解証明：加法定理から「偏角の足し算」を導く',
-        svg: '<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg">' +
-          '<line x1="24" y1="108" x2="296" y2="108" stroke="#808B99" stroke-width="1"/>' +
-          '<line x1="88" y1="14" x2="88" y2="124" stroke="#808B99" stroke-width="1"/>' +
-          '<g data-hl="z1">' +
-          '<line x1="88" y1="108" x2="188" y2="74" stroke="#0B7A9E" stroke-width="2.2"/>' +
-          '<circle cx="188" cy="74" r="4" fill="#0B7A9E"/>' +
-          '<text x="194" y="76" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">z₁ (r₁, α)</text>' +
-          '</g>' +
-          '<g data-hl="rot">' +
-          '<path d="M 154 86 A 70 70 0 0 0 130 50" fill="none" stroke="#B87B18" stroke-width="1.8" stroke-dasharray="3 2"/>' +
-          '<text x="158" y="60" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">+β 回転</text>' +
-          '</g>' +
-          '<g data-hl="z12">' +
-          '<line x1="88" y1="108" x2="146" y2="26" stroke="#D64527" stroke-width="2.6"/>' +
-          '<circle cx="146" cy="26" r="4.5" fill="#D64527"/>' +
-          '<text x="154" y="28" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">z₁z₂ (r₁r₂, α+β)</text>' +
-          '</g>' +
-          '</svg>',
-        steps: [
-          { label: '1. 2つの極形式を掛ける', hl: ['z1'], math: 'z_{1}z_{2} = r_{1}r_{2}(\\cos α + i\\sin α)(\\cos β + i\\sin β)', note: '実部と虚部を展開し、i² = −1 で整理する。' },
-          { label: '2. 加法定理でまとめる', hl: ['rot', 'z12'], math: 'z_{1}z_{2} = r_{1}r_{2}\\{\\cos(α+β) + i\\sin(α+β)\\}', note: '実部が cos(α+β)、虚部が sin(α+β) に一致し、掛け算が「長さは積・角度は和」になる。' },
-          { label: '3. n 回繰り返す', hl: ['z1', 'rot', 'z12'], math: 'z^{n} = r^{n}(\\cos nθ + i\\sin nθ)', note: '同じ複素数を n 回掛ければ距離は rⁿ 倍、角度は nθ 回転になる。' }
-        ]
-      },
-      pitfalls: [
-        { ng: '× −1 + i のような象限を見ずに tan θ = −1 だけで角度を間違える', ok: '○ 複素数平面上の座標 (実部, 虚部) の象限を必ず確認して偏角 θ を決める。' }
-      ],
-      apply: [
-        { title: '応用：1の6乗根（正六角形）', desc: 'r = 1, θ = 60°, n = 6 にすると 6 回目でちょうど実軸の 1 へ戻る。', action: '盤面へ反映 (正六角形)', params: { r: 1, deg: 60, n: 6 } }
-      ]
+  R.registerQuiz('cubic', [
+    {
+      cat: '高数II',
+      q: '3次関数 f(x) = ax^{3} + bx + c が[[極値]]をもつための、[[導関数]] f′(x) の[[判別式]] D の条件は？',
+      choices: ['D ≥ 0', 'D > 0', 'D = 0', 'D < 0'],
+      ans: 1,
+      exp: 'D = 0（重解）では f′(x) の符号が変わらず極値にならないため、必ず厳密な D > 0 が必要。',
+      payload: { moduleId: 'cubic', params: { a: 1, b: -3, c: 0 } }
     }
-  });
+  ]);
+  R.registerQuiz('trig_circle', [
+    {
+      cat: '高数II',
+      q: 'y = A sin(ωx + φ) の周期 T を表す式は？（ω > 0）',
+      choices: ['\frac{π}{ω}', '\frac{2π}{ω}', '2πω', '\frac{ω}{2π}'],
+      ans: 1,
+      exp: '角速度 ω が大きいほど波は細かくなり、1周期は T = \frac{2π}{ω} で縮む。',
+      payload: { moduleId: 'trig_circle', params: { A: 1.5, w: 2, phi: 0 } }
+    }
+  ]);
+  R.registerQuiz('circle_line', [
+    {
+      cat: '高数II',
+      q: '半径 r の円と直線が「接する」ための、中心と直線の距離 d の条件は？',
+      choices: ['d < r', 'd = r', 'd > r', 'd = 2r'],
+      ans: 1,
+      exp: '中心から直線へ下ろした垂線の長さ d が半径 r と一致するとき、交点が1点（接点）になる。',
+      payload: { moduleId: 'circle_line', params: { r: 2, m: 1, k: 2.83 } }
+    }
+  ]);
+  R.registerQuiz('exp_log', [
+    {
+      cat: '高数II',
+      q: '指数関数 y = a^{x} と対数関数 y = \log_{a} x のグラフは、どの直線に関して対称か？',
+      choices: ['x 軸', 'y 軸', '直線 y = x', '直線 y = −x'],
+      ans: 2,
+      exp: 'x と y を入れ替えた[[逆関数]]の関係にあるため、グラフは必ず直線 y = x に関して線対称になる。',
+      payload: { moduleId: 'exp_log', params: { a: 2, shift: 0 } }
+    }
+  ]);
+  R.registerQuiz('integral_area', [
+    {
+      cat: '高数II',
+      q: '放物線 y = ax^{2} と直線が2点 α, β で交わるとき、囲まれる面積 S の[[1/6公式]]は？',
+      choices: ['\frac{|a|}{6}(β-α)^{2}', '\frac{|a|}{6}(β-α)^{3}', '\frac{|a|}{3}(β-α)^{3}', '\frac{|a|}{2}(β-α)^{2}'],
+      ans: 1,
+      exp: '交点差の3乗に比例し S = \frac{|a|}{6}(β-α)^{3} となる。',
+      payload: { moduleId: 'integral_area', params: { a: 1, m: 0.5, k: 1.5 } }
+    }
+  ]);
+  R.registerQuiz('sequence_rec', [
+    {
+      cat: '高数B',
+      q: '隣接2項間漸化式 a_{n+1} = p a_{n} + q が一定の値へ収束する（|p| < 1）とき、極限値はどこに一致するか？',
+      choices: ['初項 a_{1}', '切片 q', '[[特性方程式]] α = pα + q の解', '傾き p'],
+      ans: 2,
+      exp: 'クモの巣図法で階段が y = px + q と y = x の交点（不動点 α）へ吸い込まれる。',
+      payload: { moduleId: 'sequence_rec', params: { p: 0.6, q: 1.2, a1: 0.2 } }
+    }
+  ]);
 
-  R.registerDoc('normal_dist', {
-    guide: {
-      pattern: '正規分布 N(μ, σ^{2}) に従う確率変数 X を[[標準化]]し、境界値 x 以下の確率 P(X ≤ x) を求めよ。',
-      triggers: [
-        { label: '標準正規 +1σ (84.1%)', params: { mu: 0, sig: 1, x: 1 } },
-        { label: '標準正規 +2σ (97.7%)', params: { mu: 0, sig: 1, x: 2 } },
-        { label: '中央 Z=0 (50.0%)', params: { mu: 0, sig: 1, x: 0 } },
-        { label: 'ばらつき小 (σ=0.6)', params: { mu: 0.5, sig: 0.6, x: 1.1 } }
-      ],
-      steps: [
-        '分布の中心が平均 μ、裾の広がりが[[標準偏差]] σ（変曲点が μ ± σ の位置）。',
-        'Z = \\frac{X − μ}{σ} と[[標準化]]することで、どんな平均・ばらつきの問題も標準正規分布 N(0, 1) へ変換できる。',
-        '±1σ に約 68.3%、±2σ に約 95.4%（片側 2.3%）、±3σ に約 99.7% が収まる。'
-      ]
-    },
-    lesson: {
-      basics: [
-        { sym: '[[標準化]] Z', text: 'Z = \\frac{X − μ}{σ}。「平均から標準偏差いくつ分離れているか」を表す共通ものさし。' },
-        { sym: '[[標準偏差]] σ', text: 'σ が小さいほど山は鋭く高くなり、σ が大きいほど平たく横に広がる（全面積は常に 1）。' }
-      ],
-      essence: '正規分布の曲線の下の全面積は常に 1（100%）です。平均 μ を引いて中心を 0 に合わせ、σ で割って横幅を 1 に揃える操作が「標準化」です。',
-      proof: {
-        title: '図解証明：標準化 Z = (X − μ)/σ の平行移動と伸縮',
-        svg: '<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg">' +
-          '<line x1="16" y1="108" x2="304" y2="108" stroke="#808B99" stroke-width="1"/>' +
-          '<g data-hl="raw">' +
-          '<path d="M 104 108 C 148 106, 166 46, 200 46 C 234 46, 252 106, 296 108" fill="rgba(11,122,158,0.14)" stroke="#0B7A9E" stroke-width="1.8"/>' +
-          '<line x1="200" y1="46" x2="200" y2="108" stroke="#0B7A9E" stroke-dasharray="3 2"/>' +
-          '<text x="200" y="122" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">μ</text>' +
-          '</g>' +
-          '<g data-hl="std">' +
-          '<path d="M 48 108 C 82 106, 94 26, 118 26 C 142 26, 154 106, 188 108" fill="rgba(214,69,39,0.16)" stroke="#D64527" stroke-width="2.2"/>' +
-          '<line x1="118" y1="26" x2="118" y2="108" stroke="#D64527" stroke-dasharray="3 2"/>' +
-          '<text x="118" y="122" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">Z = 0</text>' +
-          '</g>' +
-          '<g data-hl="arrow">' +
-          '<line x1="196" y1="36" x2="128" y2="36" stroke="#B87B18" stroke-width="1.8"/>' +
-          '<text x="162" y="28" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">−μ, ÷σ</text>' +
-          '</g>' +
-          '</svg>',
-        steps: [
-          { label: '1. 平均 μ を引く', hl: ['raw', 'arrow'], math: 'E(X - μ) = μ - μ = 0', note: '中心を 0 へ平行移動しても、データのばらつき σ は変わらない。' },
-          { label: '2. 標準偏差 σ で割る', hl: ['arrow', 'std'], math: 'V\\left(\\frac{X-μ}{σ}\\right) = \\frac{σ^{2}}{σ^{2}} = 1', note: '横幅を 1/σ 倍に縮めると分散が 1 になり、標準正規分布 N(0, 1) に一致する。' },
-          { label: '3. 面積は不変', hl: ['std'], math: 'P(X \\le x) = P\\left(Z \\le \\frac{x-μ}{σ}\\right)', note: '横を縮めたぶん縦が σ 倍に伸びるため、確率面積は完全に保存される。' }
-        ]
-      },
-      pitfalls: [
-        { ng: '× N(μ, σ²) の第2引数を「標準偏差 σ」だと思ってそのまま割ってしまう', ok: '○ N(μ, σ²) の第2引数は「分散 σ²」。標準化で割るのは必ずルートをとった σ。' }
-      ],
-      apply: [
-        { title: '応用：偏差値 60 はちょうど +1σ（上位 15.9%）', desc: 'μ=0, σ=1, x=1 にすると累積 84.1%（上位 15.9%）が確認できる。', action: '盤面へ反映 (+1σ)', params: { mu: 0, sig: 1, x: 1 } }
-      ]
-    }
-  });
 })(window);
