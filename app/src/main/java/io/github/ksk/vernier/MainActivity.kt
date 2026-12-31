@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
             .build()
 
         val prefs = getSharedPreferences("vernier_meta", MODE_PRIVATE)
-        val cacheEpoch = 1
+        val cacheEpoch = 2
         if (prefs.getInt("cache_epoch", 0) < cacheEpoch) {
             webView.clearCache(true)
             prefs.edit().putInt("cache_epoch", cacheEpoch).apply()

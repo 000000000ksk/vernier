@@ -18,11 +18,11 @@
     --grid-minor: rgba(27, 30, 35, 0.055);
     --grid-major: rgba(27, 30, 35, 0.13);
     --accent-vermilion: #D64527;
-    --accent-vermilion-soft: rgba(214, 69, 39, 0.13);
+    --accent-vermilion-soft: rgba(214, 69, 39, 0.14);
     --accent-cyan: #0B7A9E;
-    --accent-cyan-soft: rgba(11, 122, 158, 0.13);
+    --accent-cyan-soft: rgba(11, 122, 158, 0.14);
     --accent-amber: #B87B18;
-    --accent-amber-soft: rgba(184, 123, 24, 0.14);
+    --accent-amber-soft: rgba(184, 123, 24, 0.15);
     --chip-bg: #E4E0D5;
     --chip-active-bg: #1B1E23;
     --chip-active-ink: #F4F2EC;
@@ -247,7 +247,7 @@
   .stage-pane {
     position: relative;
     flex: 0 0 54%;
-    min-height: 220px;
+    min-height: 230px;
     background: var(--bg-stage);
     border-bottom: 1px solid var(--line-strong);
     overflow: hidden;
@@ -259,7 +259,10 @@
     display: block;
     width: 100%;
     height: 100%;
-    cursor: crosshair;
+    cursor: grab;
+  }
+  #benchCanvas.is-dragging {
+    cursor: grabbing;
   }
 
   /* Formula Overlay */
@@ -373,7 +376,7 @@
     color: #FFFFFF;
   }
 
-  /* Stage Bottom Strip (Drag hint + Animation Controls) */
+  /* Stage Footer (Hint + Sim Controls + 2D/3D/FIT View Switch) */
   .stage-footer {
     position: absolute;
     left: 10px;
@@ -382,46 +385,91 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     pointer-events: none;
     z-index: 2;
   }
 
   .drag-hint {
-    padding: 3px 7px;
-    border-radius: 2px;
+    padding: 4px 8px;
+    border-radius: 3px;
     background: var(--bg-elevated);
     border: 1px solid var(--line);
     color: var(--ink-muted);
     font-family: var(--font-mono);
     font-size: 10.5px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stage-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+    flex-shrink: 0;
   }
 
   .sim-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
-    pointer-events: auto;
+    gap: 4px;
   }
 
   .sim-controls.is-hidden {
     display: none;
   }
 
+  .view-switch {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .view-btn {
+    height: 32px;
+    padding: 0 9px;
+    border: none;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .view-btn:last-child {
+    border-right: none;
+  }
+  .view-btn.is-active {
+    background: var(--chip-active-bg);
+    color: var(--chip-active-ink);
+  }
+
   .sim-btn {
     height: 32px;
-    padding: 0 10px;
+    padding: 0 9px;
     border-radius: 3px;
     border: 1px solid var(--line-strong);
     background: var(--bg-elevated);
     color: var(--ink);
     font-family: var(--font-mono);
     font-size: 11px;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: var(--shadow-subtle);
   }
   .sim-btn svg {
     width: 13px;
@@ -437,7 +485,6 @@
     background: var(--bg-panel);
   }
 
-  /* Mobile Pane Tabs */
   .pane-tabs {
     flex: 0 0 auto;
     display: flex;
@@ -621,7 +668,7 @@
   }
 
   .step-btn {
-    flex: 0 0 38px;
+    flex: 0 0 40px;
     height: 48px;
     border: 1px solid var(--line-strong);
     border-radius: 4px;
@@ -651,6 +698,10 @@
     touch-action: none;
     user-select: none;
     overflow: hidden;
+  }
+
+  .vernier-track.is-fine {
+    border-color: var(--accent-cyan);
   }
 
   .vernier-scale-svg {
@@ -695,7 +746,7 @@
     position: absolute;
     top: 3px;
     bottom: 3px;
-    width: 16px;
+    width: 18px;
     transform: translateX(-50%);
     background: var(--knob-bg);
     border-radius: 2px;
@@ -724,13 +775,20 @@
   .vernier-limits {
     display: flex;
     justify-content: space-between;
+    gap: 8px;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: 10.5px;
     color: var(--ink-muted);
   }
 
-  /* Quick Triggers inside Dial tab too for 1-tap access */
+  .vernier-limits #limSnapHint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Quick Triggers */
   .trigger-row {
     display: flex;
     flex-wrap: wrap;
@@ -901,15 +959,22 @@
     <div class="critical-badge" id="criticalBadge">READY</div>
     <div class="stage-footer">
       <div class="drag-hint" id="dragHint"></div>
-      <div class="sim-controls is-hidden" id="simControls">
-        <button type="button" id="btnPlayPause" class="sim-btn">
-          <svg id="icoPlayPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
-          <span id="lblPlayPause">PAUSE</span>
-        </button>
-        <button type="button" id="btnRewind" class="sim-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="11 17 6 12 11 7"/><line x1="18" y1="7" x2="18" y2="17"/></svg>
-          <span>t=0</span>
-        </button>
+      <div class="stage-right-tools">
+        <div class="sim-controls is-hidden" id="simControls">
+          <button type="button" id="btnPlayPause" class="sim-btn">
+            <svg id="icoPlayPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+            <span id="lblPlayPause">PAUSE</span>
+          </button>
+          <button type="button" id="btnRewind" class="sim-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="11 17 6 12 11 7"/><line x1="18" y1="7" x2="18" y2="17"/></svg>
+            <span>t=0</span>
+          </button>
+        </div>
+        <div class="view-switch" role="group" aria-label="視点切替">
+          <button type="button" class="view-btn is-active" id="btnView2D">2D</button>
+          <button type="button" class="view-btn" id="btnView3D">3D</button>
+          <button type="button" class="view-btn" id="btnViewFit">FIT</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1036,12 +1101,116 @@
   }
 
   /* =========================================================
+     Unified 3D/2D Projection Stage Engine (VernierSpace3D)
+  ========================================================= */
+  const cam = {
+    mode: '2d',       // '2d' | '3d'
+    yaw: 0,           // rad around Y
+    pitch: 0,         // rad around X
+    zoom: 1.0,
+    panX: 0,
+    panY: 0,
+    tween: null
+  };
+
+  function makeProjector(W, H, baseScale, originXRatio, originYRatio) {
+    const ox = W * originXRatio + cam.panX;
+    const oy = H * originYRatio + cam.panY;
+    const sc = baseScale * cam.zoom;
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const is3D = cam.mode === '3d' || Math.abs(cam.yaw) > 0.005 || Math.abs(cam.pitch) > 0.005;
+
+    function project(x, y, z) {
+      const zz = z || 0;
+      if (!is3D) {
+        return { x: ox + x * sc, y: oy - y * sc, depth: zz };
+      }
+      // Rotate Y (yaw), then X (pitch)
+      const x1 = x * cy + zz * sy;
+      const z1 = -x * sy + zz * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      // Gentle perspective foreshortening
+      const pFactor = 1 / (1 - Math.max(-6, Math.min(6, z2)) * 0.042);
+      return {
+        x: ox + x1 * sc * pFactor,
+        y: oy - y2 * sc * pFactor,
+        depth: z2,
+        scale: sc * pFactor
+      };
+    }
+
+    function unproject2D(sx, sy) {
+      return {
+        x: (sx - ox) / sc,
+        y: (oy - sy) / sc
+      };
+    }
+
+    return { ox: ox, oy: oy, sc: sc, is3D: is3D, project: project, unproject2D: unproject2D };
+  }
+
+  function animateCamera(target) {
+    cam.tween = {
+      start: performance.now(),
+      duration: 340,
+      from: { yaw: cam.yaw, pitch: cam.pitch, zoom: cam.zoom, panX: cam.panX, panY: cam.panY },
+      to: {
+        yaw: target.yaw !== undefined ? target.yaw : cam.yaw,
+        pitch: target.pitch !== undefined ? target.pitch : cam.pitch,
+        zoom: target.zoom !== undefined ? target.zoom : cam.zoom,
+        panX: target.panX !== undefined ? target.panX : cam.panX,
+        panY: target.panY !== undefined ? target.panY : cam.panY
+      }
+    };
+  }
+
+  function drawSpaceAxes3D(ctx, proj, rangeX, rangeY, rangeZ, labels, pal) {
+    ctx.save();
+    // Base XZ plane subtle grid in 3D
+    ctx.strokeStyle = pal.gridMinor;
+    ctx.lineWidth = 1;
+    const step = 1;
+    for (let i = -rangeX; i <= rangeX; i += step) {
+      const a = proj.project(i, 0, -rangeZ);
+      const b = proj.project(i, 0, rangeZ);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (let k = -rangeZ; k <= rangeZ; k += step) {
+      const a = proj.project(-rangeX, 0, k);
+      const b = proj.project(rangeX, 0, k);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
+    // X, Y, Z axes
+    const drawAxis = function (p1, p2, lbl, color) {
+      const a = proj.project(p1[0], p1[1], p1[2]);
+      const b = proj.project(p2[0], p2[1], p2[2]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.font = '700 11px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, b.x + (b.x - a.x > 0 ? 10 : -10), b.y + (b.y - a.y > 0 ? 10 : -10));
+    };
+
+    drawAxis([-rangeX, 0, 0], [rangeX, 0, 0], labels.x || 'x', pal.inkSoft);
+    drawAxis([0, -rangeY, 0], [0, rangeY, 0], labels.y || 'y', pal.inkSoft);
+    drawAxis([0, 0, -rangeZ], [0, 0, rangeZ], labels.z || 'z', pal.amber);
+    ctx.restore();
+  }
+
+  /* =========================================================
      Theme & Canvas Color Palette Helper
   ========================================================= */
   function getPalette() {
     const cs = getComputedStyle(document.documentElement);
     return {
       bg: cs.getPropertyValue('--bg-stage').trim(),
+      bgElevated: cs.getPropertyValue('--bg-elevated').trim(),
       ink: cs.getPropertyValue('--ink').trim(),
       inkSoft: cs.getPropertyValue('--ink-soft').trim(),
       inkMuted: cs.getPropertyValue('--ink-muted').trim(),
@@ -1064,11 +1233,6 @@
     return clean.toFixed(d);
   }
 
-  function signedNum(v, digits) {
-    const s = fmtNum(Math.abs(v), digits);
-    return v < -1e-9 ? '− ' + s : '+ ' + s;
-  }
-
   function hl(key, text, activeKey, colorClass) {
     const cls = ['var-hl', colorClass || '', activeKey === key ? 'is-active' : ''].filter(Boolean).join(' ');
     return '<span class="' + cls + '">' + text + '</span>';
@@ -1079,33 +1243,30 @@
   ========================================================= */
   function drawCartesianGrid(ctx, W, H, ox, oy, scale, pal) {
     ctx.save();
-    // Minor grid (0.5 unit)
     const minorStep = scale * 0.5;
     if (minorStep >= 10) {
       ctx.strokeStyle = pal.gridMinor;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = ox % minorStep; x < W; x += minorStep) {
+      for (let x = ((ox % minorStep) + minorStep) % minorStep; x < W; x += minorStep) {
         ctx.moveTo(x, 0); ctx.lineTo(x, H);
       }
-      for (let y = oy % minorStep; y < H; y += minorStep) {
+      for (let y = ((oy % minorStep) + minorStep) % minorStep; y < H; y += minorStep) {
         ctx.moveTo(0, y); ctx.lineTo(W, y);
       }
       ctx.stroke();
     }
-    // Major grid (1 unit)
     ctx.strokeStyle = pal.gridMajor;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let x = ox % scale; x < W; x += scale) {
+    for (let x = ((ox % scale) + scale) % scale; x < W; x += scale) {
       ctx.moveTo(x, 0); ctx.lineTo(x, H);
     }
-    for (let y = oy % scale; y < H; y += scale) {
+    for (let y = ((oy % scale) + scale) % scale; y < H; y += scale) {
       ctx.moveTo(0, y); ctx.lineTo(W, y);
     }
     ctx.stroke();
 
-    // Axes
     ctx.strokeStyle = pal.inkSoft;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -1113,36 +1274,33 @@
     ctx.moveTo(ox, 0); ctx.lineTo(ox, H);
     ctx.stroke();
 
-    // Unit ticks & numbers
     ctx.fillStyle = pal.inkMuted;
     ctx.font = '10px ui-monospace, Menlo, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     const minUnitX = Math.floor(-ox / scale);
     const maxUnitX = Math.ceil((W - ox) / scale);
+    const stepX = scale < 26 ? 2 : 1;
     for (let u = minUnitX; u <= maxUnitX; u++) {
-      if (u === 0) continue;
+      if (u === 0 || u % stepX !== 0) continue;
       const px = ox + u * scale;
       ctx.beginPath();
       ctx.moveTo(px, oy - 3); ctx.lineTo(px, oy + 3);
       ctx.stroke();
-      if (scale >= 28 || u % 2 === 0) {
-        ctx.fillText(String(u), px, oy + 5);
-      }
+      ctx.fillText(String(u), px, oy + 5);
     }
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     const minUnitY = Math.floor(-(H - oy) / scale);
     const maxUnitY = Math.ceil(oy / scale);
+    const stepY = scale < 26 ? 2 : 1;
     for (let u = minUnitY; u <= maxUnitY; u++) {
-      if (u === 0) continue;
+      if (u === 0 || u % stepY !== 0) continue;
       const py = oy - u * scale;
       ctx.beginPath();
       ctx.moveTo(ox - 3, py); ctx.lineTo(ox + 3, py);
       ctx.stroke();
-      if (scale >= 28 || u % 2 === 0) {
-        ctx.fillText(String(u), ox - 6, py);
-      }
+      ctx.fillText(String(u), ox - 6, py);
     }
     ctx.restore();
   }
@@ -1150,16 +1308,16 @@
   function drawHandle(ctx, x, y, color, label, pal) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.arc(x, y, 13, 0, Math.PI * 2);
     ctx.fillStyle = color;
-    ctx.globalAlpha = 0.18;
+    ctx.globalAlpha = 0.16;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.beginPath();
-    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
     ctx.fillStyle = pal.bg;
     ctx.fill();
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.3;
     ctx.strokeStyle = color;
     ctx.stroke();
     if (label) {
@@ -1167,7 +1325,7 @@
       ctx.fillStyle = color;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(label, x + 9, y - 6);
+      ctx.fillText(label, x + 10, y - 6);
     }
     ctx.restore();
   }
@@ -1194,8 +1352,32 @@
     ctx.restore();
   }
 
+  function drawDragCrosshair(ctx, x, y, text, pal) {
+    const cy = Math.max(26, y - 42);
+    ctx.save();
+    ctx.strokeStyle = pal.vermilion;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, cy + 12);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = '700 11px ui-monospace, Menlo, monospace';
+    const tw = ctx.measureText(text).width + 14;
+    const bx = Math.max(8, Math.min(canvasW - tw - 8, x - tw / 2));
+    ctx.fillStyle = pal.vermilion;
+    ctx.fillRect(bx, cy - 11, tw, 22);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + tw / 2, cy);
+    ctx.restore();
+  }
+
   /* =========================================================
-     CARTRIDGE DEFINITIONS (5 Curated Modules)
+     CARTRIDGE DEFINITIONS (5 Curated Modules with 2D & 3D)
   ========================================================= */
   const CARTRIDGES = [
     /* -------------------------------------------------------
@@ -1206,7 +1388,9 @@
       tag: '高数I',
       title: '2次関数の軸と定義域',
       defaultTheme: 'light',
-      dragHint: '頂点をドラッグ可',
+      default3D: { yaw: -0.62, pitch: 0.36 },
+      dragHint2D: '頂点ドラッグ / 空白で移動 / ピンチ拡大',
+      dragHint3D: 'ドラッグで3D回転（奥行き＝軸a）',
       animated: false,
       params: [
         {
@@ -1245,8 +1429,7 @@
         const f = function (x) { return (x - st.a) * (x - st.a) + st.q; };
         const minX = Math.max(0, Math.min(st.L, st.a));
         const minY = f(minX);
-        const f0 = f(0), fL = f(st.L);
-        const maxY = Math.max(f0, fL);
+        const maxY = Math.max(f(0), f(st.L));
         return (
           '<span class="math-expr">f(x) = (x − ' + hl('a', fmtNum(st.a, 2), activeKey) + ')² ' +
           (st.q < 0 ? '− ' : '+ ') + hl('q', fmtNum(Math.abs(st.q), 1), activeKey, 'c-amber') + '</span>' +
@@ -1254,20 +1437,81 @@
           '<span class="math-expr">MAX=' + fmtNum(maxY, 2) + ' / MIN=' + fmtNum(minY, 2) + '</span>'
         );
       },
-      getViewport: function (W, H) {
-        const scale = Math.min(W / 10, H / 9.5);
-        return { ox: W * 0.36, oy: H * 0.72, scale: Math.max(24, Math.min(64, scale)) };
+      getProj: function (W, H) {
+        const base = Math.max(24, Math.min(62, Math.min(W / 10, H / 9.5)));
+        return makeProjector(W, H, base, 0.36, 0.70);
       },
       draw: function (ctx, st, W, H, pal) {
-        const vp = this.getViewport(W, H);
-        const { ox, oy, scale } = vp;
+        const proj = this.getProj(W, H);
+        const f = function (x, aVal) { return (x - aVal) * (x - aVal) + st.q; };
+
+        if (proj.is3D) {
+          // 3D: z-axis = axis parameter a (centered around a = 2)
+          const zOfA = function (av) { return (av - 2.0) * 0.75; };
+          drawSpaceAxes3D(ctx, proj, 5, 4, 3.2, { x: 'x', y: 'f(x)', z: '軸 a' }, pal);
+
+          // Family of parabolas over domain [0, L]
+          ctx.save();
+          for (let av = -1.5; av <= 5.5; av += 0.5) {
+            const z = zOfA(av);
+            ctx.strokeStyle = pal.cyan;
+            ctx.globalAlpha = 0.24;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i <= 28; i++) {
+              const x = (st.L * i) / 28;
+              const y = Math.min(6.5, f(x, av));
+              const pt = proj.project(x, y, z);
+              if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+          }
+          // Longitudinal ribs at x=0, L/2, L
+          [0, st.L / 2, st.L].forEach(function (xFixed) {
+            ctx.strokeStyle = xFixed === st.L / 2 ? pal.amber : pal.inkMuted;
+            ctx.globalAlpha = 0.42;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            for (let av = -1.5; av <= 5.5; av += 0.25) {
+              const pt = proj.project(xFixed, Math.min(6.5, f(xFixed, av)), zOfA(av));
+              if (av === -1.5) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+          });
+
+          // Active slice at current a
+          const zCur = zOfA(st.a);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = pal.vermilion;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i <= 44; i++) {
+            const x = (st.L * i) / 44;
+            const pt = proj.project(x, Math.min(7, f(x, st.a)), zCur);
+            if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+
+          // MIN & MAX dots on active 3D slice
+          const minX = Math.max(0, Math.min(st.L, st.a));
+          const pMin = proj.project(minX, f(minX, st.a), zCur);
+          ctx.fillStyle = pal.cyan;
+          ctx.beginPath(); ctx.arc(pMin.x, pMin.y, 5.5, 0, Math.PI * 2); ctx.fill();
+
+          const maxX = f(0, st.a) >= f(st.L, st.a) ? 0 : st.L;
+          const pMax = proj.project(maxX, f(maxX, st.a), zCur);
+          ctx.fillStyle = pal.vermilion;
+          ctx.beginPath(); ctx.arc(pMax.x, pMax.y, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        // 2D Mode
+        const ox = proj.ox, oy = proj.oy, scale = proj.sc;
         const toX = function (x) { return ox + x * scale; };
         const toY = function (y) { return oy - y * scale; };
-        const f = function (x) { return (x - st.a) * (x - st.a) + st.q; };
-
         drawCartesianGrid(ctx, W, H, ox, oy, scale, pal);
 
-        // Domain band [0, L]
         ctx.save();
         ctx.fillStyle = pal.cyanSoft;
         ctx.fillRect(toX(0), 0, st.L * scale, H);
@@ -1279,7 +1523,6 @@
         ctx.moveTo(toX(st.L), 0); ctx.lineTo(toX(st.L), H);
         ctx.stroke();
 
-        // Midpoint x = L/2 reference
         ctx.strokeStyle = pal.amber;
         ctx.globalAlpha = 0.55;
         ctx.beginPath();
@@ -1287,7 +1530,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Axis of symmetry x = a
         ctx.save();
         ctx.strokeStyle = pal.vermilion;
         ctx.lineWidth = 1.3;
@@ -1297,44 +1539,36 @@
         ctx.stroke();
         ctx.restore();
 
-        // Full parabola (dashed muted)
         ctx.save();
         ctx.strokeStyle = pal.inkMuted;
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        const xMin = -ox / scale - 0.5;
-        const xMax = (W - ox) / scale + 0.5;
         for (let px = 0; px <= W; px += 3) {
           const x = (px - ox) / scale;
-          const y = f(x);
-          const py = toY(y);
+          const py = toY(f(x, st.a));
           if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
         ctx.restore();
 
-        // Active parabola inside [0, L]
         ctx.save();
         ctx.strokeStyle = pal.ink;
         ctx.lineWidth = 3;
         ctx.beginPath();
-        const steps = 80;
-        for (let i = 0; i <= steps; i++) {
-          const x = (st.L * i) / steps;
-          const px = toX(x), py = toY(f(x));
+        for (let i = 0; i <= 80; i++) {
+          const x = (st.L * i) / 80;
+          const px = toX(x), py = toY(f(x, st.a));
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
         ctx.restore();
 
-        // Min & Max points
         const minX = Math.max(0, Math.min(st.L, st.a));
-        const minY = f(minX);
-        const f0 = f(0), fL = f(st.L);
+        const minY = f(minX, st.a);
+        const f0 = f(0, st.a), fL = f(st.L, st.a);
         const tieMax = Math.abs(f0 - fL) < 0.06;
 
-        // Draw MIN marker
         ctx.save();
         ctx.beginPath();
         ctx.arc(toX(minX), toY(minY), 6, 0, Math.PI * 2);
@@ -1344,7 +1578,6 @@
         ctx.fillStyle = pal.cyan;
         ctx.fillText('MIN', toX(minX) + 8, toY(minY) + 14);
 
-        // Draw MAX marker(s)
         const drawMaxPt = function (x, y) {
           ctx.beginPath();
           ctx.arc(toX(x), toY(y), 6.5, 0, Math.PI * 2);
@@ -1352,17 +1585,11 @@
           ctx.fill();
           ctx.fillText('MAX', toX(x) + 8, toY(y) - 6);
         };
-        if (tieMax) {
-          drawMaxPt(0, f0);
-          drawMaxPt(st.L, fL);
-        } else if (f0 > fL) {
-          drawMaxPt(0, f0);
-        } else {
-          drawMaxPt(st.L, fL);
-        }
+        if (tieMax) { drawMaxPt(0, f0); drawMaxPt(st.L, fL); }
+        else if (f0 > fL) drawMaxPt(0, f0);
+        else drawMaxPt(st.L, fL);
         ctx.restore();
 
-        // Draggable vertex handle
         drawHandle(ctx, toX(st.a), toY(st.q), pal.vermilion, '', pal);
         ctx.save();
         ctx.font = '600 11px ui-monospace, Menlo, monospace';
@@ -1372,20 +1599,22 @@
         ctx.restore();
       },
       hitTest: function (mx, my, st, W, H) {
-        const { ox, oy, scale } = this.getViewport(W, H);
-        const vx = ox + st.a * scale;
-        const vy = oy - st.q * scale;
-        if (Math.hypot(mx - vx, my - vy) < 28) return 'vertex';
+        const proj = this.getProj(W, H);
+        if (proj.is3D) return null;
+        const p = proj.project(st.a, st.q, 0);
+        if (Math.hypot(mx - p.x, my - p.y) < 36) return 'vertex';
         return null;
       },
       onDrag: function (handle, mx, my, st, W, H) {
         if (handle !== 'vertex') return {};
-        const { ox, oy, scale } = this.getViewport(W, H);
+        const proj = this.getProj(W, H);
+        const w = proj.unproject2D(mx, my);
         return {
-          a: Math.max(-2, Math.min(6, (mx - ox) / scale)),
-          q: Math.max(-3, Math.min(3, (oy - my) / scale))
+          a: Math.max(-2, Math.min(6, w.x)),
+          q: Math.max(-3, Math.min(3, w.y))
         };
       },
+      dragLabel: function (st) { return 'a=' + fmtNum(st.a, 2) + ', q=' + fmtNum(st.q, 1); },
       guide: {
         pattern: '定義域 [0, L] における 2次関数 f(x)=(x−a)²+q の最大・最小を軸 a で場合分けせよ。',
         triggers: [
@@ -1400,7 +1629,7 @@
           '最大値は軸が定義域の中央 L/2 より「左・ちょうど・右」の3通り。',
           '両方を同時に問う場合は境界 0, L/2, L で4〜5区間へ整理する。'
         ],
-        intuition: '下に凸の放物線では「軸に最も近い点が最小」「軸から最も遠い端点が最大」。中央線 x = L/2 を軸が跨ぐ瞬間、左右の端点が主役交代する。'
+        intuition: '下に凸の放物線では「軸に最も近い点が最小」「軸から最も遠い端点が最大」。3Dに倒すと、軸 a の変化が曲面をスライスしていく断面として一望できる。'
       }
     },
 
@@ -1412,7 +1641,9 @@
       tag: '高数II',
       title: '3次関数の極値条件',
       defaultTheme: 'light',
-      dragHint: '接点をドラッグ可',
+      default3D: { yaw: -0.58, pitch: 0.34 },
+      dragHint2D: '接点ドラッグ / 空白で移動 / ピンチ拡大',
+      dragHint3D: 'ドラッグで3D回転（奥行き＝係数a）',
       animated: false,
       params: [
         {
@@ -1456,20 +1687,72 @@
           '<span class="math-expr">f\'(' + hl('x0', fmtNum(st.x0, 2), activeKey, 'c-cyan') + ') = ' + fmtNum(slope, 2) + '</span>'
         );
       },
-      getViewport: function (W, H) {
-        const scale = Math.min(W / 8.5, H / 9.0);
-        return { ox: W * 0.5, oy: H * 0.52, scale: Math.max(26, Math.min(64, scale)) };
+      getProj: function (W, H) {
+        const base = Math.max(26, Math.min(62, Math.min(W / 8.5, H / 9.0)));
+        return makeProjector(W, H, base, 0.5, 0.52);
       },
       draw: function (ctx, st, W, H, pal) {
-        const { ox, oy, scale } = this.getViewport(W, H);
+        const proj = this.getProj(W, H);
+        const f = function (x, aVal) { return x * x * x - 3 * aVal * x + st.b; };
+        const df = function (x) { return 3 * (x * x - st.a); };
+
+        if (proj.is3D) {
+          drawSpaceAxes3D(ctx, proj, 3.2, 3.5, 3.0, { x: 'x', y: 'f(x)', z: '係数 a' }, pal);
+          ctx.save();
+          // Cubic family surface across a in [-1.5, 3.0]
+          for (let av = -1.5; av <= 3.0; av += 0.45) {
+            ctx.strokeStyle = av >= 0 ? pal.cyan : pal.inkMuted;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i <= 40; i++) {
+              const x = -2.2 + (4.4 * i) / 40;
+              const y = Math.max(-4, Math.min(4, f(x, av) * 0.55));
+              const pt = proj.project(x, y, av);
+              if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+          }
+          // Bifurcation curve of extrema (x = ±sqrt(a)) for a >= 0
+          ctx.globalAlpha = 0.85;
+          ctx.strokeStyle = pal.amber;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([4, 3]);
+          [-1, 1].forEach(function (sgn) {
+            ctx.beginPath();
+            for (let i = 0; i <= 24; i++) {
+              const av = (3.0 * i) / 24;
+              const ex = sgn * Math.sqrt(av);
+              const pt = proj.project(ex, Math.max(-4, Math.min(4, f(ex, av) * 0.55)), av);
+              if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+
+          // Current slice at st.a
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = pal.vermilion;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i <= 50; i++) {
+            const x = -2.2 + (4.4 * i) / 50;
+            const y = Math.max(-4.5, Math.min(4.5, f(x, st.a) * 0.55));
+            const pt = proj.project(x, y, st.a);
+            if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        // 2D Mode
+        const ox = proj.ox, oy = proj.oy, scale = proj.sc;
         const toX = function (x) { return ox + x * scale; };
         const toY = function (y) { return oy - y * scale; };
-        const f = function (x) { return x * x * x - 3 * st.a * x + st.b; };
-        const df = function (x) { return 3 * (x * x - st.a); };
 
         drawCartesianGrid(ctx, W, H, ox, oy, scale, pal);
 
-        // Derivative f'(x) (scaled lightly to show zero crossings)
         ctx.save();
         ctx.strokeStyle = pal.amber;
         ctx.globalAlpha = 0.45;
@@ -1484,11 +1767,10 @@
         ctx.stroke();
         ctx.restore();
 
-        // Extrema guide lines if a > 0
         if (st.a > 0.02) {
           const r = Math.sqrt(st.a);
           [-r, r].forEach(function (ex) {
-            const ey = f(ex);
+            const ey = f(ex, st.a);
             ctx.save();
             ctx.strokeStyle = pal.vermilion;
             ctx.globalAlpha = 0.5;
@@ -1517,21 +1799,19 @@
           ctx.restore();
         }
 
-        // Main cubic curve
         ctx.save();
         ctx.strokeStyle = pal.ink;
         ctx.lineWidth = 2.8;
         ctx.beginPath();
         for (let px = 0; px <= W; px += 2) {
           const x = (px - ox) / scale;
-          const py = toY(f(x));
+          const py = toY(f(x, st.a));
           if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
         ctx.restore();
 
-        // Tangent line at x0
-        const y0 = f(st.x0);
+        const y0 = f(st.x0, st.a);
         const m = df(st.x0);
         ctx.save();
         ctx.strokeStyle = pal.cyan;
@@ -1544,24 +1824,27 @@
 
         drawHandle(ctx, toX(st.x0), toY(y0), pal.cyan, 'x₀=' + fmtNum(st.x0, 2), pal);
 
-        // Legend for derivative
         ctx.save();
         ctx.font = '10.5px ui-monospace, Menlo, monospace';
         ctx.fillStyle = pal.amber;
-        ctx.fillText('--- 導関数 f\'(x) (×0.45)', 12, H - 36);
+        ctx.fillText('--- 導関数 f\'(x) (×0.45)', 12, H - 46);
         ctx.restore();
       },
       hitTest: function (mx, my, st, W, H) {
-        const { ox, oy, scale } = this.getViewport(W, H);
+        const proj = this.getProj(W, H);
+        if (proj.is3D) return null;
         const y0 = st.x0 * st.x0 * st.x0 - 3 * st.a * st.x0 + st.b;
-        if (Math.hypot(mx - (ox + st.x0 * scale), my - (oy - y0 * scale)) < 30) return 'tangent';
+        const p = proj.project(st.x0, y0, 0);
+        if (Math.hypot(mx - p.x, my - p.y) < 36) return 'tangent';
         return null;
       },
       onDrag: function (handle, mx, my, st, W, H) {
         if (handle !== 'tangent') return {};
-        const { ox, scale } = this.getViewport(W, H);
-        return { x0: Math.max(-2.5, Math.min(2.5, (mx - ox) / scale)) };
+        const proj = this.getProj(W, H);
+        const w = proj.unproject2D(mx, my);
+        return { x0: Math.max(-2.5, Math.min(2.5, w.x)) };
       },
+      dragLabel: function (st) { return 'x₀=' + fmtNum(st.x0, 2); },
       guide: {
         pattern: '3次関数 f(x) = x³ − 3ax + b が極値をもつ定数 a の範囲を求めよ。',
         triggers: [
@@ -1576,7 +1859,7 @@
           '2次方程式 f\'(x) = 0 が異なる2実数解をもつ条件 D > 0 を立てる。',
           'D = 0（a = 0）は重解で符号が変わらないため極値にならない点に注意。'
         ],
-        intuition: '破線の放物線 f\'(x) が x 軸を2回貫くあいだだけ極大・極小が生まれる。a → 0 で2つの極値が近づき、a = 0 で1つの水平変曲点へ潰れる。'
+        intuition: '3Dに傾けると、琥珀の破線に沿って a = 0 から極大・極小の尾根が二股に分岐していく構造が一目でわかる。'
       }
     },
 
@@ -1588,7 +1871,9 @@
       tag: '高物・光学',
       title: '薄肉レンズ写像',
       defaultTheme: 'dark',
-      dragHint: '物体先端をドラッグ可',
+      default3D: { yaw: -0.52, pitch: 0.28 },
+      dragHint2D: '物体先端ドラッグ / 空白で移動 / ピンチ拡大',
+      dragHint3D: 'ドラッグで3D光学ベンチを回転',
       animated: false,
       params: [
         {
@@ -1632,138 +1917,201 @@
           '<span class="math-expr">m = ' + (isInf ? '∞' : fmtNum(m, 2)) + '</span>'
         );
       },
-      getViewport: function (W, H) {
-        const scale = Math.min(W / 540, H / 260);
-        return { cx: W * 0.5, cy: H * 0.54, scale: Math.max(0.55, Math.min(1.6, scale)) };
+      getProj: function (W, H) {
+        const base = Math.max(26, Math.min(68, Math.min(W / 10.5, H / 5.2)));
+        return makeProjector(W, H, base, 0.5, 0.54);
       },
       draw: function (ctx, st, W, H, pal) {
-        const { cx, cy, scale } = this.getViewport(W, H);
-        const toX = function (x) { return cx + x * scale; };
-        const toY = function (y) { return cy - y * scale; };
+        const proj = this.getProj(W, H);
+        // Scale: 1 world unit = 50 mm
+        const uA = st.a / 50;
+        const uF = st.f / 50;
+        const uH = st.h / 50;
+        const isInf = Math.abs(st.a - st.f) < 0.8;
+        const uB = isInf ? Infinity : (uA * uF) / (uA - uF);
+        const uIH = isInf ? 0 : -uH * (uB / uA);
 
-        // Subtle optical bench grid
+        if (proj.is3D) {
+          drawSpaceAxes3D(ctx, proj, 5.5, 2.6, 2.2, { x: '光軸', y: '高さ', z: '奥行き' }, pal);
+          const lensR = 1.9;
+          ctx.save();
+          // Circular thin lens disc in YZ plane (x = 0)
+          ctx.beginPath();
+          for (let i = 0; i <= 48; i++) {
+            const ang = (Math.PI * 2 * i) / 48;
+            const pt = proj.project(0, lensR * Math.sin(ang), lensR * Math.cos(ang));
+            if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = pal.cyanSoft;
+          ctx.fill();
+          ctx.strokeStyle = pal.cyan;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Focal markers on optical axis
+          [-1, 1].forEach(function (k) {
+            const fp = proj.project(k * uF, 0, 0);
+            ctx.fillStyle = pal.amber;
+            ctx.beginPath(); ctx.arc(fp.x, fp.y, 4, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // 3D Light Cone (4 rim rays from object tip -> lens rim -> image tip)
+          const tipObj = proj.project(-uA, uH, 0);
+          const clampedB = isInf ? 6.0 : Math.max(-5.5, Math.min(5.5, uB));
+          const clampedIH = isInf ? 0 : Math.max(-3.5, Math.min(3.5, uIH));
+          const tipImg = proj.project(clampedB, clampedIH, 0);
+
+          const rimAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+          rimAngles.forEach(function (ang) {
+            const ry = Math.min(lensR * 0.82, uH * 1.05) * Math.sin(ang);
+            const rz = Math.min(lensR * 0.82, uH * 1.05) * Math.cos(ang);
+            const pRim = proj.project(0, ry, rz);
+
+            ctx.strokeStyle = pal.amber;
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(tipObj.x, tipObj.y);
+            ctx.lineTo(pRim.x, pRim.y);
+            ctx.stroke();
+
+            if (isInf) {
+              // Parallel emerging rays
+              const dx = uA, dy = ry - uH, dz = rz;
+              const pFar = proj.project(5.5, ry + (dy / dx - ry / uF) * 5.5, rz + (dz / dx - rz / uF) * 5.5);
+              ctx.strokeStyle = pal.cyan;
+              ctx.beginPath(); ctx.moveTo(pRim.x, pRim.y); ctx.lineTo(pFar.x, pFar.y); ctx.stroke();
+            } else if (uB > 0) {
+              ctx.strokeStyle = pal.cyan;
+              ctx.beginPath(); ctx.moveTo(pRim.x, pRim.y); ctx.lineTo(tipImg.x, tipImg.y); ctx.stroke();
+            } else {
+              // Virtual: diverging forward + dashed backward to virtual image
+              const pFar = proj.project(4.2, ry + (ry - clampedIH) / (0 - clampedB) * 4.2, rz * (1 + 4.2 / Math.abs(clampedB)));
+              ctx.strokeStyle = pal.cyan;
+              ctx.beginPath(); ctx.moveTo(pRim.x, pRim.y); ctx.lineTo(pFar.x, pFar.y); ctx.stroke();
+
+              ctx.setLineDash([4, 4]);
+              ctx.strokeStyle = pal.cyan;
+              ctx.globalAlpha = 0.45;
+              ctx.beginPath(); ctx.moveTo(pRim.x, pRim.y); ctx.lineTo(tipImg.x, tipImg.y); ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          });
+          ctx.globalAlpha = 1;
+
+          // Object & Image 3D arrows
+          const baseObj = proj.project(-uA, 0, 0);
+          drawArrow(ctx, baseObj.x, baseObj.y, tipObj.x, tipObj.y, pal.vermilion, 3, false);
+
+          if (!isInf) {
+            const baseImg = proj.project(clampedB, 0, 0);
+            drawArrow(ctx, baseImg.x, baseImg.y, tipImg.x, tipImg.y, uB > 0 ? pal.ink : pal.cyan, 2.8, uB < 0);
+          }
+          ctx.restore();
+          return;
+        }
+
+        // 2D Mode
+        const cx = proj.ox, cy = proj.oy, sc = proj.sc;
+        const toX = function (u) { return cx + u * sc; };
+        const toY = function (u) { return cy - u * sc; };
+
         ctx.save();
         ctx.strokeStyle = pal.gridMinor;
         ctx.lineWidth = 1;
-        const step = 20 * scale;
+        const step = sc * 0.4;
         ctx.beginPath();
-        for (let x = cx % step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-        for (let y = cy % step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        for (let x = ((cx % step) + step) % step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = ((cy % step) + step) % step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
         ctx.stroke();
 
-        // Optical Axis
         ctx.strokeStyle = pal.inkSoft;
         ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(0, cy); ctx.lineTo(W, cy);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
 
-        // Thin Convex Lens
-        const lensH = Math.min(H * 0.4, 118 * scale);
+        const lensH = Math.min(H * 0.4, 2.35 * sc);
         ctx.fillStyle = pal.cyanSoft;
         ctx.strokeStyle = pal.cyan;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(cx, cy - lensH);
-        ctx.quadraticCurveTo(cx + 14 * scale, cy, cx, cy + lensH);
-        ctx.quadraticCurveTo(cx - 14 * scale, cy, cx, cy - lensH);
+        ctx.quadraticCurveTo(cx + 0.28 * sc, cy, cx, cy + lensH);
+        ctx.quadraticCurveTo(cx - 0.28 * sc, cy, cx, cy - lensH);
         ctx.fill();
         ctx.stroke();
 
-        // Focal points F, 2F
         [-2, -1, 1, 2].forEach(function (k) {
-          const fx = toX(k * st.f);
+          const fx = toX(k * uF);
           ctx.fillStyle = pal.amber;
-          ctx.beginPath();
-          ctx.arc(fx, cy, Math.abs(k) === 1 ? 4 : 2.8, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(fx, cy, Math.abs(k) === 1 ? 4 : 2.8, 0, Math.PI * 2); ctx.fill();
           ctx.font = '600 10.5px ui-monospace, Menlo, monospace';
           ctx.textAlign = 'center';
-          const lbl = k === -2 ? '2F' : k === -1 ? 'F' : k === 1 ? "F'" : "2F'";
-          ctx.fillText(lbl, fx, cy + 16);
+          ctx.fillText(k === -2 ? '2F' : k === -1 ? 'F' : k === 1 ? "F'" : "2F'", fx, cy + 16);
         });
         ctx.restore();
 
-        const ox = -st.a;
-        const oh = st.h;
-        const isInf = Math.abs(st.a - st.f) < 0.8;
-        const b = isInf ? Infinity : (st.a * st.f) / (st.a - st.f);
-        const ih = isInf ? 0 : -oh * (b / st.a);
-
-        // Principal Rays
+        // Principal rays
         ctx.save();
         ctx.lineWidth = 1.5;
-
-        // Ray 1: Parallel to axis -> through F'
+        const farU = (W - cx) / sc + 1;
         ctx.strokeStyle = pal.amber;
         ctx.beginPath();
-        ctx.moveTo(toX(ox), toY(oh));
-        ctx.lineTo(cx, toY(oh));
-        const slope1 = -oh / st.f;
-        const farRight = (W - cx) / scale + 40;
-        ctx.lineTo(toX(farRight), toY(oh + slope1 * farRight));
+        ctx.moveTo(toX(-uA), toY(uH));
+        ctx.lineTo(cx, toY(uH));
+        ctx.lineTo(toX(farU), toY(uH + (-uH / uF) * farU));
         ctx.stroke();
 
-        // Ray 2: Through center (0, 0)
         ctx.strokeStyle = pal.cyan;
         ctx.beginPath();
-        ctx.moveTo(toX(ox), toY(oh));
-        const slope2 = -oh / st.a;
-        ctx.lineTo(toX(farRight), toY(slope2 * farRight));
+        ctx.moveTo(toX(-uA), toY(uH));
+        ctx.lineTo(toX(farU), toY((-uH / uA) * farU));
         ctx.stroke();
 
-        // Virtual backward extensions if a < f
-        if (!isInf && b < 0) {
+        if (!isInf && uB < 0) {
           ctx.setLineDash([5, 4]);
           ctx.strokeStyle = pal.amber;
           ctx.globalAlpha = 0.7;
-          ctx.beginPath();
-          ctx.moveTo(cx, toY(oh));
-          ctx.lineTo(toX(b), toY(ih));
-          ctx.stroke();
-
+          ctx.beginPath(); ctx.moveTo(cx, toY(uH)); ctx.lineTo(toX(uB), toY(uIH)); ctx.stroke();
           ctx.strokeStyle = pal.cyan;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(toX(b), toY(ih));
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(toX(uB), toY(uIH)); ctx.stroke();
           ctx.setLineDash([]);
           ctx.globalAlpha = 1;
         }
         ctx.restore();
 
-        // Object arrow
-        drawArrow(ctx, toX(ox), cy, toX(ox), toY(oh), pal.vermilion, 3, false);
-        drawHandle(ctx, toX(ox), toY(oh), pal.vermilion, '物体', pal);
+        drawArrow(ctx, toX(-uA), cy, toX(-uA), toY(uH), pal.vermilion, 3, false);
+        drawHandle(ctx, toX(-uA), toY(uH), pal.vermilion, '物体', pal);
 
-        // Image arrow
         if (!isInf) {
-          const isReal = b > 0;
-          const clampedIh = Math.max(-220, Math.min(220, ih));
-          drawArrow(ctx, toX(b), cy, toX(b), toY(clampedIh), isReal ? pal.ink : pal.cyan, 2.8, !isReal);
+          const isReal = uB > 0;
+          const cIH = Math.max(-4.5, Math.min(4.5, uIH));
+          drawArrow(ctx, toX(uB), cy, toX(uB), toY(cIH), isReal ? pal.ink : pal.cyan, 2.8, !isReal);
           ctx.save();
           ctx.font = '700 11px ui-monospace, Menlo, monospace';
           ctx.fillStyle = isReal ? pal.ink : pal.cyan;
           ctx.textAlign = 'center';
-          ctx.fillText(isReal ? '実像' : '虚像', toX(b), toY(clampedIh) + (clampedIh >= 0 ? -10 : 16));
+          ctx.fillText(isReal ? '実像' : '虚像', toX(uB), toY(cIH) + (cIH >= 0 ? -10 : 16));
           ctx.restore();
         }
       },
       hitTest: function (mx, my, st, W, H) {
-        const { cx, cy, scale } = this.getViewport(W, H);
-        const px = cx - st.a * scale;
-        const py = cy - st.h * scale;
-        if (Math.hypot(mx - px, my - py) < 32) return 'object';
+        const proj = this.getProj(W, H);
+        if (proj.is3D) return null;
+        const p = proj.project(-st.a / 50, st.h / 50, 0);
+        if (Math.hypot(mx - p.x, my - p.y) < 38) return 'object';
         return null;
       },
       onDrag: function (handle, mx, my, st, W, H) {
         if (handle !== 'object') return {};
-        const { cx, cy, scale } = this.getViewport(W, H);
+        const proj = this.getProj(W, H);
+        const w = proj.unproject2D(mx, my);
         return {
-          a: Math.max(20, Math.min(280, (cx - mx) / scale)),
-          h: Math.max(18, Math.min(75, (cy - my) / scale))
+          a: Math.max(20, Math.min(280, -w.x * 50)),
+          h: Math.max(18, Math.min(75, w.y * 50))
         };
       },
+      dragLabel: function (st) { return 'a=' + fmtNum(st.a, 0) + 'mm, h=' + fmtNum(st.h, 0); },
       guide: {
         pattern: '焦点距離 f の凸レンズ前方の距離 a に物体を置くとき、像の位置 b と倍率 m を求めよ。',
         triggers: [
@@ -1778,7 +2126,7 @@
           'b > 0 ならレンズ後方に倒立実像、b < 0 ならレンズ前方に正立虚像。',
           '倍率 m = |b/a| = |f / (a − f)| で拡大・縮小を読み取る。'
         ],
-        intuition: 'a が f へ近づくほど射出光線の収束角が浅くなり、a = f で完全に平行化して像が無限遠へ飛ぶ。f を跨ぐと光線が広がり、逆延長線上に虚像が現れる。'
+        intuition: '3Dに切り替えると、物体から出た光束が円形レンズを通って円錐状に結像（または発散）する光学ベンチ全体が見渡せる。'
       }
     },
 
@@ -1790,7 +2138,9 @@
       tag: '高物〜大1力学',
       title: '単振動・減衰振動',
       defaultTheme: 'light',
-      dragHint: '時間発展 60fps 再生中',
+      default3D: { yaw: -0.55, pitch: 0.30 },
+      dragHint2D: '60fps 時間発展再生中',
+      dragHint3D: 'ドラッグで3D位相螺旋 (t, x, v/ω₀) を回転',
       animated: true,
       params: [
         {
@@ -1814,22 +2164,28 @@
           snaps: function () { return [{ val: 1.0, label: 'x₀=1' }]; }
         }
       ],
-      evalX: function (st, t) {
+      evalXV: function (st, t) {
         const z = st.zeta, w = st.w0, x0 = st.x0;
-        if (z < 0.001) return x0 * Math.cos(w * t);
+        if (z < 0.001) {
+          return { x: x0 * Math.cos(w * t), v: -x0 * Math.sin(w * t) };
+        }
         if (Math.abs(z - 1.0) < 0.015) {
-          return x0 * (1 + w * t) * Math.exp(-w * t);
+          const e = Math.exp(-w * t);
+          return { x: x0 * (1 + w * t) * e, v: -x0 * w * t * e };
         }
         if (z < 1.0) {
-          const wd = w * Math.sqrt(1 - z * z);
-          return x0 * Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+          const sq = Math.sqrt(1 - z * z);
+          const wd = w * sq;
+          const e = Math.exp(-z * w * t);
+          const x = x0 * e * (Math.cos(wd * t) + (z / sq) * Math.sin(wd * t));
+          const v = -(x0 / sq) * e * Math.sin(wd * t);
+          return { x: x, v: v };
         }
         const r = Math.sqrt(z * z - 1);
-        const l1 = -w * (z - r);
-        const l2 = -w * (z + r);
-        const c1 = (x0 * l2) / (l2 - l1);
-        const c2 = (-x0 * l1) / (l2 - l1);
-        return c1 * Math.exp(l1 * t) + c2 * Math.exp(l2 * t);
+        const l1 = -w * (z - r), l2 = -w * (z + r);
+        const c1 = (x0 * l2) / (l2 - l1), c2 = (-x0 * l1) / (l2 - l1);
+        const e1 = Math.exp(l1 * t), e2 = Math.exp(l2 * t);
+        return { x: c1 * e1 + c2 * e2, v: (c1 * l1 * e1 + c2 * l2 * e2) / w };
       },
       getStatus: function (st) {
         if (st.zeta < 0.015) return { text: '臨界：ζ = 0（エネルギー保存・単振動）', snapped: true };
@@ -1846,61 +2202,95 @@
         );
       },
       draw: function (ctx, st, W, H, pal, tSim) {
+        const tWindow = 6.0;
+        const tCur = tSim % tWindow;
+
+        if (cam.mode === '3d' || Math.abs(cam.yaw) > 0.005 || Math.abs(cam.pitch) > 0.005) {
+          const base = Math.max(26, Math.min(64, Math.min(W / 8.8, H / 5.6)));
+          const proj = makeProjector(W, H, base, 0.5, 0.54);
+          drawSpaceAxes3D(ctx, proj, 3.6, 2.0, 2.0, { x: '時間 t', y: '位置 x', z: '速度 v/ω₀' }, pal);
+
+          ctx.save();
+          // Shadow projection onto x-t wall (z = 0)
+          ctx.strokeStyle = pal.amber;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const tt = (tWindow * i) / 180;
+            const xv = this.evalXV(st, tt);
+            const pt = proj.project(tt - 3.0, xv.x * 1.3, 0);
+            if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 3D Phase Spiral (t, x, v/w0)
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = pal.cyan;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const tt = (tWindow * i) / 200;
+            const xv = this.evalXV(st, tt);
+            const pt = proj.project(tt - 3.0, xv.x * 1.3, xv.v * 1.3);
+            if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+
+          // Live bead
+          const cur = this.evalXV(st, tCur);
+          const pCur = proj.project(tCur - 3.0, cur.x * 1.3, cur.v * 1.3);
+          const pAx = proj.project(tCur - 3.0, 0, 0);
+          ctx.strokeStyle = pal.vermilion;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(pAx.x, pAx.y); ctx.lineTo(pCur.x, pCur.y); ctx.stroke();
+          ctx.fillStyle = pal.vermilion;
+          ctx.beginPath(); ctx.arc(pCur.x, pCur.y, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        // 2D Mode (Spring-Mass + Time Waveform)
         const splitX = Math.min(130, W * 0.25);
         const plotL = splitX + 18;
         const plotR = W - 16;
         const plotW = Math.max(80, plotR - plotL);
-        const cy = H * 0.56;
-        const ampScale = Math.min(H * 0.24, 90);
-        const tWindow = 6.0;
-        const tCur = tSim % tWindow;
-
-        // Left: Mass-Spring-Damper mechanical bench
-        const curX = this.evalX(st, tCur);
+        const cy = H * 0.56 + cam.panY * 0.4;
+        const ampScale = Math.min(H * 0.24, 90) * cam.zoom;
+        const curX = this.evalXV(st, tCur).x;
         const massY = cy - curX * ampScale;
         const anchorX = splitX * 0.52;
         const wallY = cy - ampScale * 1.65;
 
         ctx.save();
-        // Divider
         ctx.strokeStyle = pal.gridMajor;
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(splitX, 44); ctx.lineTo(splitX, H - 30);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(splitX, 44); ctx.lineTo(splitX, H - 36); ctx.stroke();
 
-        // Top ceiling wall
         ctx.strokeStyle = pal.inkSoft;
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(anchorX - 28, wallY); ctx.lineTo(anchorX + 28, wallY);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(anchorX - 28, wallY); ctx.lineTo(anchorX + 28, wallY); ctx.stroke();
 
-        // Spring coils
         ctx.strokeStyle = pal.ink;
         ctx.lineWidth = 1.6;
         const coils = 9;
-        const springTop = wallY;
         const springBot = massY - 14;
         ctx.beginPath();
-        ctx.moveTo(anchorX, springTop);
+        ctx.moveTo(anchorX, wallY);
         for (let i = 1; i <= coils; i++) {
-          const y = springTop + ((springBot - springTop) * (i - 0.5)) / coils;
-          const dx = (i % 2 === 0 ? 1 : -1) * 11;
-          ctx.lineTo(anchorX + dx, y);
+          const y = wallY + ((springBot - wallY) * (i - 0.5)) / coils;
+          ctx.lineTo(anchorX + (i % 2 === 0 ? 11 : -11), y);
         }
         ctx.lineTo(anchorX, springBot);
         ctx.stroke();
 
-        // Equilibrium reference line
         ctx.strokeStyle = pal.gridMajor;
         ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(anchorX - 26, cy); ctx.lineTo(plotR, cy);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(anchorX - 26, cy); ctx.lineTo(plotR, cy); ctx.stroke();
         ctx.setLineDash([]);
 
-        // Mass block
         ctx.fillStyle = pal.vermilion;
         ctx.fillRect(anchorX - 18, massY - 14, 36, 28);
         ctx.fillStyle = '#FFFFFF';
@@ -1910,24 +2300,20 @@
         ctx.fillText('m', anchorX, massY);
         ctx.restore();
 
-        // Right: Time plot grid
         ctx.save();
         ctx.strokeStyle = pal.gridMinor;
         ctx.lineWidth = 1;
         for (let sec = 0; sec <= tWindow; sec += 0.5) {
           const px = plotL + (sec / tWindow) * plotW;
-          ctx.beginPath();
-          ctx.moveTo(px, 50); ctx.lineTo(px, H - 32);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(px, 50); ctx.lineTo(px, H - 38); ctx.stroke();
         }
         ctx.strokeStyle = pal.inkSoft;
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(plotL, cy); ctx.lineTo(plotR, cy);
-        ctx.moveTo(plotL, 50); ctx.lineTo(plotL, H - 32);
+        ctx.moveTo(plotL, 50); ctx.lineTo(plotL, H - 38);
         ctx.stroke();
 
-        // Envelope curves when 0 < zeta < 1
         if (st.zeta > 0.01 && st.zeta < 1.0) {
           ctx.strokeStyle = pal.amber;
           ctx.globalAlpha = 0.55;
@@ -1948,47 +2334,39 @@
           ctx.globalAlpha = 1;
         }
 
-        // Waveform x(t)
         ctx.strokeStyle = pal.cyan;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        const N = 220;
-        for (let i = 0; i <= N; i++) {
-          const tt = (tWindow * i) / N;
-          const xx = this.evalX(st, tt);
+        for (let i = 0; i <= 220; i++) {
+          const tt = (tWindow * i) / 220;
+          const xx = this.evalXV(st, tt).x;
           const px = plotL + (tt / tWindow) * plotW;
           const py = cy - xx * ampScale;
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
 
-        // Playhead cursor
         const curPx = plotL + (tCur / tWindow) * plotW;
         ctx.strokeStyle = pal.vermilion;
         ctx.lineWidth = 1.3;
         ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(curPx, 50); ctx.lineTo(curPx, H - 32);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(curPx, 50); ctx.lineTo(curPx, H - 38); ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.beginPath();
-        ctx.arc(curPx, massY, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = pal.vermilion;
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(curPx, massY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = pal.vermilion; ctx.fill();
 
-        // Time axis labels
         ctx.fillStyle = pal.inkMuted;
         ctx.font = '10px ui-monospace, Menlo, monospace';
         ctx.textAlign = 'center';
         for (let sec = 1; sec <= tWindow; sec++) {
-          const px = plotL + (sec / tWindow) * plotW;
-          ctx.fillText(sec + 's', px, cy + 14);
+          ctx.fillText(sec + 's', plotL + (sec / tWindow) * plotW, cy + 14);
         }
         ctx.restore();
       },
       hitTest: function () { return null; },
       onDrag: function () { return {}; },
+      dragLabel: function () { return ''; },
       guide: {
         pattern: '減衰振動 ẍ + 2ζω₀ẋ + ω₀²x = 0 の一般解を、減衰比 ζ の大きさで分類せよ。',
         triggers: [
@@ -2003,7 +2381,7 @@
           'ζ < 1 は共役複素解となり、包絡線 e^(−ζω₀t) に包まれながら振動する。',
           'ζ = 1 は重解 (C₁+C₂t)e^(−ω₀t) で振動せず最速で0へ収束する。'
         ],
-        intuition: 'ζ を大きくしすぎると（過減衰）粘性が強すぎてかえって戻りが遅くなる。振動せず最も速く止まる理想境界が臨界減衰 ζ = 1。'
+        intuition: '3Dに倒すと、単振動は円柱螺旋、不足減衰は中心へ吸い込まれる渦、臨界減衰は一回転もせず軸へ落ちる軌道として本質が一発で見える。'
       }
     },
 
@@ -2015,7 +2393,9 @@
       tag: '大1線形代数',
       title: '2×2行列と固有値',
       defaultTheme: 'light',
-      dragHint: '基底 e₁, e₂ をドラッグ可',
+      default3D: { yaw: -0.58, pitch: 0.48 },
+      dragHint2D: '基底 e₁, e₂ ドラッグ / 空白で移動 / ピンチ拡大',
+      dragHint3D: 'ドラッグで3D回転（柱の高さ＝det A）',
       animated: false,
       params: [
         {
@@ -2047,19 +2427,13 @@
           return { type: 'complex', re: tr / 2, im: Math.sqrt(-disc) / 2, det: det, tr: tr, disc: disc };
         }
         const sq = Math.sqrt(Math.max(0, disc));
-        const l1 = (tr + sq) / 2;
-        const l2 = (tr - sq) / 2;
+        const l1 = (tr + sq) / 2, l2 = (tr - sq) / 2;
         const vecFor = function (lam) {
-          const r1x = st.a - lam, r1y = st.b;
-          const r2x = st.c, r2y = st.d - lam;
+          const r1x = st.a - lam, r1y = st.b, r2x = st.c, r2y = st.d - lam;
           let vx, vy;
-          if (Math.hypot(r1x, r1y) >= Math.hypot(r2x, r2y) && Math.hypot(r1x, r1y) > 1e-6) {
-            vx = -r1y; vy = r1x;
-          } else if (Math.hypot(r2x, r2y) > 1e-6) {
-            vx = -r2y; vy = r2x;
-          } else {
-            vx = 1; vy = 0;
-          }
+          if (Math.hypot(r1x, r1y) >= Math.hypot(r2x, r2y) && Math.hypot(r1x, r1y) > 1e-6) { vx = -r1y; vy = r1x; }
+          else if (Math.hypot(r2x, r2y) > 1e-6) { vx = -r2y; vy = r2x; }
+          else { vx = 1; vy = 0; }
           const n = Math.hypot(vx, vy) || 1;
           return { x: vx / n, y: vy / n };
         };
@@ -2086,40 +2460,97 @@
           '<span class="math-expr">det=' + fmtNum(det, 2) + '</span>'
         );
       },
-      getViewport: function (W, H) {
-        const scale = Math.min(W, H) / 6.2;
-        return { ox: W * 0.5, oy: H * 0.52, scale: Math.max(32, Math.min(84, scale)) };
+      getProj: function (W, H) {
+        const base = Math.max(30, Math.min(80, Math.min(W, H) / 6.2));
+        return makeProjector(W, H, base, 0.5, 0.52);
       },
       draw: function (ctx, st, W, H, pal) {
-        const { ox, oy, scale } = this.getViewport(W, H);
-        const toX = function (x) { return ox + x * scale; };
-        const toY = function (y) { return oy - y * scale; };
+        const proj = this.getProj(W, H);
         const tx = function (x, y) { return st.a * x + st.b * y; };
         const ty = function (x, y) { return st.c * x + st.d * y; };
+        const det = st.a * st.d - st.b * st.c;
+        const eg = this.getEigen(st);
+
+        if (proj.is3D) {
+          // 3D: Place XY transformation plane on XZ floor (y_3d = height = det A)
+          drawSpaceAxes3D(ctx, proj, 3.2, 2.6, 3.2, { x: 'x', y: 'det A', z: 'y' }, pal);
+          const pPlane = function (x, y, h) { return proj.project(x, h || 0, -y); };
+
+          ctx.save();
+          // Transformed grid on floor
+          ctx.strokeStyle = pal.cyan;
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 1;
+          for (let k = -3; k <= 3; k++) {
+            const a1 = pPlane(tx(k, -3), ty(k, -3), 0), a2 = pPlane(tx(k, 3), ty(k, 3), 0);
+            ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+            const b1 = pPlane(tx(-3, k), ty(-3, k), 0), b2 = pPlane(tx(3, k), ty(3, k), 0);
+            ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+
+          // Unit circle -> transformed ellipse
+          ctx.strokeStyle = pal.amber;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0; i <= 48; i++) {
+            const ang = (Math.PI * 2 * i) / 48;
+            const pt = pPlane(tx(Math.cos(ang), Math.sin(ang)), ty(Math.cos(ang), Math.sin(ang)), 0);
+            if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+
+          // Parallelogram prism with height = det A (clamped)
+          const hDet = Math.max(-2.2, Math.min(2.2, det * 0.65));
+          const basePts = [
+            pPlane(0, 0, 0), pPlane(st.a, st.c, 0),
+            pPlane(st.a + st.b, st.c + st.d, 0), pPlane(st.b, st.d, 0)
+          ];
+          const topPts = [
+            pPlane(0, 0, hDet), pPlane(st.a, st.c, hDet),
+            pPlane(st.a + st.b, st.c + st.d, hDet), pPlane(st.b, st.d, hDet)
+          ];
+          ctx.fillStyle = det >= 0 ? pal.cyanSoft : pal.vermilionSoft;
+          ctx.strokeStyle = det >= 0 ? pal.cyan : pal.vermilion;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          basePts.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          ctx.beginPath();
+          topPts.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          for (let i = 0; i < 4; i++) {
+            ctx.beginPath(); ctx.moveTo(basePts[i].x, basePts[i].y); ctx.lineTo(topPts[i].x, topPts[i].y); ctx.stroke();
+          }
+
+          // Basis vectors
+          const o3 = pPlane(0, 0, 0);
+          const e1p = pPlane(st.a, st.c, 0), e2p = pPlane(st.b, st.d, 0);
+          drawArrow(ctx, o3.x, o3.y, e1p.x, e1p.y, pal.vermilion, 3, false);
+          drawArrow(ctx, o3.x, o3.y, e2p.x, e2p.y, pal.cyan, 3, false);
+          ctx.restore();
+          return;
+        }
+
+        // 2D Mode
+        const ox = proj.ox, oy = proj.oy, scale = proj.sc;
+        const toX = function (x) { return ox + x * scale; };
+        const toY = function (y) { return oy - y * scale; };
 
         drawCartesianGrid(ctx, W, H, ox, oy, scale, pal);
 
-        // Transformed grid lines
         ctx.save();
         ctx.strokeStyle = pal.cyan;
         ctx.globalAlpha = 0.28;
         ctx.lineWidth = 1.1;
-        const rng = 4;
-        for (let k = -rng; k <= rng; k++) {
-          ctx.beginPath();
-          ctx.moveTo(toX(tx(k, -rng)), toY(ty(k, -rng)));
-          ctx.lineTo(toX(tx(k, rng)), toY(ty(k, rng)));
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.moveTo(toX(tx(-rng, k)), toY(ty(-rng, k)));
-          ctx.lineTo(toX(tx(rng, k)), toY(ty(rng, k)));
-          ctx.stroke();
+        for (let k = -4; k <= 4; k++) {
+          ctx.beginPath(); ctx.moveTo(toX(tx(k, -4)), toY(ty(k, -4))); ctx.lineTo(toX(tx(k, 4)), toY(ty(k, 4))); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(toX(tx(-4, k)), toY(ty(-4, k))); ctx.lineTo(toX(tx(4, k)), toY(ty(4, k))); ctx.stroke();
         }
         ctx.restore();
 
-        // Unit square -> Transformed parallelogram
-        const det = st.a * st.d - st.b * st.c;
         ctx.save();
         ctx.fillStyle = det >= 0 ? pal.cyanSoft : pal.vermilionSoft;
         ctx.strokeStyle = det >= 0 ? pal.cyan : pal.vermilion;
@@ -2134,8 +2565,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Eigenvector invariant lines (when real)
-        const eg = this.getEigen(st);
         if (eg.type !== 'complex') {
           const drawEigenLine = function (v, lam, lbl) {
             ctx.save();
@@ -2147,7 +2576,6 @@
             ctx.lineTo(toX(v.x * 5), toY(v.y * 5));
             ctx.stroke();
             ctx.setLineDash([]);
-            // Scaled eigenvector arrow
             drawArrow(ctx, toX(0), toY(0), toX(v.x * lam), toY(v.y * lam), pal.amber, 2.2, false);
             ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
             ctx.fillStyle = pal.amber;
@@ -2157,7 +2585,6 @@
           drawEigenLine(eg.v1, eg.l1, 'λ₁');
           if (eg.type === 'real') drawEigenLine(eg.v2, eg.l2, 'λ₂');
         } else {
-          // Complex eigenvalue rotation indicator circle
           ctx.save();
           ctx.strokeStyle = pal.amber;
           ctx.lineWidth = 1.5;
@@ -2168,26 +2595,33 @@
           ctx.restore();
         }
 
-        // Basis vectors e1, e2
         drawArrow(ctx, ox, oy, toX(st.a), toY(st.c), pal.vermilion, 3, false);
         drawArrow(ctx, ox, oy, toX(st.b), toY(st.d), pal.cyan, 3, false);
-
         drawHandle(ctx, toX(st.a), toY(st.c), pal.vermilion, 'e₁', pal);
         drawHandle(ctx, toX(st.b), toY(st.d), pal.cyan, 'e₂', pal);
       },
       hitTest: function (mx, my, st, W, H) {
-        const { ox, oy, scale } = this.getViewport(W, H);
-        if (Math.hypot(mx - (ox + st.a * scale), my - (oy - st.c * scale)) < 28) return 'e1';
-        if (Math.hypot(mx - (ox + st.b * scale), my - (oy - st.d * scale)) < 28) return 'e2';
+        const proj = this.getProj(W, H);
+        if (proj.is3D) return null;
+        const p1 = proj.project(st.a, st.c, 0);
+        const p2 = proj.project(st.b, st.d, 0);
+        if (Math.hypot(mx - p1.x, my - p1.y) < 36) return 'e1';
+        if (Math.hypot(mx - p2.x, my - p2.y) < 36) return 'e2';
         return null;
       },
       onDrag: function (handle, mx, my, st, W, H) {
-        const { ox, oy, scale } = this.getViewport(W, H);
-        const x = Math.max(-2.5, Math.min(2.5, (mx - ox) / scale));
-        const y = Math.max(-2.5, Math.min(2.5, (oy - my) / scale));
+        const proj = this.getProj(W, H);
+        const w = proj.unproject2D(mx, my);
+        const x = Math.max(-2.5, Math.min(2.5, w.x));
+        const y = Math.max(-2.5, Math.min(2.5, w.y));
         if (handle === 'e1') return { a: x, c: y };
         if (handle === 'e2') return { b: x, d: y };
         return {};
+      },
+      dragLabel: function (st, handle) {
+        return handle === 'e1'
+          ? 'e₁(' + fmtNum(st.a, 2) + ', ' + fmtNum(st.c, 2) + ')'
+          : 'e₂(' + fmtNum(st.b, 2) + ', ' + fmtNum(st.d, 2) + ')';
       },
       guide: {
         pattern: '2×2行列 A の固有値・固有ベクトルを求め、一次変換の幾何学的意味を調べよ。',
@@ -2203,7 +2637,7 @@
           '異なる2実固有値なら P = (v₁ v₂) で対角化 P⁻¹AP = diag(λ₁, λ₂)。',
           '判別式 Δ < 0 なら実固有軸は消え、空間全体が回転＋伸縮する。'
         ],
-        intuition: '行列 A を掛けても「向きが変わらず伸縮するだけの特別な直線」が固有空間（琥珀の破線）。平行四辺形の面積倍率が |det A| で、負になると空間が裏返る。'
+        intuition: '3Dに傾けると、単位正方形の像に乗る柱の高さが det A を表す。det A が負になると柱が下へ反転し、空間の裏返りが視覚的にわかる。'
       }
     }
   ];
@@ -2216,17 +2650,18 @@
     states: {},
     activeParamKey: null,
     orderMult: 1,
+    fineCenter: 0,
     activeMobileTab: 'dial',
     isSnapped: false,
     lastSnapKey: null,
     draggingHandle: null,
+    dragPointerPos: null,
     playing: true,
     simTime: 0,
     lastFrameTs: 0,
     tween: null
   };
 
-  // Initialize default states for each cartridge
   CARTRIDGES.forEach(function (c) {
     const st = {};
     c.params.forEach(function (p) { st[p.key] = p.defaultVal; });
@@ -2245,6 +2680,9 @@
     icoPlayPause: document.getElementById('icoPlayPause'),
     lblPlayPause: document.getElementById('lblPlayPause'),
     btnRewind: document.getElementById('btnRewind'),
+    btnView2D: document.getElementById('btnView2D'),
+    btnView3D: document.getElementById('btnView3D'),
+    btnViewFit: document.getElementById('btnViewFit'),
     btnSound: document.getElementById('btnSound'),
     lblSound: document.getElementById('lblSound'),
     btnTheme: document.getElementById('btnTheme'),
@@ -2284,8 +2722,20 @@
   }
 
   /* =========================================================
-     Theme Switching
+     Unified Range-Zoom Vernier Scale (×0.1 / ×1 / ×10)
   ========================================================= */
+  function getEffectiveRange(param) {
+    if (app.orderMult === 0.1) {
+      const span = (param.max - param.min) * 0.16;
+      let lo = app.fineCenter - span * 0.5;
+      let hi = app.fineCenter + span * 0.5;
+      if (lo < param.min) { lo = param.min; hi = Math.min(param.max, lo + span); }
+      if (hi > param.max) { hi = param.max; lo = Math.max(param.min, hi - span); }
+      return { min: lo, max: hi };
+    }
+    return { min: param.min, max: param.max };
+  }
+
   function setTheme(mode) {
     document.documentElement.setAttribute('data-theme', mode);
     const isDark = mode === 'dark';
@@ -2296,9 +2746,30 @@
     renderCanvas();
   }
 
-  /* =========================================================
-     Vernier Scale & Snap Logic
-  ========================================================= */
+  function setViewMode(mode) {
+    cam.mode = mode;
+    el.btnView2D.classList.toggle('is-active', mode === '2d');
+    el.btnView3D.classList.toggle('is-active', mode === '3d');
+    const mod = currentMod();
+    el.dragHint.textContent = mode === '3d' ? mod.dragHint3D : mod.dragHint2D;
+    if (mode === '3d') {
+      animateCamera({ yaw: mod.default3D.yaw, pitch: mod.default3D.pitch, zoom: 0.92, panX: 0, panY: 0 });
+    } else {
+      animateCamera({ yaw: 0, pitch: 0, zoom: 1.0, panX: 0, panY: 0 });
+    }
+    playClick('tick');
+  }
+
+  function fitCamera() {
+    const mod = currentMod();
+    if (cam.mode === '3d') {
+      animateCamera({ yaw: mod.default3D.yaw, pitch: mod.default3D.pitch, zoom: 0.92, panX: 0, panY: 0 });
+    } else {
+      animateCamera({ yaw: 0, pitch: 0, zoom: 1.0, panX: 0, panY: 0 });
+    }
+    playClick('snap');
+  }
+
   function drawVernierTicks() {
     let svg = '';
     const count = 40;
@@ -2315,9 +2786,10 @@
 
   function applySnap(param, rawVal, st) {
     const clamped = Math.max(param.min, Math.min(param.max, rawVal));
-    const range = param.max - param.min;
+    const eff = getEffectiveRange(param);
+    const range = eff.max - eff.min;
     const snaps = param.snaps ? param.snaps(st) : [];
-    const tol = range * (app.orderMult === 0.1 ? 0.008 : 0.022);
+    const tol = range * 0.025;
     for (let i = 0; i < snaps.length; i++) {
       const s = snaps[i];
       if (s.val >= param.min && s.val <= param.max && Math.abs(clamped - s.val) <= tol) {
@@ -2355,14 +2827,11 @@
     renderCanvas();
   }
 
-  /* =========================================================
-     Smooth Tween Animation for Guide Sync Triggers
-  ========================================================= */
   function animateToPreset(targetValues) {
     const st = currentState();
     const startValues = {};
     Object.keys(targetValues).forEach(function (k) {
-      startValues[k] = st[k];
+      if (k in st) startValues[k] = st[k];
     });
     playClick('tick');
     app.tween = {
@@ -2371,9 +2840,7 @@
       from: startValues,
       to: targetValues
     };
-    if (currentMod().animated) {
-      app.simTime = 0;
-    }
+    if (currentMod().animated) app.simTime = 0;
   }
 
   /* =========================================================
@@ -2386,9 +2853,7 @@
       btn.type = 'button';
       btn.className = 'mod-pill' + (idx === app.modIdx ? ' is-active' : '');
       btn.innerHTML = '<span class="mod-tag">' + mod.tag + '</span><span>' + mod.title + '</span>';
-      btn.addEventListener('click', function () {
-        selectModule(idx);
-      });
+      btn.addEventListener('click', function () { selectModule(idx); });
       el.moduleStrip.appendChild(btn);
     });
   }
@@ -2405,6 +2870,7 @@
       btn.innerHTML = '<span class="p-sym">' + p.symbol + '</span><span class="p-val">' + fmtNum(st[p.key], p.digits) + '</span>';
       btn.addEventListener('click', function () {
         app.activeParamKey = p.key;
+        app.fineCenter = st[p.key];
         app.lastSnapKey = null;
         playClick('tick');
         renderParamChips();
@@ -2418,7 +2884,8 @@
   function updateVernierDeck() {
     const param = currentParam();
     const st = currentState();
-    const pct = ((st[param.key] - param.min) / (param.max - param.min)) * 100;
+    const eff = getEffectiveRange(param);
+    const pct = ((st[param.key] - eff.min) / (eff.max - eff.min)) * 100;
     const clampedPct = Math.max(0, Math.min(100, pct));
 
     el.vernierName.textContent = param.symbol + ' — ' + param.label;
@@ -2426,20 +2893,21 @@
     el.vernierFill.style.width = clampedPct + '%';
     el.vernierCursor.style.left = clampedPct + '%';
     el.vernierTrack.classList.toggle('is-snapped', app.isSnapped);
-    el.limMin.textContent = fmtNum(param.min, param.digits);
-    el.limMax.textContent = fmtNum(param.max, param.digits);
+    el.vernierTrack.classList.toggle('is-fine', app.orderMult === 0.1);
+    el.limMin.textContent = fmtNum(eff.min, param.digits);
+    el.limMax.textContent = fmtNum(eff.max, param.digits);
 
-    // Critical snap notches on track
     const snaps = param.snaps ? param.snaps(st) : [];
     el.vernierNotches.innerHTML = '';
     const labels = [];
     snaps.forEach(function (s) {
-      if (s.val < param.min || s.val > param.max) return;
-      const sp = ((s.val - param.min) / (param.max - param.min)) * 100;
-      const d = document.createElement('div');
-      d.className = 'vernier-notch';
-      d.style.left = sp + '%';
-      el.vernierNotches.appendChild(d);
+      if (s.val >= eff.min && s.val <= eff.max) {
+        const sp = ((s.val - eff.min) / (eff.max - eff.min)) * 100;
+        const d = document.createElement('div');
+        d.className = 'vernier-notch';
+        d.style.left = sp + '%';
+        el.vernierNotches.appendChild(d);
+      }
       labels.push(s.label);
     });
     el.limSnapHint.textContent = labels.length ? '▼ ' + labels.join(' / ') : '';
@@ -2452,9 +2920,7 @@
       btn.type = 'button';
       btn.className = 'trigger-chip';
       btn.innerHTML = '<span class="dot"></span><span>' + tr.label + '</span>';
-      btn.addEventListener('click', function () {
-        animateToPreset(tr.values);
-      });
+      btn.addEventListener('click', function () { animateToPreset(tr.values); });
       container.appendChild(btn);
     });
   }
@@ -2482,7 +2948,6 @@
     el.criticalBadge.textContent = status.text;
     el.criticalBadge.classList.toggle('is-snapped', !!status.snapped);
 
-    // In-place update of param chip values without rebuilding DOM
     const chips = el.paramChips.querySelectorAll('.param-chip');
     chips.forEach(function (chip) {
       const key = chip.dataset.key;
@@ -2503,7 +2968,14 @@
     app.isSnapped = false;
     const mod = currentMod();
     app.activeParamKey = mod.params[0].key;
-    el.dragHint.textContent = mod.dragHint;
+    app.fineCenter = currentState()[app.activeParamKey];
+    cam.panX = 0; cam.panY = 0; cam.zoom = cam.mode === '3d' ? 0.92 : 1.0;
+    if (cam.mode === '3d') {
+      cam.yaw = mod.default3D.yaw; cam.pitch = mod.default3D.pitch;
+    } else {
+      cam.yaw = 0; cam.pitch = 0;
+    }
+    el.dragHint.textContent = cam.mode === '3d' ? mod.dragHint3D : mod.dragHint2D;
     el.simControls.classList.toggle('is-hidden', !mod.animated);
     if (mod.animated) {
       app.simTime = 0;
@@ -2549,6 +3021,11 @@
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, canvasW, canvasH);
     currentMod().draw(ctx, currentState(), canvasW, canvasH, pal, app.simTime);
+
+    if (app.draggingHandle && app.dragPointerPos) {
+      const lbl = currentMod().dragLabel(currentState(), app.draggingHandle);
+      if (lbl) drawDragCrosshair(ctx, app.dragPointerPos.x, app.dragPointerPos.y, lbl, pal);
+    }
   }
 
   function tick(ts) {
@@ -2559,18 +3036,30 @@
     let needsDraw = false;
 
     if (app.tween) {
-      const elapsed = ts - app.tween.start;
-      const p = Math.min(1, elapsed / app.tween.duration);
+      const p = Math.min(1, (ts - app.tween.start) / app.tween.duration);
       const ease = 1 - Math.pow(1 - p, 3);
       const st = currentState();
       Object.keys(app.tween.to).forEach(function (k) {
-        st[k] = app.tween.from[k] + (app.tween.to[k] - app.tween.from[k]) * ease;
+        if (k in st) st[k] = app.tween.from[k] + (app.tween.to[k] - app.tween.from[k]) * ease;
       });
       if (p >= 1) {
         app.tween = null;
+        app.fineCenter = st[app.activeParamKey];
         playClick('snap');
       }
       updateReadouts();
+      needsDraw = true;
+    }
+
+    if (cam.tween) {
+      const p = Math.min(1, (ts - cam.tween.start) / cam.tween.duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      cam.yaw = cam.tween.from.yaw + (cam.tween.to.yaw - cam.tween.from.yaw) * ease;
+      cam.pitch = cam.tween.from.pitch + (cam.tween.to.pitch - cam.tween.from.pitch) * ease;
+      cam.zoom = cam.tween.from.zoom + (cam.tween.to.zoom - cam.tween.from.zoom) * ease;
+      cam.panX = cam.tween.from.panX + (cam.tween.to.panX - cam.tween.from.panX) * ease;
+      cam.panY = cam.tween.from.panY + (cam.tween.to.panY - cam.tween.from.panY) * ease;
+      if (p >= 1) cam.tween = null;
       needsDraw = true;
     }
 
@@ -2584,116 +3073,194 @@
   }
 
   /* =========================================================
-     Pointer Interactions: Vernier Track & Direct Stage Drag
+     Pointer Interactions: Vernier Track (Unified Position Mapping)
   ========================================================= */
   let trackDragging = false;
-  let trackStartX = 0;
-  let trackStartVal = 0;
 
-  function updateFromTrackPointer(clientX, isStart) {
+  function updateFromTrackPointer(clientX) {
     const rect = el.vernierTrack.getBoundingClientRect();
     const param = currentParam();
-    const range = param.max - param.min;
-
-    if (app.orderMult === 1) {
-      const ratio = (clientX - rect.left) / rect.width;
-      setParamValue(param.key, param.min + ratio * range, true);
-    } else {
-      if (isStart) {
-        trackStartX = clientX;
-        trackStartVal = currentState()[param.key];
-      } else {
-        const dxRatio = (clientX - trackStartX) / rect.width;
-        const delta = dxRatio * range * app.orderMult;
-        setParamValue(param.key, trackStartVal + delta, true);
-      }
-    }
+    const eff = getEffectiveRange(param);
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    setParamValue(param.key, eff.min + ratio * (eff.max - eff.min), true);
   }
 
   el.vernierTrack.addEventListener('pointerdown', function (e) {
     app.tween = null;
     trackDragging = true;
     el.vernierTrack.setPointerCapture(e.pointerId);
-    updateFromTrackPointer(e.clientX, true);
+    updateFromTrackPointer(e.clientX);
   });
 
   el.vernierTrack.addEventListener('pointermove', function (e) {
     if (!trackDragging) return;
-    updateFromTrackPointer(e.clientX, false);
+    updateFromTrackPointer(e.clientX);
   });
 
-  el.vernierTrack.addEventListener('pointerup', function () {
-    trackDragging = false;
-  });
+  el.vernierTrack.addEventListener('pointerup', function () { trackDragging = false; });
+  el.vernierTrack.addEventListener('pointercancel', function () { trackDragging = false; });
 
-  el.vernierTrack.addEventListener('pointercancel', function () {
-    trackDragging = false;
-  });
-
-  // Step buttons (- / +)
   function stepParam(dir) {
     app.tween = null;
     const param = currentParam();
     const st = currentState();
     const delta = param.step * app.orderMult * dir;
     setParamValue(param.key, st[param.key] + delta, false);
+    if (app.orderMult === 0.1) {
+      const eff = getEffectiveRange(param);
+      if (st[param.key] <= eff.min || st[param.key] >= eff.max) {
+        app.fineCenter = st[param.key];
+        updateVernierDeck();
+      }
+    }
     playClick('tick');
   }
   el.btnStepDown.addEventListener('click', function () { stepParam(-1); });
   el.btnStepUp.addEventListener('click', function () { stepParam(1); });
 
-  // Order multiplier switch
   el.orderSwitch.addEventListener('click', function (e) {
     const btn = e.target.closest('.order-btn');
     if (!btn) return;
     app.orderMult = parseFloat(btn.dataset.mult) || 1;
+    app.fineCenter = currentState()[app.activeParamKey];
     el.orderSwitch.querySelectorAll('.order-btn').forEach(function (b) {
       b.classList.toggle('is-active', b === btn);
     });
+    updateVernierDeck();
     playClick('tick');
   });
 
-  // Direct Canvas Drag
+  /* =========================================================
+     Stage Multi-Touch: Handle Drag, 2D Pan, 3D Orbit, Pinch Zoom, Double-Tap Fit
+  ========================================================= */
+  const activePtrs = new Map();
+  let stageGesture = null; // 'handle' | 'pan' | 'orbit' | 'pinch'
+  let lastPtrX = 0, lastPtrY = 0;
+  let lastPinchDist = 0, lastPinchMid = null;
+  let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
   function getCanvasCoords(e) {
     const rect = el.canvas.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
   el.canvas.addEventListener('pointerdown', function (e) {
-    const mod = currentMod();
     const pt = getCanvasCoords(e);
-    const handle = mod.hitTest(pt.x, pt.y, currentState(), canvasW, canvasH);
+    activePtrs.set(e.pointerId, pt);
+    el.canvas.setPointerCapture(e.pointerId);
+    cam.tween = null;
+
+    if (activePtrs.size === 2) {
+      const pts = Array.from(activePtrs.values());
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      lastPinchMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+      stageGesture = 'pinch';
+      app.draggingHandle = null;
+      app.dragPointerPos = null;
+      return;
+    }
+
+    // Double-tap detection for FIT
+    const now = performance.now();
+    if (now - lastTapTime < 300 && Math.hypot(pt.x - lastTapX, pt.y - lastTapY) < 32) {
+      fitCamera();
+      lastTapTime = 0;
+      return;
+    }
+    lastTapTime = now; lastTapX = pt.x; lastTapY = pt.y;
+
+    const handle = currentMod().hitTest(pt.x, pt.y, currentState(), canvasW, canvasH);
     if (handle) {
       app.tween = null;
       app.draggingHandle = handle;
-      el.canvas.setPointerCapture(e.pointerId);
-      el.canvas.style.cursor = 'grabbing';
+      app.dragPointerPos = pt;
+      stageGesture = 'handle';
+      el.canvas.classList.add('is-dragging');
+      renderCanvas();
+    } else {
+      stageGesture = cam.mode === '3d' ? 'orbit' : 'pan';
+      lastPtrX = pt.x; lastPtrY = pt.y;
+      el.canvas.classList.add('is-dragging');
     }
   });
 
   el.canvas.addEventListener('pointermove', function (e) {
-    if (!app.draggingHandle) return;
-    const mod = currentMod();
+    if (!activePtrs.has(e.pointerId)) return;
     const pt = getCanvasCoords(e);
-    const updates = mod.onDrag(app.draggingHandle, pt.x, pt.y, currentState(), canvasW, canvasH);
-    Object.keys(updates).forEach(function (k) {
-      setParamValue(k, updates[k], true);
-    });
+    activePtrs.set(e.pointerId, pt);
+
+    if (stageGesture === 'pinch' && activePtrs.size === 2) {
+      const pts = Array.from(activePtrs.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+      if (lastPinchDist > 10) {
+        cam.zoom = Math.max(0.45, Math.min(3.2, cam.zoom * (dist / lastPinchDist)));
+      }
+      if (lastPinchMid) {
+        cam.panX += mid.x - lastPinchMid.x;
+        cam.panY += mid.y - lastPinchMid.y;
+      }
+      lastPinchDist = dist;
+      lastPinchMid = mid;
+      renderCanvas();
+      return;
+    }
+
+    if (stageGesture === 'handle' && app.draggingHandle) {
+      app.dragPointerPos = pt;
+      const updates = currentMod().onDrag(app.draggingHandle, pt.x, pt.y, currentState(), canvasW, canvasH);
+      Object.keys(updates).forEach(function (k) { setParamValue(k, updates[k], true); });
+      return;
+    }
+
+    const dx = pt.x - lastPtrX;
+    const dy = pt.y - lastPtrY;
+    lastPtrX = pt.x; lastPtrY = pt.y;
+
+    if (stageGesture === 'pan') {
+      cam.panX += dx;
+      cam.panY += dy;
+      renderCanvas();
+    } else if (stageGesture === 'orbit') {
+      cam.yaw += dx * 0.0085;
+      cam.pitch = Math.max(-1.25, Math.min(1.25, cam.pitch + dy * 0.0085));
+      renderCanvas();
+    }
   });
 
-  el.canvas.addEventListener('pointerup', function () {
-    app.draggingHandle = null;
-    el.canvas.style.cursor = 'crosshair';
-  });
+  function endStagePointer(e) {
+    activePtrs.delete(e.pointerId);
+    if (activePtrs.size === 0) {
+      stageGesture = null;
+      app.draggingHandle = null;
+      app.dragPointerPos = null;
+      el.canvas.classList.remove('is-dragging');
+      renderCanvas();
+    } else if (activePtrs.size === 1) {
+      const rem = Array.from(activePtrs.values())[0];
+      lastPtrX = rem.x; lastPtrY = rem.y;
+      stageGesture = cam.mode === '3d' ? 'orbit' : 'pan';
+    }
+  }
 
-  el.canvas.addEventListener('pointercancel', function () {
-    app.draggingHandle = null;
-    el.canvas.style.cursor = 'crosshair';
-  });
+  el.canvas.addEventListener('pointerup', endStagePointer);
+  el.canvas.addEventListener('pointercancel', endStagePointer);
+
+  // Desktop mouse wheel zoom
+  el.canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.09 : 0.92;
+    cam.zoom = Math.max(0.45, Math.min(3.2, cam.zoom * factor));
+    renderCanvas();
+  }, { passive: false });
 
   /* =========================================================
-     Topbar & Tab Controls
+     Topbar, View Switch & Tab Controls
   ========================================================= */
+  el.btnView2D.addEventListener('click', function () { setViewMode('2d'); });
+  el.btnView3D.addEventListener('click', function () { setViewMode('3d'); });
+  el.btnViewFit.addEventListener('click', function () { fitCamera(); });
+
   el.btnSound.addEventListener('click', function () {
     soundEnabled = !soundEnabled;
     el.btnSound.classList.toggle('is-active', soundEnabled);
@@ -2712,6 +3279,7 @@
     const target = {};
     mod.params.forEach(function (p) { target[p.key] = p.defaultVal; });
     animateToPreset(target);
+    fitCamera();
   });
 
   el.btnPlayPause.addEventListener('click', function () {
@@ -2741,6 +3309,31 @@
   el.tabGuide.addEventListener('click', function () { switchMobileTab('guide'); });
 
   window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+     Future Camera / OCR External Payload Entry Contract
+  ========================================================= */
+  window.VERNIER_API = {
+    listCartridges: function () {
+      return CARTRIDGES.map(function (c) { return { id: c.id, tag: c.tag, title: c.title }; });
+    },
+    getPayload: function () {
+      return {
+        cartridge: currentMod().id,
+        mode: cam.mode,
+        params: Object.assign({}, currentState())
+      };
+    },
+    loadPayload: function (payload) {
+      if (!payload || !payload.cartridge) return false;
+      const idx = CARTRIDGES.findIndex(function (c) { return c.id === payload.cartridge; });
+      if (idx < 0) return false;
+      selectModule(idx);
+      if (payload.mode === '2d' || payload.mode === '3d') setViewMode(payload.mode);
+      if (payload.params && typeof payload.params === 'object') animateToPreset(payload.params);
+      return true;
+    }
+  };
 
   /* =========================================================
      Boot
