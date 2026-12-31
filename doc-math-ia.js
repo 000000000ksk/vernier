@@ -340,14 +340,14 @@
 
 
 R.registerDoc('quad_roots_loc', {
-    strategy: {
+    guide: {
       pattern: '2次方程式 f(x) = 0 が指定区間 (p, q) 内に異なる 2 つの実数解をもつための係数条件（[[解の配置]]）を求めよ。',
-      presets: [
+      triggers: [
         { label: '区間内に2解あり', params: { m: 2.0, k: -1.5, p: 0.0 } },
         { label: '端点 f(p)≤0 で1解外れ', params: { m: 1.0, k: -2.2, p: 0.0 } },
         { label: '重解臨界 D=0', params: { m: 2.0, k: 0.0, p: 0.0 } }
       ],
-      checklist: [
+      steps: [
         '必ず「① [[判別式]] D > 0」「② 軸の位置 p < m < q」「③ 端点の符号 f(p) > 0 かつ f(q) > 0」の 3 条件をセットで並べる。',
         '3 つのうち 1 つでも欠けると「区間外に 2 解」や「1 解だけ区間内」のケースを排除できない。',
         '逆に「区間 (p, q) にちょうど 1 解」なら f(p)f(q) < 0（中間値の定理）だけで D > 0 と軸条件が自動成立する。'
@@ -391,14 +391,14 @@ R.registerDoc('quad_roots_loc', {
   });
 
   R.registerDoc('data_corr', {
-    strategy: {
+    guide: {
       pattern: '2変量データ (x_{i}, y_{i}) の散布図から[[共分散]]と[[相関係数]] r を求め、[[外れ値]]が相関に与える影響を分析せよ。',
-      presets: [
+      triggers: [
         { label: '強い正の相関 (正常)', params: { ox: 5.0, oy: 5.0, noise: 0.6 } },
         { label: '右下外れ値で相関崩壊', params: { ox: 9.0, oy: 1.2, noise: 0.6 } },
         { label: '左上外れ値で符号逆転', params: { ox: 1.2, oy: 9.0, noise: 0.8 } }
       ],
-      checklist: [
+      steps: [
         '[[相関係数]] r = \\frac{s_{xy}}{s_{x}s_{y}} は必ず −1 ≤ r ≤ 1 に収まり、単位の変換（cm → m など）に依存しない無次元量。',
         '散布図の重心 (\\bar{x}, \\bar{y}) を原点に見立て、第1・第3象限の点は共分散を正へ、第2・第4象限の点は負へ引っ張る。',
         '相関 r が高くても「因果関係」は証明されない（第3の交絡因子の存在に注意）。'

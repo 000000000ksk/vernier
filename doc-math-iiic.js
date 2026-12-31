@@ -472,14 +472,14 @@
 
 
 R.registerDoc('convex_ineq', {
-    strategy: {
+    guide: {
       pattern: '2階導関数 f″(x) の符号（[[凹凸]]）を用いて、e^{x} ≥ 1 + x や[[ジョルダンの不等式]] \\frac{2}{π}x \\le \\sin x \\le x を図形的に評価・証明せよ。',
-      presets: [
+      triggers: [
         { label: 'eˣ ≥ 1 + x (下に凸)', params: { mode: 0, t: 0.0, x: 0.8 } },
         { label: 'ジョルダンの不等式 (上に凸)', params: { mode: 1, t: 0.0, x: 0.8 } },
         { label: '任意点 t=1.0 の接線評価', params: { mode: 0, t: 1.0, x: -0.2 } }
       ],
-      checklist: [
+      steps: [
         'f″(x) > 0（下に凸）の区間では「曲線 ≥ 接線」かつ「割線 ≥ 曲線」が常に成り立つ。',
         'f″(x) < 0（上に凸）の区間では逆に「接線 ≥ 曲線 ≥ 割線」で上下から挟み撃ちできる。',
         '入試で頻出の「e^{x} ≥ 1 + x」「\\log x ≤ x − 1」「\\frac{2}{π}x ≤ \\sin x ≤ x」はすべて接線・割線評価の具体例。'

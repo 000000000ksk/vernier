@@ -500,7 +500,7 @@
           '<span>クイズ正解 <b>' + (qStats.totalCorrect || 0) + '</b></span>' +
           '<span>要復習 <b>' + weakCount + '</b></span>' +
           '</div>' +
-          '<div class="heat-grid" aria-label="全' + cartridges.length + '単元 習熟ヒートマップ">' + heatCells + '</div>' +
+          '<div class="heat-grid" aria-label="全' + CARTRIDGES.length + '単元 習熟ヒートマップ">' + heatCells + '</div>' +
           '<div class="heat-legend"><span class="hl-dot is-weak"></span>弱点 <span class="hl-dot is-mid"></span>学習中 <span class="hl-dot is-master"></span>習得/実技済 <span class="hl-dot is-new"></span>未挑戦</div>' +
           '</div>'
         : '';

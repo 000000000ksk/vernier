@@ -637,14 +637,14 @@
 
 
 R.registerDoc('trig_synth', {
-    strategy: {
+    guide: {
       pattern: 'a\\sinθ + b\\cosθ を 1 つの正弦波 r\\sin(θ + α) へ[[三角関数の合成]]し、定義域内での最大・最小を求めよ。',
-      presets: [
+      triggers: [
         { label: '有名角 (1, √3) → α=60°', params: { a: 1.0, b: 1.7, th: 30 } },
         { label: '等振幅 (1, 1) → α=45°', params: { a: 1.0, b: 1.0, th: 45 } },
         { label: '負の cos 係数 (1, −1)', params: { a: 1.0, b: -1.0, th: 135 } }
       ],
-      checklist: [
+      steps: [
         '座標平面上に点 (a, b) をプロットし、原点からの距離 r = \\sqrt{a^{2}+b^{2}} と偏角 α を読み取る。',
         '最大・最小問題では必ず「角 θ + α の動く範囲」を単位円上に塗りつぶしてから sin の端点を調べる。',
         '係数 a が sin の前、b が cos の前であることを絶対に逆転させない（点 (a, b) の x 座標が sin の係数）。'
@@ -688,14 +688,14 @@ R.registerDoc('trig_synth', {
   });
 
   R.registerDoc('stat_ci_test', {
-    strategy: {
+    guide: {
       pattern: '標本サイズ n から得た標本比率 p̂ を用いて母比率 p の[[信頼区間]]を求め、帰無仮説 H_{0}: p = p_{0} を有意水準 5% で[[仮説検定]]せよ。',
-      presets: [
+      triggers: [
         { label: '棄却域突入 (有意差あり)', params: { phat: 0.62, n: 100, p0: 0.50 } },
         { label: 'n=400 で区間幅が半分', params: { phat: 0.60, n: 400, p0: 0.50 } },
         { label: '棄却できず (有意差なし)', params: { phat: 0.56, n: 100, p0: 0.50 } }
       ],
-      checklist: [
+      steps: [
         '95% 信頼区間は p̂ ± 1.96\\sqrt{\\frac{p̂(1−p̂)}{n}}。幅を 1/2 にするには標本サイズ n を 4 倍にする必要がある。',
         '両側 5% 検定では帰無仮説 p_{0} の下で z = \\frac{p̂ − p_{0}}{\\sqrt{p_{0}(1−p_{0})/n}} を計算し、|z| ≥ 1.96 なら H_{0} を棄却する。',
         '検定の標準誤差の分母には p̂ ではなく「帰無仮説の p_{0}」を使うのが厳密なルール。'

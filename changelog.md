@@ -1,5 +1,13 @@
 # VERNIER Changelog
 
+## v1.5.1 (2026-12-31)
+- **Android**: `versionCode = 20` / `versionName = "1.5.1"` / `cacheEpoch = 20`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1501'`)
+- **変更ファイル**: `app.js`, `doc-math-ia.js`, `doc-math-iib.js`, `doc-math-iiic.js`, `doc-phys-mech.js`, `doc-phys-wave-thermo.js`, `doc-phys-em-atom.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **カタログモーダル開閉修正 (`app.js`)**: ヒートマップ生成時の変数名誤記 (`cartridges.length` → `CARTRIDGES.length`) による `ReferenceError` を修正し、上部単元トリガーから全60単元カタログ＆60セル習熟ヒートマップが確実に開くよう復旧。
+  - **新10単元の「定石」タブ構造統一 (`doc-*.js`)**: 新規10単元の定石定義キー (`strategy`/`presets`/`checklist`) を正規スキーマ (`guide`/`triggers`/`steps`) へ統一し、全60単元で定石・プリセット・手順が表示・反映されることを DOM シミュレーションで検証。
+
 ## v1.5.0 (2026-12-31)
 - **Android**: `versionCode = 19` / `versionName = "1.5.0"` / `cacheEpoch = 19`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1500'`)

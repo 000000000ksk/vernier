@@ -372,14 +372,14 @@
 
 
 R.registerDoc('nonlinear_iv', {
-    strategy: {
+    guide: {
       pattern: 'オームの法則に従わない電球（[[非線形抵抗]]）と抵抗 R・電源 E を接続した回路で、[[負荷直線]]の交点から動作電圧 V・電流 I・消費電力 P を求めよ。',
-      presets: [
+      triggers: [
         { label: '標準動作 (E=8V, R=15Ω)', params: { E: 8.0, R: 15, nBulb: 1 } },
         { label: '高電圧・低抵抗 (大電力)', params: { E: 11.0, R: 10, nBulb: 1 } },
         { label: '電球2個並列 (電流2倍)', params: { E: 8.0, R: 15, nBulb: 2 } }
       ],
-      checklist: [
+      steps: [
         '電球にかかる電圧 V と流れる電流 I についてキルヒホッフ第2法則 E = V + RI を立て、I = −\\frac{1}{R}V + \\frac{E}{R}（[[負荷直線]]）へ変形する。',
         'V 切片 (E, 0) と I 切片 (0, E/R) を結んだ直線と、与えられた電球の I-V 特性曲線の交点が唯一の動作点になる。',
         '電球 2 個を並列に繋ぐと、同じ電圧 V で全体の電流が 2 倍になるため、特性曲線を縦方向（I 方向）に 2 倍した曲線と交点をとる。'
@@ -423,14 +423,14 @@ R.registerDoc('nonlinear_iv', {
   });
 
   R.registerDoc('rl_transient', {
-    strategy: {
+    guide: {
       pattern: '自己インダクタンス L のコイルと抵抗 R を電池 E に繋いだ [[RL回路]]で、スイッチ投入直後 (t=0)・定常状態 (t→∞)・[[時定数]] τ における電流と逆起電力を求めよ。',
-      presets: [
+      triggers: [
         { label: '時定数 t = τ = 0.5s (63.2%)', params: { L: 1.0, R: 2.0, t: 0.5 } },
         { label: '投入直後 t = 0 (I=0, V_L=E)', params: { L: 1.0, R: 2.0, t: 0.0 } },
         { label: '定常状態 t = 3.5s (I≈E/R)', params: { L: 1.0, R: 2.0, t: 3.5 } }
       ],
-      checklist: [
+      steps: [
         'スイッチ投入直後 (t = 0) はコイルが急な電流変化を全力で拒むため「電流 I = 0（断線と同じ）、逆起電力 V_{L} = E」となる。',
         '十分時間経過した定常状態 (t → ∞) では電流変化 dI/dt = 0 なので「V_{L} = 0（ただの抵抗 0 の導線と同じ）、I = E/R」となる。',
         '立ち上がりの速さは[[時定数]] τ = L/R で決まり、コイルに蓄えられる磁気エネルギーは U = \\frac{1}{2}LI^{2}。'
@@ -474,14 +474,14 @@ R.registerDoc('nonlinear_iv', {
   });
 
   R.registerDoc('bohr_decay', {
-    strategy: {
+    guide: {
       pattern: '[[ボーアモデル]]のエネルギー準位 E_{n} = −\\frac{13.6}{n^{2}} eV 間の光子放出波長と、放射性原子核の[[半減期]] N(t) = N_{0}(\\frac{1}{2})^{t/T} を求めよ。',
-      presets: [
+      triggers: [
         { label: 'バルマー線 n=3→2 (可視赤)', params: { mode: 0, ni: 3, nf: 2 } },
         { label: 'ライマン線 n=2→1 (紫外線)', params: { mode: 0, ni: 2, nf: 1 } },
         { label: '半減期崩壊モード (T=2, t=6)', params: { mode: 1, ni: 6, nf: 2 } }
       ],
-      checklist: [
+      steps: [
         'ボーアの振動数条件 hν = \\frac{hc}{λ} = E_{i} − E_{f} と量子条件 2π r = n\\frac{h}{mv} の 2 本が水素原子の核。',
         'n_{f} = 1 へ落ちるのがライマン系列（紫外）、n_{f} = 2 がバルマー系列（可視光）、n_{f} = 3 がパッシェン系列（赤外）。',
         '半減期 T は「元の個数が 1/2 になる時間」であり、t = kT 経過後の残存率は (\\frac{1}{2})^{k}、崩壊した割合は 1 − (\\frac{1}{2})^{k}。'
