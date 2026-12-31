@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VERNIER — 精密副尺数理ベンチ</title>
+<style>
+  :root {
+    --bg: #F4F2EC;
+    --bg-panel: #ECE9E0;
+    --bg-elevated: #F9F8F4;
+    --bg-stage: #F7F5EF;
+    --ink: #1B1E23;
+    --ink-soft: #4A515C;
+    --ink-muted: #7C838F;
+    --line: rgba(27, 30, 35, 0.14);
+    --line-strong: rgba(27, 30, 35, 0.34);
+    --grid-minor: rgba(27, 30, 35, 0.055);
+    --grid-major: rgba(27, 30, 35, 0.13);
+    --accent-vermilion: #D64527;
+    --accent-vermilion-soft: rgba(214, 69, 39, 0.13);
+    --accent-cyan: #0B7A9E;
+    --accent-cyan-soft: rgba(11, 122, 158, 0.13);
+    --accent-amber: #B87B18;
+    --accent-amber-soft: rgba(184, 123, 24, 0.14);
+    --chip-bg: #E4E0D5;
+    --chip-active-bg: #1B1E23;
+    --chip-active-ink: #F4F2EC;
+    --track-bg: #E2DED2;
+    --knob-bg: #1B1E23;
+    --knob-ink: #F4F2EC;
+    --shadow-subtle: 0 1px 2px rgba(27, 30, 35, 0.08);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    --font-serif: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0D1014;
+    --bg-panel: #141920;
+    --bg-elevated: #192029;
+    --bg-stage: #0B0E12;
+    --ink: #E8EDF2;
+    --ink-soft: #AEB8C4;
+    --ink-muted: #6C7887;
+    --line: rgba(232, 237, 242, 0.12);
+    --line-strong: rgba(232, 237, 242, 0.30);
+    --grid-minor: rgba(140, 175, 210, 0.055);
+    --grid-major: rgba(140, 175, 210, 0.13);
+    --accent-vermilion: #FF6347;
+    --accent-vermilion-soft: rgba(255, 99, 71, 0.18);
+    --accent-cyan: #33D6FF;
+    --accent-cyan-soft: rgba(51, 214, 255, 0.16);
+    --accent-amber: #F2B84B;
+    --accent-amber-soft: rgba(242, 184, 75, 0.18);
+    --chip-bg: #1E2630;
+    --chip-active-bg: #E8EDF2;
+    --chip-active-ink: #0D1014;
+    --track-bg: #1B222C;
+    --knob-bg: #E8EDF2;
+    --knob-ink: #0D1014;
+    --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    min-height: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* Header */
+  .topbar {
+    flex: 0 0 auto;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    color: var(--accent-vermilion);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--ink);
+  }
+
+  .icon-btn.is-active {
+    background: var(--chip-active-bg);
+    color: var(--chip-active-ink);
+    border-color: var(--chip-active-bg);
+  }
+
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .btn-label-sm {
+    display: none;
+  }
+  @media (min-width: 600px) {
+    .btn-label-sm {
+      display: inline;
+    }
+  }
+
+  /* Module Strip */
+  .module-strip {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .module-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mod-pill {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--bg-elevated);
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.12s ease;
+  }
+
+  .mod-pill .mod-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: var(--chip-bg);
+    color: var(--ink-soft);
+    letter-spacing: 0.03em;
+  }
+
+  .mod-pill.is-active {
+    background: var(--chip-active-bg);
+    color: var(--chip-active-ink);
+    border-color: var(--chip-active-bg);
+  }
+
+  .mod-pill.is-active .mod-tag {
+    background: var(--accent-vermilion);
+    color: #FFFFFF;
+  }
+
+  /* Main Split Workspace */
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Stage Pane */
+  .stage-pane {
+    position: relative;
+    flex: 0 0 54%;
+    min-height: 220px;
+    background: var(--bg-stage);
+    border-bottom: 1px solid var(--line-strong);
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+  }
+
+  #benchCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+
+  /* Formula Overlay */
+  .formula-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+    padding: 6px 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--accent-vermilion);
+    border-radius: 3px;
+    box-shadow: var(--shadow-subtle);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    color: var(--ink);
+    pointer-events: none;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .math-expr {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.05;
+    font-size: 0.88em;
+    margin: 0 2px;
+  }
+  .math-frac .num {
+    border-bottom: 1px solid currentColor;
+    padding: 0 2px 1px;
+  }
+  .math-frac .den {
+    padding: 1px 2px 0;
+  }
+
+  .math-mat {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    gap: 1px 8px;
+    padding: 1px 5px;
+    border-left: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    border-radius: 3px;
+    font-size: 0.9em;
+    line-height: 1.2;
+  }
+
+  .var-hl {
+    padding: 0 3px;
+    border-radius: 2px;
+    font-weight: 700;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .var-hl.is-active {
+    background: var(--accent-vermilion);
+    color: #FFFFFF;
+  }
+  .var-hl.c-cyan {
+    color: var(--accent-cyan);
+  }
+  .var-hl.c-cyan.is-active {
+    background: var(--accent-cyan);
+    color: #FFFFFF;
+  }
+  .var-hl.c-amber {
+    color: var(--accent-amber);
+  }
+  .var-hl.c-amber.is-active {
+    background: var(--accent-amber);
+    color: #FFFFFF;
+  }
+
+  /* Critical Status Badge */
+  .critical-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    pointer-events: none;
+    z-index: 2;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .critical-badge.is-snapped {
+    background: var(--accent-vermilion);
+    border-color: var(--accent-vermilion);
+    color: #FFFFFF;
+  }
+
+  /* Stage Bottom Strip (Drag hint + Animation Controls) */
+  .stage-footer {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .drag-hint {
+    padding: 3px 7px;
+    border-radius: 2px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .sim-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .sim-controls.is-hidden {
+    display: none;
+  }
+
+  .sim-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 3px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sim-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Control & Guide Pane */
+  .control-pane {
+    flex: 1 1 46%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+  }
+
+  /* Mobile Pane Tabs */
+  .pane-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+
+  .pane-tab {
+    flex: 1 1 50%;
+    height: 38px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .pane-tab svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .pane-tab.is-active {
+    color: var(--ink);
+    border-bottom-color: var(--accent-vermilion);
+    background: var(--bg-panel);
+  }
+
+  .pane-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tab-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tab-section.is-hidden-mobile {
+    display: none;
+  }
+
+  /* Parameter Selector Chips */
+  .param-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .param-chip {
+    flex: 1 1 auto;
+    min-width: 82px;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .param-chip .p-sym {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .param-chip .p-val {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .param-chip.is-selected {
+    border-color: var(--accent-vermilion);
+    background: var(--accent-vermilion-soft);
+  }
+
+  .param-chip.is-selected .p-sym {
+    color: var(--accent-vermilion);
+  }
+
+  /* Vernier Dial Instrument */
+  .vernier-deck {
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .vernier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .vernier-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .vernier-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vernier-readout {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .order-switch {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .order-btn {
+    height: 30px;
+    padding: 0 8px;
+    border: none;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .order-btn:last-child {
+    border-right: none;
+  }
+  .order-btn.is-active {
+    background: var(--chip-active-bg);
+    color: var(--chip-active-ink);
+  }
+
+  /* Custom Scale Track */
+  .vernier-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-btn {
+    flex: 0 0 38px;
+    height: 48px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .step-btn:active {
+    background: var(--chip-bg);
+  }
+  .step-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .vernier-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 48px;
+    background: var(--track-bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .vernier-scale-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .vernier-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--accent-vermilion-soft);
+    pointer-events: none;
+  }
+
+  .vernier-notch {
+    position: absolute;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: var(--accent-amber);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .vernier-notch::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--accent-amber);
+  }
+
+  .vernier-cursor {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    width: 16px;
+    transform: translateX(-50%);
+    background: var(--knob-bg);
+    border-radius: 2px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .vernier-cursor::after {
+    content: "";
+    width: 2px;
+    height: 62%;
+    background: var(--accent-vermilion);
+    border-radius: 1px;
+  }
+
+  .vernier-track.is-snapped .vernier-cursor {
+    background: var(--accent-vermilion);
+  }
+  .vernier-track.is-snapped .vernier-cursor::after {
+    background: #FFFFFF;
+  }
+
+  .vernier-limits {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Quick Triggers inside Dial tab too for 1-tap access */
+  .trigger-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .trigger-chip {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s ease;
+  }
+  .trigger-chip:hover {
+    border-color: var(--accent-vermilion);
+    color: var(--accent-vermilion);
+  }
+  .trigger-chip .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-amber);
+    flex-shrink: 0;
+  }
+
+  /* Guide Sheet (定石帳面) */
+  .guide-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .guide-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .guide-pattern {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .guide-steps {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .guide-steps li::marker {
+    font-family: var(--font-mono);
+    color: var(--accent-vermilion);
+    font-weight: 700;
+  }
+
+  .guide-intuition {
+    padding: 8px 10px;
+    background: var(--bg);
+    border-left: 2px solid var(--accent-cyan);
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* Desktop / Wide Landscape 2-Pane */
+  @media (min-width: 900px) {
+    .workspace {
+      flex-direction: row;
+    }
+    .stage-pane {
+      flex: 1 1 62%;
+      height: 100%;
+      border-bottom: none;
+      border-right: 1px solid var(--line-strong);
+    }
+    .control-pane {
+      flex: 0 0 38%;
+      max-width: 460px;
+      min-width: 340px;
+      height: 100%;
+    }
+    .pane-tabs {
+      display: none;
+    }
+    .tab-section.is-hidden-mobile {
+      display: flex;
+    }
+    .pane-body {
+      padding: 14px;
+      gap: 14px;
+    }
+    #quickTriggers {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+      <rect x="2" y="5" width="20" height="14"/>
+      <line x1="6" y1="5" x2="6" y2="11"/>
+      <line x1="10" y1="5" x2="10" y2="9"/>
+      <line x1="14" y1="5" x2="14" y2="11"/>
+      <line x1="18" y1="5" x2="18" y2="9"/>
+      <line x1="12" y1="12" x2="12" y2="19"/>
+      <polygon points="12,11 9.5,15 14.5,15" fill="currentColor" stroke="none"/>
+    </svg>
+    <span class="brand-name">VERNIER</span>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" id="btnSound" class="icon-btn is-active" aria-label="クリック音切替">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M19 5a9.5 9.5 0 0 1 0 14"/>
+      </svg>
+      <span class="btn-label-sm" id="lblSound">CLICK</span>
+    </button>
+    <button type="button" id="btnTheme" class="icon-btn" aria-label="製図盤・暗室切替">
+      <svg id="icoTheme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+      </svg>
+      <span class="btn-label-sm" id="lblTheme">暗室</span>
+    </button>
+    <button type="button" id="btnReset" class="icon-btn" aria-label="初期値に戻す">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="1 4 1 10 7 10"/>
+        <path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>
+      </svg>
+      <span class="btn-label-sm">RESET</span>
+    </button>
+  </div>
+</header>
+
+<nav class="module-strip" id="moduleStrip" aria-label="実験単元"></nav>
+
+<main class="workspace">
+  <section class="stage-pane" id="stagePane">
+    <canvas id="benchCanvas"></canvas>
+    <div class="formula-overlay" id="formulaOverlay"></div>
+    <div class="critical-badge" id="criticalBadge">READY</div>
+    <div class="stage-footer">
+      <div class="drag-hint" id="dragHint"></div>
+      <div class="sim-controls is-hidden" id="simControls">
+        <button type="button" id="btnPlayPause" class="sim-btn">
+          <svg id="icoPlayPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+          <span id="lblPlayPause">PAUSE</span>
+        </button>
+        <button type="button" id="btnRewind" class="sim-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="11 17 6 12 11 7"/><line x1="18" y1="7" x2="18" y2="17"/></svg>
+          <span>t=0</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="control-pane">
+    <div class="pane-tabs" role="tablist">
+      <button type="button" class="pane-tab is-active" id="tabDial" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="12" x2="20" y2="12"/><rect x="10" y="7" width="4" height="10" rx="1"/></svg>
+        <span>副尺ツマミ</span>
+      </button>
+      <button type="button" class="pane-tab" id="tabGuide" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h12a3 3 0 0 1 3 3v11H7a3 3 0 0 0-3 3V5z"/><line x1="8" y1="9" x2="15" y2="9"/><line x1="8" y1="13" x2="15" y2="13"/></svg>
+        <span>定石帳面</span>
+      </button>
+    </div>
+
+    <div class="pane-body">
+      <div class="tab-section" id="secDial">
+        <div class="param-chips" id="paramChips"></div>
+
+        <div class="vernier-deck">
+          <div class="vernier-head">
+            <div class="vernier-meta">
+              <span class="vernier-name" id="vernierName">パラメータ</span>
+              <span class="vernier-readout" id="vernierReadout">0.00</span>
+            </div>
+            <div class="order-switch" id="orderSwitch" role="group" aria-label="オーダー切替">
+              <button type="button" class="order-btn" data-mult="0.1">×0.1</button>
+              <button type="button" class="order-btn is-active" data-mult="1">×1</button>
+              <button type="button" class="order-btn" data-mult="10">×10</button>
+            </div>
+          </div>
+
+          <div class="vernier-row">
+            <button type="button" class="step-btn" id="btnStepDown" aria-label="微減">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="vernier-track" id="vernierTrack" role="slider" tabindex="0">
+              <div class="vernier-fill" id="vernierFill"></div>
+              <svg class="vernier-scale-svg" id="vernierScaleSvg" preserveAspectRatio="none"></svg>
+              <div id="vernierNotches"></div>
+              <div class="vernier-cursor" id="vernierCursor"></div>
+            </div>
+            <button type="button" class="step-btn" id="btnStepUp" aria-label="微増">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+
+          <div class="vernier-limits">
+            <span id="limMin">0</span>
+            <span id="limSnapHint"></span>
+            <span id="limMax">10</span>
+          </div>
+        </div>
+
+        <div class="trigger-row" id="quickTriggers"></div>
+      </div>
+
+      <div class="tab-section is-hidden-mobile" id="secGuide">
+        <div class="guide-card">
+          <div>
+            <div class="guide-label">TYPICAL PATTERN</div>
+            <div class="guide-pattern" id="guidePattern"></div>
+          </div>
+          <div>
+            <div class="guide-label">SYNC TRIGGERS</div>
+            <div class="trigger-row" id="guideTriggers"></div>
+          </div>
+          <div>
+            <div class="guide-label">STANDARD STEPS</div>
+            <ol class="guide-steps" id="guideSteps"></ol>
+          </div>
+          <div>
+            <div class="guide-label">INTUITION</div>
+            <div class="guide-intuition" id="guideIntuition"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     Web Audio Procedural Precision Click Synthesizer
+  ========================================================= */
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function playClick(type) {
+    if (!soundEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      if (type === 'snap') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1480, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.028);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.035);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.015);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.018);
+      }
+    } catch (_) {}
+  }
+
+  /* =========================================================
+     Theme & Canvas Color Palette Helper
+  ========================================================= */
+  function getPalette() {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      bg: cs.getPropertyValue('--bg-stage').trim(),
+      ink: cs.getPropertyValue('--ink').trim(),
+      inkSoft: cs.getPropertyValue('--ink-soft').trim(),
+      inkMuted: cs.getPropertyValue('--ink-muted').trim(),
+      gridMinor: cs.getPropertyValue('--grid-minor').trim(),
+      gridMajor: cs.getPropertyValue('--grid-major').trim(),
+      vermilion: cs.getPropertyValue('--accent-vermilion').trim(),
+      vermilionSoft: cs.getPropertyValue('--accent-vermilion-soft').trim(),
+      cyan: cs.getPropertyValue('--accent-cyan').trim(),
+      cyanSoft: cs.getPropertyValue('--accent-cyan-soft').trim(),
+      amber: cs.getPropertyValue('--accent-amber').trim(),
+      amberSoft: cs.getPropertyValue('--accent-amber-soft').trim(),
+      isDark: document.documentElement.getAttribute('data-theme') === 'dark'
+    };
+  }
+
+  function fmtNum(v, digits) {
+    if (!Number.isFinite(v)) return '∞';
+    const d = digits !== undefined ? digits : 2;
+    const clean = Math.abs(v) < 1e-9 ? 0 : v;
+    return clean.toFixed(d);
+  }
+
+  function signedNum(v, digits) {
+    const s = fmtNum(Math.abs(v), digits);
+    return v < -1e-9 ? '− ' + s : '+ ' + s;
+  }
+
+  function hl(key, text, activeKey, colorClass) {
+    const cls = ['var-hl', colorClass || '', activeKey === key ? 'is-active' : ''].filter(Boolean).join(' ');
+    return '<span class="' + cls + '">' + text + '</span>';
+  }
+
+  /* =========================================================
+     Shared 2D Graph Coordinate Helper
+  ========================================================= */
+  function drawCartesianGrid(ctx, W, H, ox, oy, scale, pal) {
+    ctx.save();
+    // Minor grid (0.5 unit)
+    const minorStep = scale * 0.5;
+    if (minorStep >= 10) {
+      ctx.strokeStyle = pal.gridMinor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = ox % minorStep; x < W; x += minorStep) {
+        ctx.moveTo(x, 0); ctx.lineTo(x, H);
+      }
+      for (let y = oy % minorStep; y < H; y += minorStep) {
+        ctx.moveTo(0, y); ctx.lineTo(W, y);
+      }
+      ctx.stroke();
+    }
+    // Major grid (1 unit)
+    ctx.strokeStyle = pal.gridMajor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = ox % scale; x < W; x += scale) {
+      ctx.moveTo(x, 0); ctx.lineTo(x, H);
+    }
+    for (let y = oy % scale; y < H; y += scale) {
+      ctx.moveTo(0, y); ctx.lineTo(W, y);
+    }
+    ctx.stroke();
+
+    // Axes
+    ctx.strokeStyle = pal.inkSoft;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, oy); ctx.lineTo(W, oy);
+    ctx.moveTo(ox, 0); ctx.lineTo(ox, H);
+    ctx.stroke();
+
+    // Unit ticks & numbers
+    ctx.fillStyle = pal.inkMuted;
+    ctx.font = '10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const minUnitX = Math.floor(-ox / scale);
+    const maxUnitX = Math.ceil((W - ox) / scale);
+    for (let u = minUnitX; u <= maxUnitX; u++) {
+      if (u === 0) continue;
+      const px = ox + u * scale;
+      ctx.beginPath();
+      ctx.moveTo(px, oy - 3); ctx.lineTo(px, oy + 3);
+      ctx.stroke();
+      if (scale >= 28 || u % 2 === 0) {
+        ctx.fillText(String(u), px, oy + 5);
+      }
+    }
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const minUnitY = Math.floor(-(H - oy) / scale);
+    const maxUnitY = Math.ceil(oy / scale);
+    for (let u = minUnitY; u <= maxUnitY; u++) {
+      if (u === 0) continue;
+      const py = oy - u * scale;
+      ctx.beginPath();
+      ctx.moveTo(ox - 3, py); ctx.lineTo(ox + 3, py);
+      ctx.stroke();
+      if (scale >= 28 || u % 2 === 0) {
+        ctx.fillText(String(u), ox - 6, py);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawHandle(ctx, x, y, color, label, pal) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.18;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = pal.bg;
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    if (label) {
+      ctx.font = '600 11px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(label, x + 9, y - 6);
+    }
+    ctx.restore();
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width, dashed) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 2.2;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const len = 9;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - len * Math.cos(ang - 0.38), y2 - len * Math.sin(ang - 0.38));
+    ctx.lineTo(x2 - len * Math.cos(ang + 0.38), y2 - len * Math.sin(ang + 0.38));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* =========================================================
+     CARTRIDGE DEFINITIONS (5 Curated Modules)
+  ========================================================= */
+  const CARTRIDGES = [
+    /* -------------------------------------------------------
+       1. 高数I：2次関数の軸と定義域
+    ------------------------------------------------------- */
+    {
+      id: 'quadratic',
+      tag: '高数I',
+      title: '2次関数の軸と定義域',
+      defaultTheme: 'light',
+      dragHint: '頂点をドラッグ可',
+      animated: false,
+      params: [
+        {
+          key: 'a', symbol: 'a', label: '軸の位置', unit: '',
+          min: -2.0, max: 6.0, step: 0.05, defaultVal: 1.5, digits: 2, color: '',
+          snaps: function (st) {
+            return [
+              { val: 0, label: 'a=0(左端)' },
+              { val: st.L / 2, label: 'a=L/2(中央)' },
+              { val: st.L, label: 'a=L(右端)' }
+            ];
+          }
+        },
+        {
+          key: 'L', symbol: 'L', label: '定義域幅 [0, L]', unit: '',
+          min: 1.0, max: 5.0, step: 0.1, defaultVal: 4.0, digits: 1, color: 'c-cyan',
+          snaps: function () { return [{ val: 2, label: 'L=2' }, { val: 4, label: 'L=4' }]; }
+        },
+        {
+          key: 'q', symbol: 'q', label: '頂点 y 切片', unit: '',
+          min: -3.0, max: 3.0, step: 0.1, defaultVal: -1.0, digits: 1, color: 'c-amber',
+          snaps: function () { return [{ val: 0, label: 'q=0' }]; }
+        }
+      ],
+      getStatus: function (st) {
+        const half = st.L / 2;
+        if (Math.abs(st.a) < 0.03) return { text: '臨界：a = 0（左端で最小）', snapped: true };
+        if (Math.abs(st.a - half) < 0.03) return { text: '臨界：a = L/2（両端で最大一致）', snapped: true };
+        if (Math.abs(st.a - st.L) < 0.03) return { text: '臨界：a = L（右端で最小）', snapped: true };
+        if (st.a < 0) return { text: '領域①：a < 0（単調増加）', snapped: false };
+        if (st.a < half) return { text: '領域②：0 < a < L/2（右端最大）', snapped: false };
+        if (st.a < st.L) return { text: '領域③：L/2 < a < L（左端最大）', snapped: false };
+        return { text: '領域④：a > L（単調減少）', snapped: false };
+      },
+      formatFormula: function (st, activeKey) {
+        const f = function (x) { return (x - st.a) * (x - st.a) + st.q; };
+        const minX = Math.max(0, Math.min(st.L, st.a));
+        const minY = f(minX);
+        const f0 = f(0), fL = f(st.L);
+        const maxY = Math.max(f0, fL);
+        return (
+          '<span class="math-expr">f(x) = (x − ' + hl('a', fmtNum(st.a, 2), activeKey) + ')² ' +
+          (st.q < 0 ? '− ' : '+ ') + hl('q', fmtNum(Math.abs(st.q), 1), activeKey, 'c-amber') + '</span>' +
+          '<span class="math-expr">[0, ' + hl('L', fmtNum(st.L, 1), activeKey, 'c-cyan') + ']</span>' +
+          '<span class="math-expr">MAX=' + fmtNum(maxY, 2) + ' / MIN=' + fmtNum(minY, 2) + '</span>'
+        );
+      },
+      getViewport: function (W, H) {
+        const scale = Math.min(W / 10, H / 9.5);
+        return { ox: W * 0.36, oy: H * 0.72, scale: Math.max(24, Math.min(64, scale)) };
+      },
+      draw: function (ctx, st, W, H, pal) {
+        const vp = this.getViewport(W, H);
+        const { ox, oy, scale } = vp;
+        const toX = function (x) { return ox + x * scale; };
+        const toY = function (y) { return oy - y * scale; };
+        const f = function (x) { return (x - st.a) * (x - st.a) + st.q; };
+
+        drawCartesianGrid(ctx, W, H, ox, oy, scale, pal);
+
+        // Domain band [0, L]
+        ctx.save();
+        ctx.fillStyle = pal.cyanSoft;
+        ctx.fillRect(toX(0), 0, st.L * scale, H);
+        ctx.strokeStyle = pal.cyan;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H);
+        ctx.moveTo(toX(st.L), 0); ctx.lineTo(toX(st.L), H);
+        ctx.stroke();
+
+        // Midpoint x = L/2 reference
+        ctx.strokeStyle = pal.amber;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.moveTo(toX(st.L / 2), 0); ctx.lineTo(toX(st.L / 2), H);
+        ctx.stroke();
+        ctx.restore();
+
+        // Axis of symmetry x = a
+        ctx.save();
+        ctx.strokeStyle = pal.vermilion;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toX(st.a), 0); ctx.lineTo(toX(st.a), H);
+        ctx.stroke();
+        ctx.restore();
+
+        // Full parabola (dashed muted)
+        ctx.save();
+        ctx.strokeStyle = pal.inkMuted;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        const xMin = -ox / scale - 0.5;
+        const xMax = (W - ox) / scale + 0.5;
+        for (let px = 0; px <= W; px += 3) {
+          const x = (px - ox) / scale;
+          const y = f(x);
+          const py = toY(y);
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Active parabola inside [0, L]
+        ctx.save();
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const steps = 80;
+        for (let i = 0; i <= steps; i++) {
+          const x = (st.L * i) / steps;
+          const px = toX(x), py = toY(f(x));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Min & Max points
+        const minX = Math.max(0, Math.min(st.L, st.a));
+        const minY = f(minX);
+        const f0 = f(0), fL = f(st.L);
+        const tieMax = Math.abs(f0 - fL) < 0.06;
+
+        // Draw MIN marker
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(toX(minX), toY(minY), 6, 0, Math.PI * 2);
+        ctx.fillStyle = pal.cyan;
+        ctx.fill();
+        ctx.font = '700 11px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = pal.cyan;
+        ctx.fillText('MIN', toX(minX) + 8, toY(minY) + 14);
+
+        // Draw MAX marker(s)
+        const drawMaxPt = function (x, y) {
+          ctx.beginPath();
+          ctx.arc(toX(x), toY(y), 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = pal.vermilion;
+          ctx.fill();
+          ctx.fillText('MAX', toX(x) + 8, toY(y) - 6);
+        };
+        if (tieMax) {
+          drawMaxPt(0, f0);
+          drawMaxPt(st.L, fL);
+        } else if (f0 > fL) {
+          drawMaxPt(0, f0);
+        } else {
+          drawMaxPt(st.L, fL);
+        }
+        ctx.restore();
+
+        // Draggable vertex handle
+        drawHandle(ctx, toX(st.a), toY(st.q), pal.vermilion, '', pal);
+        ctx.save();
+        ctx.font = '600 11px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = pal.vermilion;
+        ctx.textAlign = 'center';
+        ctx.fillText('V(' + fmtNum(st.a, 1) + ', ' + fmtNum(st.q, 1) + ')', toX(st.a), toY(st.q) + 26);
+        ctx.restore();
+      },
+      hitTest: function (mx, my, st, W, H) {
+        const { ox, oy, scale } = this.getViewport(W, H);
+        const vx = ox + st.a * scale;
+        const vy = oy - st.q * scale;
+        if (Math.hypot(mx - vx, my - vy) < 28) return 'vertex';
+        return null;
+      },
+      onDrag: function (handle, mx, my, st, W, H) {
+        if (handle !== 'vertex') return {};
+        const { ox, oy, scale } = this.getViewport(W, H);
+        return {
+          a: Math.max(-2, Math.min(6, (mx - ox) / scale)),
+          q: Math.max(-3, Math.min(3, (oy - my) / scale))
+        };
+      },
+      guide: {
+        pattern: '定義域 [0, L] における 2次関数 f(x)=(x−a)²+q の最大・最小を軸 a で場合分けせよ。',
+        triggers: [
+          { label: 'a = −0.8 (左外)', values: { a: -0.8, L: 4.0, q: -1.0 } },
+          { label: 'a = 0 (左端)', values: { a: 0.0, L: 4.0, q: -1.0 } },
+          { label: 'a = L/2 (中央)', values: { a: 2.0, L: 4.0, q: -1.0 } },
+          { label: 'a = 4.8 (右外)', values: { a: 4.8, L: 4.0, q: -1.0 } }
+        ],
+        steps: [
+          '平方完成して軸 x = a と下に凸であることを確定する。',
+          '最小値は軸が定義域の「左外・内側・右外」の3通り（境界 a=0, L）。',
+          '最大値は軸が定義域の中央 L/2 より「左・ちょうど・右」の3通り。',
+          '両方を同時に問う場合は境界 0, L/2, L で4〜5区間へ整理する。'
+        ],
+        intuition: '下に凸の放物線では「軸に最も近い点が最小」「軸から最も遠い端点が最大」。中央線 x = L/2 を軸が跨ぐ瞬間、左右の端点が主役交代する。'
+      }
+    },
+
+    /* -------------------------------------------------------
+       2. 高数II：3次関数の極値条件
+    ------------------------------------------------------- */
+    {
+      id: 'cubic',
+      tag: '高数II',
+      title: '3次関数の極値条件',
+      defaultTheme: 'light',
+      dragHint: '接点をドラッグ可',
+      animated: false,
+      params: [
+        {
+          key: 'a', symbol: 'a', label: '極値係数 (f\'=3(x²−a))', unit: '',
+          min: -2.0, max: 3.5, step: 0.05, defaultVal: 1.0, digits: 2, color: '',
+          snaps: function () {
+            return [
+              { val: 0, label: 'a=0(変曲点合体)' },
+              { val: 1, label: 'a=1(極値±1)' }
+            ];
+          }
+        },
+        {
+          key: 'x0', symbol: 'x₀', label: '接点座標', unit: '',
+          min: -2.5, max: 2.5, step: 0.05, defaultVal: 0.6, digits: 2, color: 'c-cyan',
+          snaps: function (st) {
+            const arr = [{ val: 0, label: 'x₀=0' }];
+            if (st.a > 0.04) {
+              const r = Math.sqrt(st.a);
+              arr.push({ val: -r, label: '−√a' }, { val: r, label: '+√a' });
+            }
+            return arr;
+          }
+        },
+        {
+          key: 'b', symbol: 'b', label: '定数項シフト', unit: '',
+          min: -3.0, max: 3.0, step: 0.1, defaultVal: 0.0, digits: 1, color: 'c-amber',
+          snaps: function () { return [{ val: 0, label: 'b=0' }]; }
+        }
+      ],
+      getStatus: function (st) {
+        if (Math.abs(st.a) < 0.03) return { text: '臨界：a = 0（D = 0・極値消失）', snapped: true };
+        if (st.a > 0) return { text: 'D > 0：極大・極小あり（x = ±' + fmtNum(Math.sqrt(st.a), 2) + '）', snapped: false };
+        return { text: 'D < 0：単調増加（極値なし）', snapped: false };
+      },
+      formatFormula: function (st, activeKey) {
+        const slope = 3 * (st.x0 * st.x0 - st.a);
+        return (
+          '<span class="math-expr">f(x) = x³ − 3·' + hl('a', fmtNum(st.a, 2), activeKey) + 'x ' +
+          (st.b < 0 ? '− ' : '+ ') + hl('b', fmtNum(Math.abs(st.b), 1), activeKey, 'c-amber') + '</span>' +
+          '<span class="math-expr">f\'(' + hl('x0', fmtNum(st.x0, 2), activeKey, 'c-cyan') + ') = ' + fmtNum(slope, 2) + '</span>'
+        );
+      },
+      getViewport: function (W, H) {
+        const scale = Math.min(W / 8.5, H / 9.0);
+        return { ox: W * 0.5, oy: H * 0.52, scale: Math.max(26, Math.min(64, scale)) };
+      },
+      draw: function (ctx, st, W, H, pal) {
+        const { ox, oy, scale } = this.getViewport(W, H);
+        const toX = function (x) { return ox + x * scale; };
+        const toY = function (y) { return oy - y * scale; };
+        const f = function (x) { return x * x * x - 3 * st.a * x + st.b; };
+        const df = function (x) { return 3 * (x * x - st.a); };
+
+        drawCartesianGrid(ctx, W, H, ox, oy, scale, pal);
+
+        // Derivative f'(x) (scaled lightly to show zero crossings)
+        ctx.save();
+        ctx.strokeStyle = pal.amber;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let px = 0; px <= W; px += 3) {
+          const x = (px - ox) / scale;
+          const py = toY(df(x) * 0.45);
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Extrema guide lines if a > 0
+        if (st.a > 0.02) {
+          const r = Math.sqrt(st.a);
+          [-r, r].forEach(function (ex) {
+            const ey = f(ex);
+            ctx.save();
+            ctx.strokeStyle = pal.vermilion;
+            ctx.globalAlpha = 0.5;
+            ctx.setLineDash([3, 4]);
+            ctx.beginPath();
+            ctx.moveTo(toX(ex), oy);
+            ctx.lineTo(toX(ex), toY(ey));
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.arc(toX(ex), toY(ey), 5, 0, Math.PI * 2);
+            ctx.fillStyle = pal.vermilion;
+            ctx.fill();
+            ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+            ctx.fillText(ex < 0 ? '極大' : '極小', toX(ex) + 7, toY(ey) + (ex < 0 ? -6 : 12));
+            ctx.restore();
+          });
+        } else if (Math.abs(st.a) <= 0.02) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(toX(0), toY(st.b), 6, 0, Math.PI * 2);
+          ctx.fillStyle = pal.vermilion;
+          ctx.fill();
+          ctx.font = '700 11px ui-monospace, Menlo, monospace';
+          ctx.fillText('変曲点(水平)', toX(0) + 9, toY(st.b) - 6);
+          ctx.restore();
+        }
+
+        // Main cubic curve
+        ctx.save();
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let px = 0; px <= W; px += 2) {
+          const x = (px - ox) / scale;
+          const py = toY(f(x));
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Tangent line at x0
+        const y0 = f(st.x0);
+        const m = df(st.x0);
+        ctx.save();
+        ctx.strokeStyle = pal.cyan;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(toX(st.x0 - 1.8), toY(y0 - 1.8 * m));
+        ctx.lineTo(toX(st.x0 + 1.8), toY(y0 + 1.8 * m));
+        ctx.stroke();
+        ctx.restore();
+
+        drawHandle(ctx, toX(st.x0), toY(y0), pal.cyan, 'x₀=' + fmtNum(st.x0, 2), pal);
+
+        // Legend for derivative
+        ctx.save();
+        ctx.font = '10.5px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = pal.amber;
+        ctx.fillText('--- 導関数 f\'(x) (×0.45)', 12, H - 36);
+        ctx.restore();
+      },
+      hitTest: function (mx, my, st, W, H) {
+        const { ox, oy, scale } = this.getViewport(W, H);
+        const y0 = st.x0 * st.x0 * st.x0 - 3 * st.a * st.x0 + st.b;
+        if (Math.hypot(mx - (ox + st.x0 * scale), my - (oy - y0 * scale)) < 30) return 'tangent';
+        return null;
+      },
+      onDrag: function (handle, mx, my, st, W, H) {
+        if (handle !== 'tangent') return {};
+        const { ox, scale } = this.getViewport(W, H);
+        return { x0: Math.max(-2.5, Math.min(2.5, (mx - ox) / scale)) };
+      },
+      guide: {
+        pattern: '3次関数 f(x) = x³ − 3ax + b が極値をもつ定数 a の範囲を求めよ。',
+        triggers: [
+          { label: 'a = 1 (極値2つ)', values: { a: 1.0, x0: 1.0, b: 0.0 } },
+          { label: 'a = 0 (変曲点合体)', values: { a: 0.0, x0: 0.0, b: 0.0 } },
+          { label: 'a = −1 (単調増加)', values: { a: -1.0, x0: 0.0, b: 0.0 } },
+          { label: 'a = 2.25 (極値±1.5)', values: { a: 2.25, x0: -1.5, b: 0.0 } }
+        ],
+        steps: [
+          '導関数 f\'(x) = 3x² − 3a を計算する。',
+          '極値をもつ ⇔ f\'(x) = 0 の前後で符号が変化する。',
+          '2次方程式 f\'(x) = 0 が異なる2実数解をもつ条件 D > 0 を立てる。',
+          'D = 0（a = 0）は重解で符号が変わらないため極値にならない点に注意。'
+        ],
+        intuition: '破線の放物線 f\'(x) が x 軸を2回貫くあいだだけ極大・極小が生まれる。a → 0 で2つの極値が近づき、a = 0 で1つの水平変曲点へ潰れる。'
+      }
+    },
+
+    /* -------------------------------------------------------
+       3. 高物・光学：薄肉レンズ写像
+    ------------------------------------------------------- */
+    {
+      id: 'lens',
+      tag: '高物・光学',
+      title: '薄肉レンズ写像',
+      defaultTheme: 'dark',
+      dragHint: '物体先端をドラッグ可',
+      animated: false,
+      params: [
+        {
+          key: 'a', symbol: 'a', label: '物体距離', unit: 'mm',
+          min: 20, max: 280, step: 1, defaultVal: 160, digits: 0, color: '',
+          snaps: function (st) {
+            return [
+              { val: st.f, label: 'a=f(像消失)' },
+              { val: st.f * 2, label: 'a=2f(等倍実像)' }
+            ];
+          }
+        },
+        {
+          key: 'f', symbol: 'f', label: '焦点距離', unit: 'mm',
+          min: 40, max: 140, step: 1, defaultVal: 80, digits: 0, color: 'c-amber',
+          snaps: function () { return [{ val: 80, label: 'f=80' }, { val: 100, label: 'f=100' }]; }
+        },
+        {
+          key: 'h', symbol: 'h', label: '物体高さ', unit: 'mm',
+          min: 18, max: 75, step: 1, defaultVal: 44, digits: 0, color: 'c-cyan',
+          snaps: function () { return [{ val: 40, label: 'h=40' }]; }
+        }
+      ],
+      getStatus: function (st) {
+        if (Math.abs(st.a - st.f) < 1.2) return { text: '臨界：a = f（平行光線・像消失）', snapped: true };
+        if (Math.abs(st.a - 2 * st.f) < 1.5) return { text: '臨界：a = 2f（等倍倒立実像 m=1.00）', snapped: true };
+        const b = (st.a * st.f) / (st.a - st.f);
+        const m = Math.abs(b / st.a);
+        if (b > 0) return { text: '倒立実像：b = +' + fmtNum(b, 0) + ' / m = ' + fmtNum(m, 2), snapped: false };
+        return { text: '正立虚像：b = ' + fmtNum(b, 0) + ' / m = ' + fmtNum(m, 2), snapped: false };
+      },
+      formatFormula: function (st, activeKey) {
+        const isInf = Math.abs(st.a - st.f) < 0.8;
+        const b = isInf ? Infinity : (st.a * st.f) / (st.a - st.f);
+        const m = isInf ? Infinity : Math.abs(b / st.a);
+        return (
+          '<span class="math-expr">' +
+          '<span class="math-frac"><span class="num">1</span><span class="den">' + hl('a', fmtNum(st.a, 0), activeKey) + '</span></span>' +
+          ' + <span class="math-frac"><span class="num">1</span><span class="den">' + (isInf ? '∞' : fmtNum(b, 0)) + '</span></span>' +
+          ' = <span class="math-frac"><span class="num">1</span><span class="den">' + hl('f', fmtNum(st.f, 0), activeKey, 'c-amber') + '</span></span></span>' +
+          '<span class="math-expr">m = ' + (isInf ? '∞' : fmtNum(m, 2)) + '</span>'
+        );
+      },
+      getViewport: function (W, H) {
+        const scale = Math.min(W / 540, H / 260);
+        return { cx: W * 0.5, cy: H * 0.54, scale: Math.max(0.55, Math.min(1.6, scale)) };
+      },
+      draw: function (ctx, st, W, H, pal) {
+        const { cx, cy, scale } = this.getViewport(W, H);
+        const toX = function (x) { return cx + x * scale; };
+        const toY = function (y) { return cy - y * scale; };
+
+        // Subtle optical bench grid
+        ctx.save();
+        ctx.strokeStyle = pal.gridMinor;
+        ctx.lineWidth = 1;
+        const step = 20 * scale;
+        ctx.beginPath();
+        for (let x = cx % step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = cy % step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+
+        // Optical Axis
+        ctx.strokeStyle = pal.inkSoft;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(W, cy);
+        ctx.stroke();
+
+        // Thin Convex Lens
+        const lensH = Math.min(H * 0.4, 118 * scale);
+        ctx.fillStyle = pal.cyanSoft;
+        ctx.strokeStyle = pal.cyan;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - lensH);
+        ctx.quadraticCurveTo(cx + 14 * scale, cy, cx, cy + lensH);
+        ctx.quadraticCurveTo(cx - 14 * scale, cy, cx, cy - lensH);
+        ctx.fill();
+        ctx.stroke();
+
+        // Focal points F, 2F
+        [-2, -1, 1, 2].forEach(function (k) {
+          const fx = toX(k * st.f);
+          ctx.fillStyle = pal.amber;
+          ctx.beginPath();
+          ctx.arc(fx, cy, Math.abs(k) === 1 ? 4 : 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '600 10.5px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          const lbl = k === -2 ? '2F' : k === -1 ? 'F' : k === 1 ? "F'" : "2F'";
+          ctx.fillText(lbl, fx, cy + 16);
+        });
+        ctx.restore();
+
+        const ox = -st.a;
+        const oh = st.h;
+        const isInf = Math.abs(st.a - st.f) < 0.8;
+        const b = isInf ? Infinity : (st.a * st.f) / (st.a - st.f);
+        const ih = isInf ? 0 : -oh * (b / st.a);
+
+        // Principal Rays
+        ctx.save();
+        ctx.lineWidth = 1.5;
+
+        // Ray 1: Parallel to axis -> through F'
+        ctx.strokeStyle = pal.amber;
+        ctx.beginPath();
+        ctx.moveTo(toX(ox), toY(oh));
+        ctx.lineTo(cx, toY(oh));
+        const slope1 = -oh / st.f;
+        const farRight = (W - cx) / scale + 40;
+        ctx.lineTo(toX(farRight), toY(oh + slope1 * farRight));
+        ctx.stroke();
+
+        // Ray 2: Through center (0, 0)
+        ctx.strokeStyle = pal.cyan;
+        ctx.beginPath();
+        ctx.moveTo(toX(ox), toY(oh));
+        const slope2 = -oh / st.a;
+        ctx.lineTo(toX(farRight), toY(slope2 * farRight));
+        ctx.stroke();
+
+        // Virtual backward extensions if a < f
+        if (!isInf && b < 0) {
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = pal.amber;
+          ctx.globalAlpha = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(cx, toY(oh));
+          ctx.lineTo(toX(b), toY(ih));
+          ctx.stroke();
+
+          ctx.strokeStyle = pal.cyan;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(toX(b), toY(ih));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+
+        // Object arrow
+        drawArrow(ctx, toX(ox), cy, toX(ox), toY(oh), pal.vermilion, 3, false);
+        drawHandle(ctx, toX(ox), toY(oh), pal.vermilion, '物体', pal);
+
+        // Image arrow
+        if (!isInf) {
+          const isReal = b > 0;
+          const clampedIh = Math.max(-220, Math.min(220, ih));
+          drawArrow(ctx, toX(b), cy, toX(b), toY(clampedIh), isReal ? pal.ink : pal.cyan, 2.8, !isReal);
+          ctx.save();
+          ctx.font = '700 11px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = isReal ? pal.ink : pal.cyan;
+          ctx.textAlign = 'center';
+          ctx.fillText(isReal ? '実像' : '虚像', toX(b), toY(clampedIh) + (clampedIh >= 0 ? -10 : 16));
+          ctx.restore();
+        }
+      },
+      hitTest: function (mx, my, st, W, H) {
+        const { cx, cy, scale } = this.getViewport(W, H);
+        const px = cx - st.a * scale;
+        const py = cy - st.h * scale;
+        if (Math.hypot(mx - px, my - py) < 32) return 'object';
+        return null;
+      },
+      onDrag: function (handle, mx, my, st, W, H) {
+        if (handle !== 'object') return {};
+        const { cx, cy, scale } = this.getViewport(W, H);
+        return {
+          a: Math.max(20, Math.min(280, (cx - mx) / scale)),
+          h: Math.max(18, Math.min(75, (cy - my) / scale))
+        };
+      },
+      guide: {
+        pattern: '焦点距離 f の凸レンズ前方の距離 a に物体を置くとき、像の位置 b と倍率 m を求めよ。',
+        triggers: [
+          { label: 'a = 2f (等倍実像)', values: { a: 160, f: 80, h: 44 } },
+          { label: 'a = 1.4f (拡大実像)', values: { a: 112, f: 80, h: 44 } },
+          { label: 'a = f (像消失)', values: { a: 80, f: 80, h: 44 } },
+          { label: 'a = 0.6f (正立虚像)', values: { a: 48, f: 80, h: 44 } }
+        ],
+        steps: [
+          '薄肉レンズの写像公式 1/a + 1/b = 1/f を立てる（凸レンズは f > 0）。',
+          'b = af / (a − f) と解き、分母 a − f の符号で実像・虚像を判定する。',
+          'b > 0 ならレンズ後方に倒立実像、b < 0 ならレンズ前方に正立虚像。',
+          '倍率 m = |b/a| = |f / (a − f)| で拡大・縮小を読み取る。'
+        ],
+        intuition: 'a が f へ近づくほど射出光線の収束角が浅くなり、a = f で完全に平行化して像が無限遠へ飛ぶ。f を跨ぐと光線が広がり、逆延長線上に虚像が現れる。'
+      }
+    },
+
+    /* -------------------------------------------------------
+       4. 高物〜大1力学：単振動・減衰振動
+    ------------------------------------------------------- */
+    {
+      id: 'damping',
+      tag: '高物〜大1力学',
+      title: '単振動・減衰振動',
+      defaultTheme: 'light',
+      dragHint: '時間発展 60fps 再生中',
+      animated: true,
+      params: [
+        {
+          key: 'zeta', symbol: 'ζ', label: '減衰比', unit: '',
+          min: 0.0, max: 2.2, step: 0.02, defaultVal: 0.22, digits: 2, color: '',
+          snaps: function () {
+            return [
+              { val: 0.0, label: 'ζ=0(単振動)' },
+              { val: 1.0, label: 'ζ=1(臨界減衰)' }
+            ];
+          }
+        },
+        {
+          key: 'w0', symbol: 'ω₀', label: '固有角振動数', unit: 'rad/s',
+          min: 1.0, max: 8.0, step: 0.1, defaultVal: 3.5, digits: 1, color: 'c-cyan',
+          snaps: function () { return [{ val: 3.14, label: 'ω₀≈π' }]; }
+        },
+        {
+          key: 'x0', symbol: 'x₀', label: '初期変位', unit: '',
+          min: 0.2, max: 1.5, step: 0.05, defaultVal: 1.0, digits: 2, color: 'c-amber',
+          snaps: function () { return [{ val: 1.0, label: 'x₀=1' }]; }
+        }
+      ],
+      evalX: function (st, t) {
+        const z = st.zeta, w = st.w0, x0 = st.x0;
+        if (z < 0.001) return x0 * Math.cos(w * t);
+        if (Math.abs(z - 1.0) < 0.015) {
+          return x0 * (1 + w * t) * Math.exp(-w * t);
+        }
+        if (z < 1.0) {
+          const wd = w * Math.sqrt(1 - z * z);
+          return x0 * Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+        }
+        const r = Math.sqrt(z * z - 1);
+        const l1 = -w * (z - r);
+        const l2 = -w * (z + r);
+        const c1 = (x0 * l2) / (l2 - l1);
+        const c2 = (-x0 * l1) / (l2 - l1);
+        return c1 * Math.exp(l1 * t) + c2 * Math.exp(l2 * t);
+      },
+      getStatus: function (st) {
+        if (st.zeta < 0.015) return { text: '臨界：ζ = 0（エネルギー保存・単振動）', snapped: true };
+        if (Math.abs(st.zeta - 1.0) < 0.02) return { text: '臨界：ζ = 1.00（臨界減衰・最短収束）', snapped: true };
+        if (st.zeta < 1.0) return { text: '不足減衰（0 < ζ < 1・振動減衰）', snapped: false };
+        return { text: '過減衰（ζ > 1・振動せず緩慢収束）', snapped: false };
+      },
+      formatFormula: function (st, activeKey) {
+        return (
+          '<span class="math-expr">ẍ + 2·' + hl('zeta', fmtNum(st.zeta, 2), activeKey) + '·' +
+          hl('w0', fmtNum(st.w0, 1), activeKey, 'c-cyan') + '·ẋ + ' +
+          fmtNum(st.w0 * st.w0, 1) + 'x = 0</span>' +
+          '<span class="math-expr">x(0)=' + hl('x0', fmtNum(st.x0, 2), activeKey, 'c-amber') + '</span>'
+        );
+      },
+      draw: function (ctx, st, W, H, pal, tSim) {
+        const splitX = Math.min(130, W * 0.25);
+        const plotL = splitX + 18;
+        const plotR = W - 16;
+        const plotW = Math.max(80, plotR - plotL);
+        const cy = H * 0.56;
+        const ampScale = Math.min(H * 0.24, 90);
+        const tWindow = 6.0;
+        const tCur = tSim % tWindow;
+
+        // Left: Mass-Spring-Damper mechanical bench
+        const curX = this.evalX(st, tCur);
+        const massY = cy - curX * ampScale;
+        const anchorX = splitX * 0.52;
+        const wallY = cy - ampScale * 1.65;
+
+        ctx.save();
+        // Divider
+        ctx.strokeStyle = pal.gridMajor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(splitX, 44); ctx.lineTo(splitX, H - 30);
+        ctx.stroke();
+
+        // Top ceiling wall
+        ctx.strokeStyle = pal.inkSoft;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(anchorX - 28, wallY); ctx.lineTo(anchorX + 28, wallY);
+        ctx.stroke();
+
+        // Spring coils
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 1.6;
+        const coils = 9;
+        const springTop = wallY;
+        const springBot = massY - 14;
+        ctx.beginPath();
+        ctx.moveTo(anchorX, springTop);
+        for (let i = 1; i <= coils; i++) {
+          const y = springTop + ((springBot - springTop) * (i - 0.5)) / coils;
+          const dx = (i % 2 === 0 ? 1 : -1) * 11;
+          ctx.lineTo(anchorX + dx, y);
+        }
+        ctx.lineTo(anchorX, springBot);
+        ctx.stroke();
+
+        // Equilibrium reference line
+        ctx.strokeStyle = pal.gridMajor;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(anchorX - 26, cy); ctx.lineTo(plotR, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Mass block
+        ctx.fillStyle = pal.vermilion;
+        ctx.fillRect(anchorX - 18, massY - 14, 36, 28);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 11px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('m', anchorX, massY);
+        ctx.restore();
+
+        // Right: Time plot grid
+        ctx.save();
+        ctx.strokeStyle = pal.gridMinor;
+        ctx.lineWidth = 1;
+        for (let sec = 0; sec <= tWindow; sec += 0.5) {
+          const px = plotL + (sec / tWindow) * plotW;
+          ctx.beginPath();
+          ctx.moveTo(px, 50); ctx.lineTo(px, H - 32);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = pal.inkSoft;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(plotL, cy); ctx.lineTo(plotR, cy);
+        ctx.moveTo(plotL, 50); ctx.lineTo(plotL, H - 32);
+        ctx.stroke();
+
+        // Envelope curves when 0 < zeta < 1
+        if (st.zeta > 0.01 && st.zeta < 1.0) {
+          ctx.strokeStyle = pal.amber;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4, 4]);
+          [1, -1].forEach(function (sgn) {
+            ctx.beginPath();
+            for (let i = 0; i <= 100; i++) {
+              const tt = (tWindow * i) / 100;
+              const env = sgn * st.x0 * Math.exp(-st.zeta * st.w0 * tt);
+              const px = plotL + (tt / tWindow) * plotW;
+              const py = cy - env * ampScale;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+
+        // Waveform x(t)
+        ctx.strokeStyle = pal.cyan;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        const N = 220;
+        for (let i = 0; i <= N; i++) {
+          const tt = (tWindow * i) / N;
+          const xx = this.evalX(st, tt);
+          const px = plotL + (tt / tWindow) * plotW;
+          const py = cy - xx * ampScale;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Playhead cursor
+        const curPx = plotL + (tCur / tWindow) * plotW;
+        ctx.strokeStyle = pal.vermilion;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(curPx, 50); ctx.lineTo(curPx, H - 32);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(curPx, massY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = pal.vermilion;
+        ctx.fill();
+
+        // Time axis labels
+        ctx.fillStyle = pal.inkMuted;
+        ctx.font = '10px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center';
+        for (let sec = 1; sec <= tWindow; sec++) {
+          const px = plotL + (sec / tWindow) * plotW;
+          ctx.fillText(sec + 's', px, cy + 14);
+        }
+        ctx.restore();
+      },
+      hitTest: function () { return null; },
+      onDrag: function () { return {}; },
+      guide: {
+        pattern: '減衰振動 ẍ + 2ζω₀ẋ + ω₀²x = 0 の一般解を、減衰比 ζ の大きさで分類せよ。',
+        triggers: [
+          { label: 'ζ = 0 (単振動)', values: { zeta: 0.0, w0: 3.5, x0: 1.0 } },
+          { label: 'ζ = 0.2 (不足減衰)', values: { zeta: 0.2, w0: 3.5, x0: 1.0 } },
+          { label: 'ζ = 1.0 (臨界減衰)', values: { zeta: 1.0, w0: 3.5, x0: 1.0 } },
+          { label: 'ζ = 1.8 (過減衰)', values: { zeta: 1.8, w0: 3.5, x0: 1.0 } }
+        ],
+        steps: [
+          'x = e^(λt) を代入し、特性方程式 λ² + 2ζω₀λ + ω₀² = 0 を得る。',
+          '判別式 D/4 = ω₀²(ζ² − 1) の符号で3つに場合分けする。',
+          'ζ < 1 は共役複素解となり、包絡線 e^(−ζω₀t) に包まれながら振動する。',
+          'ζ = 1 は重解 (C₁+C₂t)e^(−ω₀t) で振動せず最速で0へ収束する。'
+        ],
+        intuition: 'ζ を大きくしすぎると（過減衰）粘性が強すぎてかえって戻りが遅くなる。振動せず最も速く止まる理想境界が臨界減衰 ζ = 1。'
+      }
+    },
+
+    /* -------------------------------------------------------
+       5. 大1線形代数：2×2行列の一次変換と固有値
+    ------------------------------------------------------- */
+    {
+      id: 'matrix',
+      tag: '大1線形代数',
+      title: '2×2行列と固有値',
+      defaultTheme: 'light',
+      dragHint: '基底 e₁, e₂ をドラッグ可',
+      animated: false,
+      params: [
+        {
+          key: 'a', symbol: 'a₁₁', label: 'e₁ の x 成分', unit: '',
+          min: -2.5, max: 2.5, step: 0.05, defaultVal: 1.5, digits: 2, color: '',
+          snaps: function () { return [{ val: -1, label: '−1' }, { val: 0, label: '0' }, { val: 1, label: '1' }]; }
+        },
+        {
+          key: 'c', symbol: 'a₂₁', label: 'e₁ の y 成分', unit: '',
+          min: -2.5, max: 2.5, step: 0.05, defaultVal: 0.4, digits: 2, color: '',
+          snaps: function () { return [{ val: 0, label: '0' }, { val: 1, label: '1' }]; }
+        },
+        {
+          key: 'b', symbol: 'a₁₂', label: 'e₂ の x 成分', unit: '',
+          min: -2.5, max: 2.5, step: 0.05, defaultVal: 0.5, digits: 2, color: 'c-cyan',
+          snaps: function () { return [{ val: -1, label: '−1' }, { val: 0, label: '0' }, { val: 1, label: '1' }]; }
+        },
+        {
+          key: 'd', symbol: 'a₂₂', label: 'e₂ の y 成分', unit: '',
+          min: -2.5, max: 2.5, step: 0.05, defaultVal: 1.1, digits: 2, color: 'c-cyan',
+          snaps: function () { return [{ val: -1, label: '−1' }, { val: 0, label: '0' }, { val: 1, label: '1' }]; }
+        }
+      ],
+      getEigen: function (st) {
+        const tr = st.a + st.d;
+        const det = st.a * st.d - st.b * st.c;
+        const disc = tr * tr - 4 * det;
+        if (disc < -1e-6) {
+          return { type: 'complex', re: tr / 2, im: Math.sqrt(-disc) / 2, det: det, tr: tr, disc: disc };
+        }
+        const sq = Math.sqrt(Math.max(0, disc));
+        const l1 = (tr + sq) / 2;
+        const l2 = (tr - sq) / 2;
+        const vecFor = function (lam) {
+          const r1x = st.a - lam, r1y = st.b;
+          const r2x = st.c, r2y = st.d - lam;
+          let vx, vy;
+          if (Math.hypot(r1x, r1y) >= Math.hypot(r2x, r2y) && Math.hypot(r1x, r1y) > 1e-6) {
+            vx = -r1y; vy = r1x;
+          } else if (Math.hypot(r2x, r2y) > 1e-6) {
+            vx = -r2y; vy = r2x;
+          } else {
+            vx = 1; vy = 0;
+          }
+          const n = Math.hypot(vx, vy) || 1;
+          return { x: vx / n, y: vy / n };
+        };
+        return {
+          type: Math.abs(disc) < 0.04 ? 'repeated' : 'real',
+          l1: l1, l2: l2, v1: vecFor(l1), v2: vecFor(l2),
+          det: det, tr: tr, disc: disc
+        };
+      },
+      getStatus: function (st) {
+        const eg = this.getEigen(st);
+        if (Math.abs(eg.det) < 0.04) return { text: '臨界：det A = 0（面積0・次元潰れ）', snapped: true };
+        if (eg.type === 'complex') return { text: '複素固有値：λ = ' + fmtNum(eg.re, 2) + ' ± ' + fmtNum(eg.im, 2) + 'i（回転）', snapped: false };
+        if (eg.type === 'repeated') return { text: '臨界：重複固有値 λ = ' + fmtNum(eg.l1, 2), snapped: true };
+        return { text: '実固有値：λ₁=' + fmtNum(eg.l1, 2) + ', λ₂=' + fmtNum(eg.l2, 2), snapped: false };
+      },
+      formatFormula: function (st, activeKey) {
+        const det = st.a * st.d - st.b * st.c;
+        return (
+          '<span class="math-expr">A = <span class="math-mat">' +
+          hl('a', fmtNum(st.a, 2), activeKey) + hl('b', fmtNum(st.b, 2), activeKey, 'c-cyan') +
+          hl('c', fmtNum(st.c, 2), activeKey) + hl('d', fmtNum(st.d, 2), activeKey, 'c-cyan') +
+          '</span></span>' +
+          '<span class="math-expr">det=' + fmtNum(det, 2) + '</span>'
+        );
+      },
+      getViewport: function (W, H) {
+        const scale = Math.min(W, H) / 6.2;
+        return { ox: W * 0.5, oy: H * 0.52, scale: Math.max(32, Math.min(84, scale)) };
+      },
+      draw: function (ctx, st, W, H, pal) {
+        const { ox, oy, scale } = this.getViewport(W, H);
+        const toX = function (x) { return ox + x * scale; };
+        const toY = function (y) { return oy - y * scale; };
+        const tx = function (x, y) { return st.a * x + st.b * y; };
+        const ty = function (x, y) { return st.c * x + st.d * y; };
+
+        drawCartesianGrid(ctx, W, H, ox, oy, scale, pal);
+
+        // Transformed grid lines
+        ctx.save();
+        ctx.strokeStyle = pal.cyan;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.1;
+        const rng = 4;
+        for (let k = -rng; k <= rng; k++) {
+          ctx.beginPath();
+          ctx.moveTo(toX(tx(k, -rng)), toY(ty(k, -rng)));
+          ctx.lineTo(toX(tx(k, rng)), toY(ty(k, rng)));
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(toX(tx(-rng, k)), toY(ty(-rng, k)));
+          ctx.lineTo(toX(tx(rng, k)), toY(ty(rng, k)));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Unit square -> Transformed parallelogram
+        const det = st.a * st.d - st.b * st.c;
+        ctx.save();
+        ctx.fillStyle = det >= 0 ? pal.cyanSoft : pal.vermilionSoft;
+        ctx.strokeStyle = det >= 0 ? pal.cyan : pal.vermilion;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(st.a), toY(st.c));
+        ctx.lineTo(toX(st.a + st.b), toY(st.c + st.d));
+        ctx.lineTo(toX(st.b), toY(st.d));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Eigenvector invariant lines (when real)
+        const eg = this.getEigen(st);
+        if (eg.type !== 'complex') {
+          const drawEigenLine = function (v, lam, lbl) {
+            ctx.save();
+            ctx.strokeStyle = pal.amber;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([7, 4]);
+            ctx.beginPath();
+            ctx.moveTo(toX(-v.x * 5), toY(-v.y * 5));
+            ctx.lineTo(toX(v.x * 5), toY(v.y * 5));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // Scaled eigenvector arrow
+            drawArrow(ctx, toX(0), toY(0), toX(v.x * lam), toY(v.y * lam), pal.amber, 2.2, false);
+            ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+            ctx.fillStyle = pal.amber;
+            ctx.fillText(lbl + '=' + fmtNum(lam, 2), toX(v.x * 1.45) + 4, toY(v.y * 1.45) - 4);
+            ctx.restore();
+          };
+          drawEigenLine(eg.v1, eg.l1, 'λ₁');
+          if (eg.type === 'real') drawEigenLine(eg.v2, eg.l2, 'λ₂');
+        } else {
+          // Complex eigenvalue rotation indicator circle
+          ctx.save();
+          ctx.strokeStyle = pal.amber;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(ox, oy, scale * 1.15, 0, Math.PI * 1.65);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Basis vectors e1, e2
+        drawArrow(ctx, ox, oy, toX(st.a), toY(st.c), pal.vermilion, 3, false);
+        drawArrow(ctx, ox, oy, toX(st.b), toY(st.d), pal.cyan, 3, false);
+
+        drawHandle(ctx, toX(st.a), toY(st.c), pal.vermilion, 'e₁', pal);
+        drawHandle(ctx, toX(st.b), toY(st.d), pal.cyan, 'e₂', pal);
+      },
+      hitTest: function (mx, my, st, W, H) {
+        const { ox, oy, scale } = this.getViewport(W, H);
+        if (Math.hypot(mx - (ox + st.a * scale), my - (oy - st.c * scale)) < 28) return 'e1';
+        if (Math.hypot(mx - (ox + st.b * scale), my - (oy - st.d * scale)) < 28) return 'e2';
+        return null;
+      },
+      onDrag: function (handle, mx, my, st, W, H) {
+        const { ox, oy, scale } = this.getViewport(W, H);
+        const x = Math.max(-2.5, Math.min(2.5, (mx - ox) / scale));
+        const y = Math.max(-2.5, Math.min(2.5, (oy - my) / scale));
+        if (handle === 'e1') return { a: x, c: y };
+        if (handle === 'e2') return { b: x, d: y };
+        return {};
+      },
+      guide: {
+        pattern: '2×2行列 A の固有値・固有ベクトルを求め、一次変換の幾何学的意味を調べよ。',
+        triggers: [
+          { label: '対称行列 (直交固有軸)', values: { a: 1.5, b: 0.6, c: 0.6, d: 1.0 } },
+          { label: '回転 (複素固有値)', values: { a: 0.7, b: -0.7, c: 0.7, d: 0.7 } },
+          { label: 'せん断 (重複固有値)', values: { a: 1.0, b: 1.0, c: 0.0, d: 1.0 } },
+          { label: 'det=0 (直線へ潰れ)', values: { a: 1.4, b: 0.7, c: 0.8, d: 0.4 } }
+        ],
+        steps: [
+          '固有方程式 det(A − λI) = λ² − (tr A)λ + det A = 0 を解く。',
+          '各固有値 λ に対し (A − λI)v = 0 を解いて固有ベクトル v を求める。',
+          '異なる2実固有値なら P = (v₁ v₂) で対角化 P⁻¹AP = diag(λ₁, λ₂)。',
+          '判別式 Δ < 0 なら実固有軸は消え、空間全体が回転＋伸縮する。'
+        ],
+        intuition: '行列 A を掛けても「向きが変わらず伸縮するだけの特別な直線」が固有空間（琥珀の破線）。平行四辺形の面積倍率が |det A| で、負になると空間が裏返る。'
+      }
+    }
+  ];
+
+  /* =========================================================
+     Application State & DOM Refs
+  ========================================================= */
+  const app = {
+    modIdx: 0,
+    states: {},
+    activeParamKey: null,
+    orderMult: 1,
+    activeMobileTab: 'dial',
+    isSnapped: false,
+    lastSnapKey: null,
+    draggingHandle: null,
+    playing: true,
+    simTime: 0,
+    lastFrameTs: 0,
+    tween: null
+  };
+
+  // Initialize default states for each cartridge
+  CARTRIDGES.forEach(function (c) {
+    const st = {};
+    c.params.forEach(function (p) { st[p.key] = p.defaultVal; });
+    app.states[c.id] = st;
+  });
+
+  const el = {
+    moduleStrip: document.getElementById('moduleStrip'),
+    stagePane: document.getElementById('stagePane'),
+    canvas: document.getElementById('benchCanvas'),
+    formulaOverlay: document.getElementById('formulaOverlay'),
+    criticalBadge: document.getElementById('criticalBadge'),
+    dragHint: document.getElementById('dragHint'),
+    simControls: document.getElementById('simControls'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    icoPlayPause: document.getElementById('icoPlayPause'),
+    lblPlayPause: document.getElementById('lblPlayPause'),
+    btnRewind: document.getElementById('btnRewind'),
+    btnSound: document.getElementById('btnSound'),
+    lblSound: document.getElementById('lblSound'),
+    btnTheme: document.getElementById('btnTheme'),
+    icoTheme: document.getElementById('icoTheme'),
+    lblTheme: document.getElementById('lblTheme'),
+    btnReset: document.getElementById('btnReset'),
+    tabDial: document.getElementById('tabDial'),
+    tabGuide: document.getElementById('tabGuide'),
+    secDial: document.getElementById('secDial'),
+    secGuide: document.getElementById('secGuide'),
+    paramChips: document.getElementById('paramChips'),
+    vernierName: document.getElementById('vernierName'),
+    vernierReadout: document.getElementById('vernierReadout'),
+    orderSwitch: document.getElementById('orderSwitch'),
+    vernierTrack: document.getElementById('vernierTrack'),
+    vernierFill: document.getElementById('vernierFill'),
+    vernierScaleSvg: document.getElementById('vernierScaleSvg'),
+    vernierNotches: document.getElementById('vernierNotches'),
+    vernierCursor: document.getElementById('vernierCursor'),
+    btnStepDown: document.getElementById('btnStepDown'),
+    btnStepUp: document.getElementById('btnStepUp'),
+    limMin: document.getElementById('limMin'),
+    limSnapHint: document.getElementById('limSnapHint'),
+    limMax: document.getElementById('limMax'),
+    quickTriggers: document.getElementById('quickTriggers'),
+    guidePattern: document.getElementById('guidePattern'),
+    guideTriggers: document.getElementById('guideTriggers'),
+    guideSteps: document.getElementById('guideSteps'),
+    guideIntuition: document.getElementById('guideIntuition')
+  };
+
+  function currentMod() { return CARTRIDGES[app.modIdx]; }
+  function currentState() { return app.states[currentMod().id]; }
+  function currentParam() {
+    const mod = currentMod();
+    return mod.params.find(function (p) { return p.key === app.activeParamKey; }) || mod.params[0];
+  }
+
+  /* =========================================================
+     Theme Switching
+  ========================================================= */
+  function setTheme(mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    const isDark = mode === 'dark';
+    el.lblTheme.textContent = isDark ? '製図盤' : '暗室';
+    el.icoTheme.innerHTML = isDark
+      ? '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>'
+      : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    renderCanvas();
+  }
+
+  /* =========================================================
+     Vernier Scale & Snap Logic
+  ========================================================= */
+  function drawVernierTicks() {
+    let svg = '';
+    const count = 40;
+    for (let i = 0; i <= count; i++) {
+      const x = (i / count) * 100;
+      const isMajor = i % 10 === 0;
+      const isMid = i % 5 === 0;
+      const h = isMajor ? 18 : isMid ? 12 : 7;
+      const op = isMajor ? 0.55 : isMid ? 0.35 : 0.2;
+      svg += '<line x1="' + x + '%" y1="100%" x2="' + x + '%" y2="' + (100 - h * 2) + '%" stroke="currentColor" stroke-opacity="' + op + '" stroke-width="1"/>';
+    }
+    el.vernierScaleSvg.innerHTML = svg;
+  }
+
+  function applySnap(param, rawVal, st) {
+    const clamped = Math.max(param.min, Math.min(param.max, rawVal));
+    const range = param.max - param.min;
+    const snaps = param.snaps ? param.snaps(st) : [];
+    const tol = range * (app.orderMult === 0.1 ? 0.008 : 0.022);
+    for (let i = 0; i < snaps.length; i++) {
+      const s = snaps[i];
+      if (s.val >= param.min && s.val <= param.max && Math.abs(clamped - s.val) <= tol) {
+        return { val: s.val, snapped: true, snapLabel: s.label };
+      }
+    }
+    return { val: clamped, snapped: false, snapLabel: '' };
+  }
+
+  function setParamValue(key, rawVal, allowSnap) {
+    const mod = currentMod();
+    const st = currentState();
+    const param = mod.params.find(function (p) { return p.key === key; });
+    if (!param) return;
+
+    let finalVal = Math.max(param.min, Math.min(param.max, rawVal));
+    let snapped = false;
+    let snapLabel = '';
+    if (allowSnap) {
+      const res = applySnap(param, finalVal, st);
+      finalVal = res.val;
+      snapped = res.snapped;
+      snapLabel = res.snapLabel;
+    }
+
+    st[key] = finalVal;
+    const snapId = snapped ? key + ':' + snapLabel : null;
+    if (snapId && snapId !== app.lastSnapKey) {
+      playClick('snap');
+    }
+    app.isSnapped = snapped;
+    app.lastSnapKey = snapId;
+
+    updateReadouts();
+    renderCanvas();
+  }
+
+  /* =========================================================
+     Smooth Tween Animation for Guide Sync Triggers
+  ========================================================= */
+  function animateToPreset(targetValues) {
+    const st = currentState();
+    const startValues = {};
+    Object.keys(targetValues).forEach(function (k) {
+      startValues[k] = st[k];
+    });
+    playClick('tick');
+    app.tween = {
+      start: performance.now(),
+      duration: 400,
+      from: startValues,
+      to: targetValues
+    };
+    if (currentMod().animated) {
+      app.simTime = 0;
+    }
+  }
+
+  /* =========================================================
+     UI Rendering
+  ========================================================= */
+  function renderModuleStrip() {
+    el.moduleStrip.innerHTML = '';
+    CARTRIDGES.forEach(function (mod, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mod-pill' + (idx === app.modIdx ? ' is-active' : '');
+      btn.innerHTML = '<span class="mod-tag">' + mod.tag + '</span><span>' + mod.title + '</span>';
+      btn.addEventListener('click', function () {
+        selectModule(idx);
+      });
+      el.moduleStrip.appendChild(btn);
+    });
+  }
+
+  function renderParamChips() {
+    const mod = currentMod();
+    const st = currentState();
+    el.paramChips.innerHTML = '';
+    mod.params.forEach(function (p) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'param-chip' + (p.key === app.activeParamKey ? ' is-selected' : '');
+      btn.dataset.key = p.key;
+      btn.innerHTML = '<span class="p-sym">' + p.symbol + '</span><span class="p-val">' + fmtNum(st[p.key], p.digits) + '</span>';
+      btn.addEventListener('click', function () {
+        app.activeParamKey = p.key;
+        app.lastSnapKey = null;
+        playClick('tick');
+        renderParamChips();
+        updateVernierDeck();
+        updateReadouts();
+      });
+      el.paramChips.appendChild(btn);
+    });
+  }
+
+  function updateVernierDeck() {
+    const param = currentParam();
+    const st = currentState();
+    const pct = ((st[param.key] - param.min) / (param.max - param.min)) * 100;
+    const clampedPct = Math.max(0, Math.min(100, pct));
+
+    el.vernierName.textContent = param.symbol + ' — ' + param.label;
+    el.vernierReadout.textContent = fmtNum(st[param.key], param.digits) + (param.unit ? ' ' + param.unit : '');
+    el.vernierFill.style.width = clampedPct + '%';
+    el.vernierCursor.style.left = clampedPct + '%';
+    el.vernierTrack.classList.toggle('is-snapped', app.isSnapped);
+    el.limMin.textContent = fmtNum(param.min, param.digits);
+    el.limMax.textContent = fmtNum(param.max, param.digits);
+
+    // Critical snap notches on track
+    const snaps = param.snaps ? param.snaps(st) : [];
+    el.vernierNotches.innerHTML = '';
+    const labels = [];
+    snaps.forEach(function (s) {
+      if (s.val < param.min || s.val > param.max) return;
+      const sp = ((s.val - param.min) / (param.max - param.min)) * 100;
+      const d = document.createElement('div');
+      d.className = 'vernier-notch';
+      d.style.left = sp + '%';
+      el.vernierNotches.appendChild(d);
+      labels.push(s.label);
+    });
+    el.limSnapHint.textContent = labels.length ? '▼ ' + labels.join(' / ') : '';
+  }
+
+  function renderTriggers(container, triggers) {
+    container.innerHTML = '';
+    triggers.forEach(function (tr) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'trigger-chip';
+      btn.innerHTML = '<span class="dot"></span><span>' + tr.label + '</span>';
+      btn.addEventListener('click', function () {
+        animateToPreset(tr.values);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderGuide() {
+    const mod = currentMod();
+    el.guidePattern.textContent = mod.guide.pattern;
+    renderTriggers(el.guideTriggers, mod.guide.triggers);
+    renderTriggers(el.quickTriggers, mod.guide.triggers);
+    el.guideSteps.innerHTML = '';
+    mod.guide.steps.forEach(function (step) {
+      const li = document.createElement('li');
+      li.textContent = step;
+      el.guideSteps.appendChild(li);
+    });
+    el.guideIntuition.textContent = mod.guide.intuition;
+  }
+
+  function updateReadouts() {
+    const mod = currentMod();
+    const st = currentState();
+    el.formulaOverlay.innerHTML = mod.formatFormula(st, app.activeParamKey);
+
+    const status = mod.getStatus(st);
+    el.criticalBadge.textContent = status.text;
+    el.criticalBadge.classList.toggle('is-snapped', !!status.snapped);
+
+    // In-place update of param chip values without rebuilding DOM
+    const chips = el.paramChips.querySelectorAll('.param-chip');
+    chips.forEach(function (chip) {
+      const key = chip.dataset.key;
+      const p = mod.params.find(function (x) { return x.key === key; });
+      if (p) {
+        const valEl = chip.querySelector('.p-val');
+        if (valEl) valEl.textContent = fmtNum(st[key], p.digits);
+      }
+    });
+
+    updateVernierDeck();
+  }
+
+  function selectModule(idx) {
+    app.modIdx = idx;
+    app.tween = null;
+    app.lastSnapKey = null;
+    app.isSnapped = false;
+    const mod = currentMod();
+    app.activeParamKey = mod.params[0].key;
+    el.dragHint.textContent = mod.dragHint;
+    el.simControls.classList.toggle('is-hidden', !mod.animated);
+    if (mod.animated) {
+      app.simTime = 0;
+      app.playing = true;
+      updatePlayBtn();
+    }
+    setTheme(mod.defaultTheme);
+    renderModuleStrip();
+    renderParamChips();
+    renderGuide();
+    updateReadouts();
+    renderCanvas();
+  }
+
+  function updatePlayBtn() {
+    el.lblPlayPause.textContent = app.playing ? 'PAUSE' : 'PLAY';
+    el.icoPlayPause.innerHTML = app.playing
+      ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+      : '<polygon points="6,4 20,12 6,20"/>';
+  }
+
+  /* =========================================================
+     Canvas Sizing & Render Loop
+  ========================================================= */
+  let canvasW = 600, canvasH = 400;
+
+  function resizeCanvas() {
+    const rect = el.stagePane.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvasW = Math.max(200, Math.floor(rect.width));
+    canvasH = Math.max(180, Math.floor(rect.height));
+    el.canvas.width = Math.floor(canvasW * dpr);
+    el.canvas.height = Math.floor(canvasH * dpr);
+    const ctx = el.canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderCanvas();
+  }
+
+  function renderCanvas() {
+    const ctx = el.canvas.getContext('2d');
+    const pal = getPalette();
+    ctx.clearRect(0, 0, canvasW, canvasH);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, canvasW, canvasH);
+    currentMod().draw(ctx, currentState(), canvasW, canvasH, pal, app.simTime);
+  }
+
+  function tick(ts) {
+    if (!app.lastFrameTs) app.lastFrameTs = ts;
+    const dt = Math.min(0.05, (ts - app.lastFrameTs) / 1000);
+    app.lastFrameTs = ts;
+
+    let needsDraw = false;
+
+    if (app.tween) {
+      const elapsed = ts - app.tween.start;
+      const p = Math.min(1, elapsed / app.tween.duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const st = currentState();
+      Object.keys(app.tween.to).forEach(function (k) {
+        st[k] = app.tween.from[k] + (app.tween.to[k] - app.tween.from[k]) * ease;
+      });
+      if (p >= 1) {
+        app.tween = null;
+        playClick('snap');
+      }
+      updateReadouts();
+      needsDraw = true;
+    }
+
+    if (currentMod().animated && app.playing) {
+      app.simTime += dt;
+      needsDraw = true;
+    }
+
+    if (needsDraw) renderCanvas();
+    requestAnimationFrame(tick);
+  }
+
+  /* =========================================================
+     Pointer Interactions: Vernier Track & Direct Stage Drag
+  ========================================================= */
+  let trackDragging = false;
+  let trackStartX = 0;
+  let trackStartVal = 0;
+
+  function updateFromTrackPointer(clientX, isStart) {
+    const rect = el.vernierTrack.getBoundingClientRect();
+    const param = currentParam();
+    const range = param.max - param.min;
+
+    if (app.orderMult === 1) {
+      const ratio = (clientX - rect.left) / rect.width;
+      setParamValue(param.key, param.min + ratio * range, true);
+    } else {
+      if (isStart) {
+        trackStartX = clientX;
+        trackStartVal = currentState()[param.key];
+      } else {
+        const dxRatio = (clientX - trackStartX) / rect.width;
+        const delta = dxRatio * range * app.orderMult;
+        setParamValue(param.key, trackStartVal + delta, true);
+      }
+    }
+  }
+
+  el.vernierTrack.addEventListener('pointerdown', function (e) {
+    app.tween = null;
+    trackDragging = true;
+    el.vernierTrack.setPointerCapture(e.pointerId);
+    updateFromTrackPointer(e.clientX, true);
+  });
+
+  el.vernierTrack.addEventListener('pointermove', function (e) {
+    if (!trackDragging) return;
+    updateFromTrackPointer(e.clientX, false);
+  });
+
+  el.vernierTrack.addEventListener('pointerup', function () {
+    trackDragging = false;
+  });
+
+  el.vernierTrack.addEventListener('pointercancel', function () {
+    trackDragging = false;
+  });
+
+  // Step buttons (- / +)
+  function stepParam(dir) {
+    app.tween = null;
+    const param = currentParam();
+    const st = currentState();
+    const delta = param.step * app.orderMult * dir;
+    setParamValue(param.key, st[param.key] + delta, false);
+    playClick('tick');
+  }
+  el.btnStepDown.addEventListener('click', function () { stepParam(-1); });
+  el.btnStepUp.addEventListener('click', function () { stepParam(1); });
+
+  // Order multiplier switch
+  el.orderSwitch.addEventListener('click', function (e) {
+    const btn = e.target.closest('.order-btn');
+    if (!btn) return;
+    app.orderMult = parseFloat(btn.dataset.mult) || 1;
+    el.orderSwitch.querySelectorAll('.order-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b === btn);
+    });
+    playClick('tick');
+  });
+
+  // Direct Canvas Drag
+  function getCanvasCoords(e) {
+    const rect = el.canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  el.canvas.addEventListener('pointerdown', function (e) {
+    const mod = currentMod();
+    const pt = getCanvasCoords(e);
+    const handle = mod.hitTest(pt.x, pt.y, currentState(), canvasW, canvasH);
+    if (handle) {
+      app.tween = null;
+      app.draggingHandle = handle;
+      el.canvas.setPointerCapture(e.pointerId);
+      el.canvas.style.cursor = 'grabbing';
+    }
+  });
+
+  el.canvas.addEventListener('pointermove', function (e) {
+    if (!app.draggingHandle) return;
+    const mod = currentMod();
+    const pt = getCanvasCoords(e);
+    const updates = mod.onDrag(app.draggingHandle, pt.x, pt.y, currentState(), canvasW, canvasH);
+    Object.keys(updates).forEach(function (k) {
+      setParamValue(k, updates[k], true);
+    });
+  });
+
+  el.canvas.addEventListener('pointerup', function () {
+    app.draggingHandle = null;
+    el.canvas.style.cursor = 'crosshair';
+  });
+
+  el.canvas.addEventListener('pointercancel', function () {
+    app.draggingHandle = null;
+    el.canvas.style.cursor = 'crosshair';
+  });
+
+  /* =========================================================
+     Topbar & Tab Controls
+  ========================================================= */
+  el.btnSound.addEventListener('click', function () {
+    soundEnabled = !soundEnabled;
+    el.btnSound.classList.toggle('is-active', soundEnabled);
+    el.lblSound.textContent = soundEnabled ? 'CLICK' : 'MUTE';
+    if (soundEnabled) playClick('snap');
+  });
+
+  el.btnTheme.addEventListener('click', function () {
+    const cur = document.documentElement.getAttribute('data-theme');
+    setTheme(cur === 'dark' ? 'light' : 'dark');
+    playClick('tick');
+  });
+
+  el.btnReset.addEventListener('click', function () {
+    const mod = currentMod();
+    const target = {};
+    mod.params.forEach(function (p) { target[p.key] = p.defaultVal; });
+    animateToPreset(target);
+  });
+
+  el.btnPlayPause.addEventListener('click', function () {
+    app.playing = !app.playing;
+    updatePlayBtn();
+    playClick('tick');
+  });
+
+  el.btnRewind.addEventListener('click', function () {
+    app.simTime = 0;
+    renderCanvas();
+    playClick('tick');
+  });
+
+  function switchMobileTab(tab) {
+    app.activeMobileTab = tab;
+    const isDial = tab === 'dial';
+    el.tabDial.classList.toggle('is-active', isDial);
+    el.tabDial.setAttribute('aria-selected', String(isDial));
+    el.tabGuide.classList.toggle('is-active', !isDial);
+    el.tabGuide.setAttribute('aria-selected', String(!isDial));
+    el.secDial.classList.toggle('is-hidden-mobile', !isDial);
+    el.secGuide.classList.toggle('is-hidden-mobile', isDial);
+  }
+
+  el.tabDial.addEventListener('click', function () { switchMobileTab('dial'); });
+  el.tabGuide.addEventListener('click', function () { switchMobileTab('guide'); });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+     Boot
+  ========================================================= */
+  drawVernierTicks();
+  selectModule(0);
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
