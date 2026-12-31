@@ -1,5 +1,11 @@
 # VERNIER Changelog
 
+## v0.7.0 (2026-12-31) — Step D: 汎用数式プロッター・カメラ/写真OCR・逆引きクイズ
+- **新規モジュール (`plotter.js`)**: `eval` を使わない安全な再帰下降数式パーサ (`VernierExpr`) と自由解析カートリッジ `custom_plot` (`y = f(x; a, b, c)`) を追加。2D 曲線と 3D `a` 軸スライス曲面に対応し、全22単元構成へ拡張。
+- **カメラ/写真OCR＆オフライン式ルーター (`scanner.js`, `index.html`, `vernier.css`)**: ヘッダーに撮影・式入力モーダル (`#scanModal`) を追加。APIキー不要のオフライン数式パーサ（レンズ公式・2次関数頂点形・任意式 `f(x; a,b,c)` の自動振り分け＋プリセットチップ）に加え、端末内保存の Gemini API キー (`gemini-2.5-flash`) によるカメラ/写真数式OCRに対応。
+- **逆引きクイズ (`scanner.js`, `index.html`, `vernier.css`)**: ヘッダーに逆引きクイズモーダル (`#quizModal`) を追加。数理・物理・線形代数の全12問を数式レンダリング付きで出題し、解説から「盤面で実演する」ボタンで対象単元・臨界パラメータへ即座に遷移可能。
+- **数式記法・基盤更新 (`math-ui.js`, `app.js`, `sw.js`, Android)**: `math-ui.js` に `\in` → `∈` 変換を追加、`VERNIER_API.loadPayload` で `payload.expr` を直接反映可能に拡張。Service Worker を `vernier-v070` へ更新、Android 版を `versionCode = 9` / `versionName = "0.7.0"` / `cacheEpoch = 9` へ更新。
+
 ## v0.6.0 (2026-12-31)
 - **Android**: `versionCode = 8` / `versionName = "0.6.0"` / `cacheEpoch = 8`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v060'`)

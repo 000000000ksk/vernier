@@ -30,6 +30,7 @@
       .replace(/\\parallel(?![a-zA-Z])/g, '∥')
       .replace(/\\approx(?![a-zA-Z])/g, '≈')
       .replace(/\\perp(?![a-zA-Z])/g, '⊥')
+      .replace(/\\in(?![a-zA-Z])/g, '∈')
       .replace(/\\ /g, '&nbsp;');
 
     // Run 2 passes to support nested \sqrt{\frac{...}{...}} and \frac{...}{\sqrt{...}}

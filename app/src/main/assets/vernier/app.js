@@ -802,6 +802,7 @@
       openGlossaryTerm: openTermPopover,
       loadPayload: function (payload) {
         if (!payload) return false;
+        if (payload.expr && global.VernierExpr) global.VernierExpr.setCustomExpr(payload.expr);
         if (payload.moduleId) selectModule(payload.moduleId);
         if (payload.params) applyPreset(payload.params);
         if (payload.view === '3d' || payload.view === '2d') setViewMode(payload.view);
@@ -816,6 +817,7 @@
 
     drawVernierTicks();
     selectModule(0);
+    if (global.VernierStepD) global.VernierStepD.init();
     resizeCanvas();
     global.addEventListener('resize', resizeCanvas);
   }

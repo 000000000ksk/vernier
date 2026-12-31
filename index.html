@@ -34,6 +34,19 @@
       </button>
     </div>
     <div class="topbar-actions">
+      <button type="button" id="btnOpenScan" class="icon-btn" title="カメラ撮影・数式入力" aria-label="カメラ撮影・数式入力">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/>
+          <circle cx="12" cy="13" r="3.5"/>
+        </svg>
+      </button>
+      <button type="button" id="btnOpenQuiz" class="icon-btn" title="逆引きクイズ" aria-label="逆引きクイズ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.1-2.5 3.6"/>
+          <circle cx="12" cy="17.2" r="0.7" fill="currentColor"/>
+        </svg>
+      </button>
       <button type="button" id="btnSound" class="icon-btn is-active" title="クリック音" aria-label="クリック音切替">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M11 5L6 9H2v6h4l5 4V5z"/>
@@ -206,6 +219,70 @@
     </div>
   </div>
 
+  <!-- Formula Input & Camera OCR Modal -->
+  <div id="scanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="scanModalTitle" class="modal-title">数式入力 / カメラ撮影 OCR</div>
+        <button type="button" id="btnCloseScan" class="modal-close" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="scan-section">
+          <div class="guide-label">DIRECT FORMULA INPUT (OFFLINE / NO API KEY)</div>
+          <div class="scan-hint">y = f(x; a, b, c) を入力すると、一致する専用単元または汎用プロッターへ自動展開します。</div>
+          <input type="text" id="scanExprInput" class="scan-input" placeholder="例: a*sin(b*x)+c や y=2(x-1)^2-3" autocomplete="off" spellcheck="false">
+          <div class="expr-preset-row">
+            <button type="button" class="expr-preset-btn" data-expr="a*sin(b*x)+c">a·sin(bx)+c</button>
+            <button type="button" class="expr-preset-btn" data-expr="a*x^3-b*x+c">ax³−bx+c</button>
+            <button type="button" class="expr-preset-btn" data-expr="a*exp(-b*x^2)+c">ガウス波</button>
+            <button type="button" class="expr-preset-btn" data-expr="a*cos(b*x)*exp(-0.25*abs(x))+c">減衰余弦</button>
+            <button type="button" class="expr-preset-btn" data-expr="1/120+1/b=1/80">レンズ 1/120+1/b=1/80</button>
+          </div>
+          <button type="button" id="btnApplyExpr" class="apply-action">盤面へ展開する</button>
+        </div>
+
+        <div class="scan-section">
+          <div class="guide-label">CAMERA / PHOTO OCR (GEMINI VISION)</div>
+          <div class="scan-hint">問題集や板書を撮影し、Gemini API で数式とパラメータを自動抽出します（APIキーは端末内のみ保存）。</div>
+          <div class="scan-row">
+            <label for="scanFileInput" class="open-lesson-btn scan-file-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <span>カメラ撮影 / 写真を選択</span>
+            </label>
+            <input type="file" id="scanFileInput" accept="image/*" capture="environment" class="scan-file-hidden">
+          </div>
+          <img id="scanImgPreview" class="scan-preview" alt="選択した数式画像プレビュー" style="display:none;">
+          <div class="scan-row">
+            <input type="password" id="scanApiKey" class="scan-input" placeholder="Gemini APIキー（AIza...）" autocomplete="off">
+            <button type="button" id="btnSaveApiKey" class="open-lesson-btn">保存</button>
+          </div>
+          <button type="button" id="btnRunOcr" class="apply-action">AIで数式解析して盤面へ反映</button>
+          <div id="scanStatus" class="scan-status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reverse Quiz Modal -->
+  <div id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="quizModalTitle" class="modal-title">逆引きクイズ（数理・物理）</div>
+        <button type="button" id="btnCloseQuiz" class="modal-close" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="quizMeta" class="quiz-meta"></div>
+        <div id="quizQuestion" class="quiz-q"></div>
+        <div id="quizChoices" class="quiz-choices"></div>
+        <div id="quizFeedback" class="quiz-feedback" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Inline Term Quick Popover -->
   <div id="termPopover" class="term-popover-backdrop" role="dialog" aria-modal="true" aria-labelledby="tpName">
     <div class="term-popover">
@@ -234,6 +311,8 @@
   <script defer src="doc-hs-phys.js"></script>
   <script defer src="sim-uni.js"></script>
   <script defer src="doc-uni.js"></script>
+  <script defer src="plotter.js"></script>
+  <script defer src="scanner.js"></script>
   <script defer src="app.js"></script>
 </body>
 </html>
