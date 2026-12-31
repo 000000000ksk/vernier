@@ -440,4 +440,208 @@
       }
     }
   });
+
+
+  R.registerSim({
+    id: 'heat_engine',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '熱力学・熱サイクル',
+    tag: '高物・熱',
+    title: '熱サイクルと熱効率 e',
+    subtitle: 'P-V 図の矩形サイクルが囲む仕事 W と熱効率 e = W / Q_in',
+    hint: '圧力比と体積比を広げると、正味の仕事 W（内部面積）と熱効率が連動して変化します',
+    params: [
+      { key: 'pr', label: '圧力比 P₂/P₁', min: 1.5, max: 4.0, step: 0.1, def: 2.5, unit: '倍', color: 'vermilion' },
+      { key: 'vr', label: '体積比 V₂/V₁', min: 1.5, max: 4.0, step: 0.1, def: 2.5, unit: '倍', color: 'cyan' },
+      { key: 'cv', label: 'CV/(R) 選択', min: 1.5, max: 2.5, step: 1.0, def: 1.5, unit: '', color: 'amber' }
+    ],
+    snaps: { pr: [2, 3], vr: [2, 3], cv: [1.5, 2.5] },
+    critical: function (p) {
+      const Wnet = (p.pr - 1) * (p.vr - 1);
+      const Qin = p.cv * (p.pr - 1) + (p.cv + 1) * p.pr * (p.vr - 1);
+      const eff = Wnet / Qin;
+      return { text: '熱効率 e = W/Q_in = ' + fmtNum(eff * 100, 1) + '%（単原子/二原子で Q_in が変化）', tone: eff > 0.2 ? 'cyan' : 'amber' };
+    },
+    equation: function (p, ak) {
+      const Wnet = (p.pr - 1) * (p.vr - 1);
+      const Qin = p.cv * (p.pr - 1) + (p.cv + 1) * p.pr * (p.vr - 1);
+      return 'W = ' + fmtNum(Wnet, 2) + ' P₁V₁　Q_in = ' + fmtNum(Qin, 2) + ' P₁V₁　e = ' + hl('pr', fmtNum(Wnet / Qin * 100, 1) + '%', ak, 'vermilion');
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.135;
+      const proj = S.makeProjector(W, H, baseScale, 0.24, 0.78);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 4.5], [0, 4.5], [0, 3], ['V', 'P', 'T'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const pA = proj.project(1, 1, 0), pB = proj.project(1, p.pr, 0);
+      const pC = proj.project(p.vr, p.pr, 0), pD = proj.project(p.vr, 1, 0);
+      ctx.save();
+      ctx.fillStyle = pal.vermilionSoft;
+      ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pC.x, pC.y); ctx.lineTo(pD.x, pD.y); ctx.closePath();
+      ctx.fill();
+
+      S.drawArrow(ctx, pA.x, pA.y, pB.x, pB.y, pal.vermilion, 2.6, false);
+      S.drawArrow(ctx, pB.x, pB.y, pC.x, pC.y, pal.vermilion, 2.6, false);
+      S.drawArrow(ctx, pC.x, pC.y, pD.x, pD.y, pal.cyan, 2.6, false);
+      S.drawArrow(ctx, pD.x, pD.y, pA.x, pA.y, pal.cyan, 2.6, false);
+
+      const mid = proj.project((1 + p.vr) / 2, (1 + p.pr) / 2, 0);
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.ink;
+      ctx.fillText('W = ' + fmtNum((p.pr - 1) * (p.vr - 1), 2), mid.x - 28, mid.y + 4);
+      ctx.fillText('A', pA.x - 14, pA.y + 12);
+      ctx.fillText('B', pB.x - 14, pB.y - 6);
+      ctx.fillText('C', pC.x + 6, pC.y - 6);
+      ctx.fillText('D', pD.x + 6, pD.y + 12);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'standing_wave',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '波動・固有振動',
+    tag: '高物・波動',
+    title: '定常波・弦／気柱の固有振動',
+    subtitle: '逆向き進行波の合成と倍率 m による節・腹の並び',
+    hint: '位相 ωt を動かすと節（動かず）と腹（最大振幅 2A）のコントラストが見えます',
+    params: [
+      { key: 'm', label: '倍振動 m', min: 1, max: 5, step: 1, def: 3, unit: '倍', color: 'vermilion' },
+      { key: 'phase', label: '位相 ωt', min: 0, max: 6.28, step: 0.1, def: 0.6, unit: 'rad', color: 'cyan' },
+      { key: 'open', label: '端条件(0両閉/1開)', min: 0, max: 1, step: 1, def: 0, unit: '', color: 'amber' }
+    ],
+    snaps: { m: [1, 2, 3, 4], phase: [0, 1.57, 3.14], open: [0, 1] },
+    critical: function (p) {
+      const m = Math.round(p.m);
+      const isOpen = Math.round(p.open) === 1;
+      if (!isOpen) return { text: '弦/開管 m=' + m + ' 倍振動：波長 λ = 2L/' + m + '（節 ' + (m + 1) + ' 個）', tone: 'cyan' };
+      return { text: '閉管 (2m−1) 倍振動：波長 λ = 4L/' + (2 * m - 1) + '（奇数倍のみ共鳴）', tone: 'amber' };
+    },
+    equation: function (p, ak) {
+      const m = Math.round(p.m);
+      const isOpen = Math.round(p.open) === 1;
+      return isOpen
+        ? '閉管：L = ' + hl('m', 2 * m - 1, ak, 'amber') + '·(λ/4)　[ωt = ' + hl('phase', fmtNum(p.phase, 2), ak, 'cyan') + ']'
+        : '弦/開管：L = ' + hl('m', m, ak, 'vermilion') + '·(λ/2)　[ωt = ' + hl('phase', fmtNum(p.phase, 2), ak, 'cyan') + ']';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.125;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.54);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-3.2, 3.2], [-2, 2], [-1, 1], ['x', 'y', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const m = Math.round(p.m);
+      const isOpen = Math.round(p.open) === 1;
+      const k = isOpen ? ((2 * m - 1) * Math.PI / 2) / 6 : (m * Math.PI) / 6;
+      const L = 6;
+      ctx.save();
+      // Envelope ±cos(k(x+3)) or sin
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+      for (let sgn = -1; sgn <= 1; sgn += 2) {
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const x = -3 + (L * i) / 100;
+          const amp = Math.sin(k * (x + 3));
+          const pt = proj.project(x, sgn * 1.4 * amp, 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Instantaneous standing wave
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const x = -3 + (L * i) / 100;
+        const y = 1.4 * Math.sin(k * (x + 3)) * Math.cos(p.phase);
+        const pt = proj.project(x, y, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Draw walls
+      const wl = proj.project(-3, -1.6, 0), wlh = proj.project(-3, 1.6, 0);
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(wl.x, wl.y); ctx.lineTo(wlh.x, wlh.y); ctx.stroke();
+      if (!isOpen) {
+        const wr = proj.project(3, -1.6, 0), wrh = proj.project(3, 1.6, 0);
+        ctx.beginPath(); ctx.moveTo(wr.x, wr.y); ctx.lineTo(wrh.x, wrh.y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'refraction_prism',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '波動・光学',
+    tag: '高物・光学',
+    title: '屈折の法則と全反射',
+    subtitle: 'スネルの法則 n₁sinθ₁ = n₂sinθ₂ と臨界角での全反射遷移',
+    hint: 'n₁ > n₂ にして入射角 θ₁ を大きくすると、臨界角 θ_c を超えた瞬間に全反射します',
+    params: [
+      { key: 'th1', label: '入射角 θ₁', min: 0, max: 85, step: 1, def: 38, unit: '°', color: 'vermilion' },
+      { key: 'n1', label: '入射側 n₁', min: 1.0, max: 2.0, step: 0.05, def: 1.5, unit: '', color: 'cyan' },
+      { key: 'n2', label: '透過側 n₂', min: 1.0, max: 2.0, step: 0.05, def: 1.0, unit: '', color: 'amber' }
+    ],
+    snaps: { th1: [0, 30, 42, 60], n1: [1.0, 1.33, 1.5], n2: [1.0, 1.33, 1.5] },
+    critical: function (p) {
+      const s2 = (p.n1 / p.n2) * Math.sin(p.th1 * Math.PI / 180);
+      if (s2 >= 1.0) {
+        const tc = Math.asin(p.n2 / p.n1) * 180 / Math.PI;
+        return { text: '全反射発生！（臨界角 θ_c = ' + fmtNum(tc, 1) + '° を超過）', tone: 'vermilion' };
+      }
+      const th2 = Math.asin(s2) * 180 / Math.PI;
+      return { text: '屈折透過：θ₂ = ' + fmtNum(th2, 1) + '°' + (p.n1 > p.n2 ? '（臨界角 ' + fmtNum(Math.asin(p.n2 / p.n1) * 180 / Math.PI, 1) + '°）' : ''), tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const s2 = (p.n1 / p.n2) * Math.sin(p.th1 * Math.PI / 180);
+      const rhs = s2 >= 1 ? '全反射' : ('θ₂=' + fmtNum(Math.asin(s2) * 180 / Math.PI, 1) + '°');
+      return hl('n1', fmtNum(p.n1, 2), ak, 'cyan') + 'sin(' + hl('th1', Math.round(p.th1) + '°', ak, 'vermilion') + ') = ' + hl('n2', fmtNum(p.n2, 2), ak, 'amber') + 'sinθ₂　→　' + rhs;
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.14;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.52);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-3, 3], [-2.5, 2.5], [-1, 1], ['x', 'y', 'z'], pal);
+
+      ctx.save();
+      // Lower medium fill (n1)
+      const m1 = proj.project(-3, 0, 0), m2 = proj.project(3, 0, 0), m3 = proj.project(3, -2.5, 0), m4 = proj.project(-3, -2.5, 0);
+      ctx.fillStyle = pal.cyanSoft;
+      ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.lineTo(m3.x, m3.y); ctx.lineTo(m4.x, m4.y); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.stroke();
+
+      // Normal line
+      const nTop = proj.project(0, 2.4, 0), nBot = proj.project(0, -2.4, 0);
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(nTop.x, nTop.y); ctx.lineTo(nBot.x, nBot.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const rad1 = p.th1 * Math.PI / 180;
+      const incStart = proj.project(-2.3 * Math.sin(rad1), -2.3 * Math.cos(rad1), 0);
+      const hit = proj.project(0, 0, 0);
+      S.drawArrow(ctx, incStart.x, incStart.y, hit.x, hit.y, pal.vermilion, 2.8, false);
+
+      const s2 = (p.n1 / p.n2) * Math.sin(rad1);
+      if (s2 >= 1.0) {
+        const refEnd = proj.project(2.3 * Math.sin(rad1), -2.3 * Math.cos(rad1), 0);
+        S.drawArrow(ctx, hit.x, hit.y, refEnd.x, refEnd.y, pal.vermilion, 2.8, false);
+      } else {
+        const rad2 = Math.asin(s2);
+        const trEnd = proj.project(2.3 * Math.sin(rad2), 2.3 * Math.cos(rad2), 0);
+        S.drawArrow(ctx, hit.x, hit.y, trEnd.x, trEnd.y, pal.amber, 2.8, false);
+      }
+      ctx.restore();
+    }
+  });
+
 })(window);

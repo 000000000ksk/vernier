@@ -185,4 +185,146 @@
     }
   ]);
 
+
+
+  R.registerDoc('trig_triangle', {
+    tags: ['正弦定理', '余弦定理', '外接円と内接円', '鋭角鈍角の判定'],
+    guide: {
+      pattern: '2辺 a, b と挟角 C から対辺 c・外接円半径 R・内接円半径 r を一貫して求める。',
+      triggers: [
+        { label: '直角 C=90°', params: { a: 3, b: 4, Cdeg: 90 } },
+        { label: '正三角形型 60°', params: { a: 3.2, b: 3.2, Cdeg: 60 } },
+        { label: '鈍角 C=120°', params: { a: 3, b: 2.5, Cdeg: 120 } }
+      ],
+      steps: [
+        'まず[[余弦定理]] c^{2} = a^{2} + b^{2} - 2ab\\cos C で第3の辺 c を確定する。',
+        '次に[[正弦定理]] \\frac{c}{\\sin C} = 2R から[[外接円]]の半径 R を得る。',
+        '面積 S = \\frac{1}{2}ab\\sin C と S = \\frac{1}{2}r(a+b+c) を結び、内接円半径 r を求める。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '余弦定理', desc: 'c^{2} = a^{2} + b^{2} - 2ab\\cos C（2辺挟角→対辺、または3辺→角）。' },
+        { term: '正弦定理', desc: '\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R（外接円半径と対角ペア）。' },
+        { term: '内接円半径', desc: '三角形を内心で3分割した面積和 S = \\frac{1}{2}r(a+b+c) から逆算する。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 130"><circle data-hl="R" cx="150" cy="68" r="52" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 3"/><polygon data-hl="tri" points="108,96 200,96 140,22" fill="var(--accent-vermilion-soft)" stroke="var(--ink)" stroke-width="1.8"/><circle data-hl="r" cx="148" cy="74" r="22" fill="none" stroke="var(--accent-cyan)" stroke-width="1.8"/><text x="100" y="108" font-size="10" fill="var(--ink)">C</text><text x="204" y="108" font-size="10" fill="var(--ink)">A</text><text x="136" y="16" font-size="10" fill="var(--ink)">B</text></svg>',
+        steps: [
+          { hl: 'tri', math: 'c^{2} = a^{2} + b^{2} - 2ab\\cos C', note: '2辺とその間の角から対辺 c を確定する。' },
+          { hl: 'R', math: 'R = \\frac{c}{2\\sin C}', note: '円周角の定理より弦 c に対する直径 2R が定まる。' },
+          { hl: 'r', math: 'r = \\frac{2S}{a+b+c} = \\frac{ab\\sin C}{a+b+c}', note: '面積の2通りの表現を等置して内接円半径 r を得る。' }
+        ]
+      },
+      pitfalls: [
+        { ng: 'sin C の値だけから角 C を1つに決めてしまう', ok: 'sin C = \\frac{1}{2} は 30° と 150° の2候補がある。鈍角の有無を必ず辺の長さで確認する。' }
+      ],
+      apply: [
+        { head: '直角三角形で外心が斜辺の中点に乗る確認', desc: 'C = 90° のとき 2R = c となり外接円の直径が斜辺に一致する。', params: { a: 3, b: 4, Cdeg: 90 } },
+        { head: '鈍角三角形で外心が外へ飛び出す挙動', desc: 'C = 120° にして cos C < 0 での c の伸びと外心移動を観察する。', params: { a: 3, b: 2.5, Cdeg: 120 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数I',
+        q: '△ABC の辺 c と対角 C が分かっているとき、[[外接円]]の半径 R を求める[[正弦定理]]は？',
+        choices: ['R = \\frac{c}{\\sin C}', 'R = \\frac{c}{2\\sin C}', 'R = 2c\\sin C', 'R = \\frac{c}{2\\cos C}'],
+        ans: 1,
+        exp: '\\frac{c}{\\sin C} = 2R より、半径 R は直径の半分の \\frac{c}{2\\sin C}。',
+        payload: { moduleId: 'trig_triangle', params: { a: 3, b: 4, Cdeg: 90 } }
+      }
+    ]
+  });
+
+  R.registerDoc('prob_bayes', {
+    tags: ['条件付き確率', 'ベイズの定理', '偽陽性', '面積図'],
+    guide: {
+      pattern: '「陽性が出たときに本当に罹患している確率」を面積比 P(A∩B) / P(B) で計算する。',
+      triggers: [
+        { label: '希少疾患 P(A)=0.04', params: { prior: 0.04, sens: 0.95, fpr: 0.08 } },
+        { label: '半々 P(A)=0.50', params: { prior: 0.5, sens: 0.9, fpr: 0.1 } }
+      ],
+      steps: [
+        '単位正方形を縦に事前確率 P(A) と 1−P(A) で分割する。',
+        '各領域の中で陽性 B になる高さ（感度と偽陽性率）を掛け、面積 TP・FP を出す。',
+        '[[条件付き確率]] P(A|B) = \\frac{TP}{TP + FP} で事後確率を求める。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '条件付き確率', desc: '分母を全事象 1 から「条件 B が起きた領域」へ絞り込む操作。' },
+        { term: 'ベイズ更新', desc: '観測データ B を得て事前確率 P(A) を事後確率 P(A|B) へ改訂する。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 120"><rect x="30" y="15" width="140" height="90" fill="none" stroke="var(--ink)" stroke-width="1.5"/><rect data-hl="tp" x="30" y="25" width="28" height="80" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.8"/><rect data-hl="fp" x="58" y="85" width="112" height="20" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="1.8"/><text x="34" y="68" font-size="10" fill="var(--accent-vermilion)">TP</text><text x="104" y="99" font-size="10" fill="var(--accent-amber)">FP</text></svg>',
+        steps: [
+          { hl: 'tp', math: 'P(A\\cap B) = P(A)\\cdot P(B|A)', note: '真陽性（朱色の面積）。' },
+          { hl: 'fp', math: 'P(B) = P(A\\cap B) + P(\\bar{A}\\cap B)', note: '陽性全体の面積＝真陽性＋偽陽性（黄色の面積）。' }
+        ]
+      },
+      pitfalls: [
+        { ng: 'P(B|A)=95% を見て「陽性なら95%病気だ」と混同する', ok: '事前確率 P(A) が低いと母数の大きい健常者からの偽陽性 FP が TP を上回る。' }
+      ],
+      apply: [
+        { head: 'ベースレート錯誤の体感', desc: '感度95%でも事前確率4%・偽陽性8%なら事後確率は33%程度に留まる。', params: { prior: 0.04, sens: 0.95, fpr: 0.08 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数A',
+        q: '事象 B が起きたもとで A が起きる[[条件付き確率]] P_{B}(A) の定義式は？',
+        choices: ['P(A)P(B)', '\\frac{P(A\\cap B)}{P(B)}', '\\frac{P(A\\cap B)}{P(A)}', 'P(A) + P(B)'],
+        ans: 1,
+        exp: '条件 B が分母（新しい全事象）になるため \\frac{P(A\\cap B)}{P(B)}。',
+        payload: { moduleId: 'prob_bayes', params: { prior: 0.1, sens: 0.95, fpr: 0.1 } }
+      }
+    ]
+  });
+
+  R.registerDoc('integer_euclid', {
+    tags: ['ユークリッドの互除法', '不定方程式', '互いに素', '最大公約数'],
+    guide: {
+      pattern: '1次不定方程式 ax + by = c の解の存在判定と、互除法による特殊解の発見。',
+      triggers: [
+        { label: '互いに素 18, 11', params: { a: 18, b: 11, c: 3 } },
+        { label: '解なし 12, 8, c=3', params: { a: 12, b: 8, c: 3 } }
+      ],
+      steps: [
+        '[[ユークリッドの互除法]]で長方形 a×b から正方形を切り取り gcd(a, b) を求める。',
+        'c が gcd(a, b) の倍数なら整数解が存在し、倍数でなければ解なし。',
+        '割り算の式を逆代入して特殊解 (x_{0}, y_{0}) を1組見つけ、一般解へ広げる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '互除法の原理', desc: 'a = bq + r のとき gcd(a, b) = gcd(b, r) が成り立つ。' },
+        { term: '解の存在条件', desc: 'ax + by = c が整数解をもつ ⇔ c が gcd(a, b) の倍数。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 110"><rect data-hl="sq1" x="20" y="15" width="80" height="80" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.8"/><rect data-hl="sq2" x="100" y="15" width="50" height="50" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><rect data-hl="sq3" x="100" y="65" width="30" height="30" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="1.8"/><text x="50" y="59" font-size="11" fill="var(--ink)">b×b</text><text x="115" y="44" font-size="10" fill="var(--ink)">r×r</text></svg>',
+        steps: [
+          { hl: 'sq1', math: 'a = b\\cdot q + r', note: '大きい長方形から1辺 b の正方形を可能な限り切り取る。' },
+          { hl: 'sq2', math: 'gcd(a, b) = gcd(b, r)', note: '残った長方形 b×r を敷き詰められる最大正方形が元の長方形も敷き詰める。' },
+          { hl: 'sq3', math: 'r = 0 \\Rightarrow 直前の辺が gcd', note: '余りが 0 になった瞬間の正方形の1辺が最大公約数。' }
+        ]
+      },
+      pitfalls: [
+        { ng: 'ax + by = c で a, b が互いに素でないのにそのまま一般解を書いてしまう', ok: '両辺をまず gcd(a, b) で割って「互いに素」にしてから一般解を立てる。' }
+      ],
+      apply: [
+        { head: '解が存在しないケースの確認', desc: '12x + 8y = 3 は左辺が必ず4の倍数になるため整数解をもたない。', params: { a: 12, b: 8, c: 3 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数A',
+        q: '1次不定方程式 ax + by = c（a, b, c は整数）が整数解をもつ必要十分条件は？',
+        choices: ['a と b が等しい', 'c が gcd(a, b) の倍数である', 'a + b = c である', 'c = 0 である'],
+        ans: 1,
+        exp: '左辺 ax + by は常に gcd(a, b) の倍数になるため、右辺 c もその倍数であることが必要十分。',
+        payload: { moduleId: 'integer_euclid', params: { a: 12, b: 8, c: 3 } }
+      }
+    ]
+  });
+
 })(window);

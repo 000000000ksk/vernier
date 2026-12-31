@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vernier-v080';
+const CACHE_NAME = 'vernier-v1000';
 const ASSETS = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const ASSETS = [
   "./sim-uni.js",
   "./doc-uni.js",
   "./plotter.js",
+  "./quiz-bank-extra.js",
   "./scanner.js",
   "./app.js"
 ];

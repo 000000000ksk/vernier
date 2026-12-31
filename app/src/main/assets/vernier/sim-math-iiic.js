@@ -171,4 +171,423 @@
     },
     drag: null
   });
+
+
+  R.registerSim({
+    id: 'limit_squeeze',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数III・極限',
+    tag: '高数III',
+    title: '極限とはさみうちの原理',
+    subtitle: 'sin(x)/x → 1 と振動減衰 x·sin(ω/x) → 0 の上下包絡挟み込み',
+    hint: '注目点 x を 0 へ近づけると、上下の境界関数が関数値を一点へ挟み込みます',
+    params: [
+      { key: 'x', label: '注目点 x', min: 0.05, max: 2.5, step: 0.05, def: 0.8, unit: '', color: 'vermilion' },
+      { key: 'w', label: '振動数 ω', min: 1, max: 8, step: 0.5, def: 3.0, unit: '', color: 'cyan' },
+      { key: 'mode', label: '関数切替', min: 0, max: 1, step: 1, def: 0, unit: '', color: 'amber' }
+    ],
+    snaps: { x: [0.05, 0.5, 1.0], w: [1, 3, 6], mode: [0, 1] },
+    critical: function (p) {
+      if (Math.round(p.mode) === 0) {
+        const val = Math.sin(p.x) / p.x;
+        if (p.x < 0.15) return { text: 'x → 0：cos x ≤ sin(x)/x ≤ 1 より極限値 1 へ収束（現在 ' + fmtNum(val, 4) + '）', tone: 'vermilion' };
+        return { text: 'cos x = ' + fmtNum(Math.cos(p.x), 3) + ' ≤ sin(x)/x = ' + fmtNum(val, 3) + ' ≤ 1', tone: 'cyan' };
+      }
+      const val = p.x * Math.sin(p.w / p.x);
+      if (p.x < 0.15) return { text: 'x → 0：−|x| ≤ x·sin(ω/x) ≤ |x| より極限値 0 へ収束', tone: 'vermilion' };
+      return { text: '−x ≤ x·sin(ω/x) = ' + fmtNum(val, 3) + ' ≤ x', tone: 'amber' };
+    },
+    equation: function (p, ak) {
+      if (Math.round(p.mode) === 0) {
+        return 'lim(x→0) sin(x)/x = 1　[x = ' + hl('x', fmtNum(p.x, 2), ak, 'vermilion') + ', 値 = ' + fmtNum(Math.sin(p.x) / p.x, 4) + ']';
+      }
+      return 'y = x·sin(' + hl('w', fmtNum(p.w, 1), ak, 'cyan') + '/x)　[x = ' + hl('x', fmtNum(p.x, 2), ak, 'vermilion') + ', |y| ≤ ' + fmtNum(p.x, 2) + ']';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.16;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.58);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-3, 3], [-2, 2], [-1, 1], ['x', 'y', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const m = Math.round(p.mode);
+      ctx.save();
+      // Upper & lower bounding envelopes
+      ctx.strokeStyle = pal.amber;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      for (let side = 0; side < 2; side++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const x = -2.8 + (5.6 * i) / 120;
+          const y = m === 0 ? (side === 0 ? 1 : Math.cos(x)) : (side === 0 ? Math.abs(x) : -Math.abs(x));
+          const pt = proj.project(x, y, 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Main function curve
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 260; i++) {
+        const x = -2.8 + (5.6 * i) / 260;
+        if (Math.abs(x) < 0.015) continue;
+        const y = m === 0 ? (Math.sin(x) / x) : (x * Math.sin(p.w / x));
+        const pt = proj.project(x, y, 0);
+        if (!started) { ctx.moveTo(pt.x, pt.y); started = true; } else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Highlight active x vertical squeeze bar
+      const yVal = m === 0 ? (Math.sin(p.x) / p.x) : (p.x * Math.sin(p.w / p.x));
+      const yLo = m === 0 ? Math.cos(p.x) : -p.x;
+      const yHi = m === 0 ? 1 : p.x;
+      const pLo = proj.project(p.x, yLo, 0), pHi = proj.project(p.x, yHi, 0), pCur = proj.project(p.x, yVal, 0);
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(pLo.x, pLo.y); ctx.lineTo(pHi.x, pHi.y); ctx.stroke();
+      ctx.fillStyle = pal.vermilion; ctx.beginPath(); ctx.arc(pCur.x, pCur.y, 5, 0, Math.PI * 2); ctx.fill();
+
+      // Limit target open circle
+      const pLim = proj.project(0, m === 0 ? 1 : 0, 0);
+      ctx.fillStyle = pal.bgStage; ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(pLim.x, pLim.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'param_curve',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数III・媒介変数',
+    tag: '高数III',
+    title: '媒介変数曲線（サイクロイド・リサージュ）',
+    subtitle: 'パラメータ t の進行と速度ベクトル (dx/dt, dy/dt) の可視化',
+    hint: '3D へ切り替えると時間 t 軸へ展開され、平面曲線が空間らせん／リボンとして見えます',
+    params: [
+      { key: 't', label: '時刻 t', min: 0, max: 6.28, step: 0.08, def: 2.2, unit: 'rad', color: 'vermilion' },
+      { key: 'r', label: '半径 r', min: 0.5, max: 2.0, step: 0.1, def: 1.0, unit: '', color: 'cyan' },
+      { key: 'k', label: 'モード/比 k', min: 0, max: 3, step: 1, def: 0, unit: '', color: 'amber' }
+    ],
+    snaps: { t: [0, 1.57, 3.14, 4.71, 6.28], k: [0, 1, 2, 3] },
+    critical: function (p) {
+      const k = Math.round(p.k);
+      if (k === 0) {
+        if (Math.abs(p.t - Math.PI) < 0.15) return { text: 't = π：サイクロイド最高点（速度 2r、水平移動）', tone: 'vermilion' };
+        return { text: 'サイクロイド：x = r(t − sin t), y = r(1 − cos t)', tone: 'cyan' };
+      }
+      return { text: 'リサージュ図形：x = 2r cos(t), y = 2r sin(' + k + 't)', tone: 'amber' };
+    },
+    equation: function (p, ak) {
+      const k = Math.round(p.k);
+      if (k === 0) return 'x = ' + hl('r', fmtNum(p.r, 1), ak, 'cyan') + '(t−sin t), y = r(1−cos t)　t = ' + hl('t', fmtNum(p.t, 2), ak, 'vermilion');
+      return 'x = 2r cos(t), y = 2r sin(' + hl('k', k, ak, 'amber') + 't)　t = ' + hl('t', fmtNum(p.t, 2), ak, 'vermilion');
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const k = Math.round(p.k);
+      const baseScale = Math.min(W, H) * (k === 0 ? 0.11 : 0.14);
+      const proj = S.makeProjector(W, H, baseScale, k === 0 ? 0.22 : 0.5, k === 0 ? 0.65 : 0.52);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, k === 0 ? [-1, 7] : [-3, 3], [-3, 3], [-2, 4], ['x', 'y', 't'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      function pos(tv) {
+        if (k === 0) return { x: p.r * (tv - Math.sin(tv)), y: p.r * (1 - Math.cos(tv)) };
+        return { x: 2 * p.r * Math.cos(tv), y: 2 * p.r * Math.sin(k * tv) };
+      }
+      function vel(tv) {
+        if (k === 0) return { x: p.r * (1 - Math.cos(tv)), y: p.r * Math.sin(tv) };
+        return { x: -2 * p.r * Math.sin(tv), y: 2 * p.r * k * Math.cos(k * tv) };
+      }
+
+      ctx.save();
+      // Full ghost curve
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const tv = (Math.PI * 2 * i) / 140;
+        const pt3 = pos(tv);
+        const pt = proj.project(pt3.x, pt3.y, is3D ? (tv - Math.PI) * 0.7 : 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Active traced curve up to t
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const steps = Math.max(2, Math.round((p.t / (Math.PI * 2)) * 140));
+      for (let i = 0; i <= steps; i++) {
+        const tv = (p.t * i) / steps;
+        const pt3 = pos(tv);
+        const pt = proj.project(pt3.x, pt3.y, is3D ? (tv - Math.PI) * 0.7 : 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Rolling circle for cycloid
+      const curZ = is3D ? (p.t - Math.PI) * 0.7 : 0;
+      if (k === 0) {
+        const cx = p.r * p.t, cy = p.r;
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const ang = (i / 48) * Math.PI * 2;
+          const pt = proj.project(cx + p.r * Math.cos(ang), cy + p.r * Math.sin(ang), curZ);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+
+      // Active point + velocity vector
+      const cp = pos(p.t), cv = vel(p.t);
+      const p0 = proj.project(cp.x, cp.y, curZ);
+      const p1 = proj.project(cp.x + cv.x * 0.45, cp.y + cv.y * 0.45, curZ);
+      S.drawArrow(ctx, p0.x, p0.y, p1.x, p1.y, pal.vermilion, 2.2, false);
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(p0.x, p0.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'volume_rot',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数III・積分法（体積）',
+    tag: '高数III',
+    title: '回転体の体積（断面積スライス・3D）',
+    subtitle: 'y = a√x を x 軸周りに回転した円盤積分 V = π∫y²dx',
+    hint: '3D 視点で回転円盤の積み上げを全方位から観察できます（分割数 n でリーマン和→厳密値）',
+    params: [
+      { key: 'a', label: '高さ係数 a', min: 0.4, max: 2.0, step: 0.1, def: 1.1, unit: '', color: 'vermilion' },
+      { key: 'b', label: '区間終端 b', min: 1.0, max: 4.5, step: 0.1, def: 3.0, unit: '', color: 'cyan' },
+      { key: 'n', label: '円盤分割数 n', min: 4, max: 28, step: 2, def: 14, unit: '枚', color: 'amber' }
+    ],
+    snaps: { a: [1.0, 1.5], b: [2.0, 3.0, 4.0], n: [6, 14, 28] },
+    critical: function (p) {
+      const exactV = Math.PI * p.a * p.a * (p.b * p.b) / 2;
+      return { text: '厳密体積 V = π∫₀ᵇ a²x dx = ' + fmtNum(exactV, 2) + '（= ' + fmtNum(p.a * p.a * p.b * p.b / 2, 2) + 'π）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const exactV = Math.PI * p.a * p.a * (p.b * p.b) / 2;
+      return 'V = π∫₀^' + hl('b', fmtNum(p.b, 1), ak, 'cyan') + ' (' + hl('a', fmtNum(p.a, 1), ak, 'vermilion') + '√x)² dx = ' + fmtNum(exactV, 2) + '　[n=' + hl('n', Math.round(p.n), ak, 'amber') + ']';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.125;
+      const proj = S.makeProjector(W, H, baseScale, 0.28, 0.54);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-1, 5], [-3, 3], [-3, 3], ['x', 'y', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const N = Math.max(2, Math.round(p.n));
+      const dx = p.b / N;
+      ctx.save();
+      for (let i = 1; i <= N; i++) {
+        const xm = (i - 0.5) * dx;
+        const r = p.a * Math.sqrt(Math.max(0, xm));
+        if (is3D) {
+          ctx.strokeStyle = i === N ? pal.vermilion : pal.cyan;
+          ctx.fillStyle = i === N ? pal.vermilionSoft : pal.cyanSoft;
+          ctx.lineWidth = i === N ? 2.0 : 1.2;
+          ctx.beginPath();
+          for (let j = 0; j <= 28; j++) {
+            const ang = (j / 28) * Math.PI * 2;
+            const pt = proj.project(xm, r * Math.cos(ang), r * Math.sin(ang));
+            if (j === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          const xL = (i - 1) * dx, xR = i * dx;
+          const p1 = proj.project(xL, r, 0), p2 = proj.project(xR, r, 0);
+          const p3 = proj.project(xR, -r, 0), p4 = proj.project(xL, -r, 0);
+          ctx.fillStyle = i === N ? pal.vermilionSoft : pal.cyanSoft;
+          ctx.strokeStyle = i === N ? pal.vermilion : pal.cyan;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        }
+      }
+
+      // Profile curves y = ± a sqrt(x)
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.4;
+      for (let sgn = -1; sgn <= 1; sgn += 2) {
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const x = (p.b * i) / 60;
+          const pt = proj.project(x, sgn * p.a * Math.sqrt(x), 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'conic_sections',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数C・式と曲線',
+    tag: '高数C',
+    title: '2次曲線と離心率 e',
+    subtitle: '焦点と準線の距離比 e で円・楕円・放物線・双曲線を連続変形',
+    hint: '離心率 e = 1 を境に、閉じた楕円から放物線を経て2枝の双曲線へ劇的に相転移します',
+    params: [
+      { key: 'e', label: '離心率 e', min: 0.0, max: 2.0, step: 0.05, def: 0.65, unit: '', color: 'vermilion' },
+      { key: 'p', label: '準線距離 p', min: 0.8, max: 3.0, step: 0.1, def: 1.8, unit: '', color: 'cyan' },
+      { key: 'deg', label: '注目偏角 θ', min: 0, max: 360, step: 5, def: 45, unit: '°', color: 'amber' }
+    ],
+    snaps: { e: [0, 0.5, 1.0, 1.41], p: [1.5, 2.0], deg: [0, 45, 90, 180] },
+    critical: function (p) {
+      if (p.e < 0.03) return { text: 'e = 0：円（準線が無限遠へ退く極限）', tone: 'cyan' };
+      if (Math.abs(p.e - 1.0) < 0.04) return { text: 'e = 1：放物線（焦点距離 PF = 準線距離 PH）', tone: 'vermilion' };
+      if (p.e < 1.0) return { text: '0 < e < 1：楕円（閉曲線）', tone: 'cyan' };
+      return { text: 'e > 1：双曲線（2本の漸近線をもつ開曲線）', tone: 'amber' };
+    },
+    equation: function (p, ak) {
+      return 'r(θ) = ' + hl('p', fmtNum(p.e * p.p, 2), ak, 'cyan') + ' / (1 − ' + hl('e', fmtNum(p.e, 2), ak, 'vermilion') + ' cos θ)　[PF / PH = e]';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.125;
+      const proj = S.makeProjector(W, H, baseScale, 0.54, 0.52);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-4, 4], [-3, 3], [-2, 2], ['x', 'y', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      ctx.save();
+      // Directrix line x = -p (when e > 0.03)
+      if (p.e >= 0.03) {
+        const d1 = proj.project(-p.p, -3.5, 0), d2 = proj.project(-p.p, 3.5, 0);
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Focus at origin (0, 0)
+      const fPt = proj.project(0, 0, 0);
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(fPt.x, fPt.y, 5, 0, Math.PI * 2); ctx.fill();
+
+      // Polar conic r = (e * p) / (1 - e cos theta), with fallback radius p when e ~ 0
+      const num = p.e < 0.03 ? p.p : (p.e * p.p);
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.5;
+      let pen = false;
+      ctx.beginPath();
+      for (let i = 0; i <= 360; i++) {
+        const th = (i / 360) * Math.PI * 2;
+        const den = 1 - p.e * Math.cos(th);
+        if (Math.abs(den) < 0.08) { pen = false; continue; }
+        const r = num / den;
+        if (Math.abs(r) > 6.5) { pen = false; continue; }
+        const pt = proj.project(r * Math.cos(th), r * Math.sin(th), 0);
+        if (!pen) { ctx.moveTo(pt.x, pt.y); pen = true; } else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Active point P(theta) showing PF and PH
+      const th0 = p.deg * Math.PI / 180;
+      const den0 = 1 - p.e * Math.cos(th0);
+      if (Math.abs(den0) > 0.12) {
+        const r0 = num / den0;
+        if (Math.abs(r0) <= 6.0) {
+          const px = r0 * Math.cos(th0), py = r0 * Math.sin(th0);
+          const pP = proj.project(px, py, 0);
+          ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(fPt.x, fPt.y); ctx.lineTo(pP.x, pP.y); ctx.stroke();
+          if (p.e >= 0.03) {
+            const pH = proj.project(-p.p, py, 0);
+            ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(pP.x, pP.y); ctx.lineTo(pH.x, pH.y); ctx.stroke();
+          }
+          ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(pP.x, pP.y, 4.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'space_vector',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数C・空間ベクトル',
+    tag: '高数C',
+    title: '空間ベクトル・平面の方程式と距離（3D）',
+    subtitle: '法線ベクトル n と点 P から平面への垂線の足 H・最短距離 h',
+    hint: '3D 視点で空間平面を回転させ、法線ベクトル n と垂線 PH の平行関係を直視できます',
+    params: [
+      { key: 'nx', label: '法線 nx', min: -1.5, max: 1.5, step: 0.1, def: 0.5, unit: '', color: 'vermilion' },
+      { key: 'ny', label: '法線 ny', min: -1.5, max: 1.5, step: 0.1, def: 0.4, unit: '', color: 'cyan' },
+      { key: 'd', label: '平面切片 d', min: -2.0, max: 2.0, step: 0.1, def: 0.5, unit: '', color: 'amber' }
+    ],
+    snaps: { nx: [-1, 0, 1], ny: [-1, 0, 1], d: [-1, 0, 1] },
+    critical: function (p) {
+      const P = { x: 1.4, y: 1.2, z: 2.2 };
+      const num = p.nx * P.x + p.ny * P.y + P.z - p.d;
+      const nLen = Math.hypot(p.nx, p.ny, 1);
+      const dist = Math.abs(num) / nLen;
+      if (dist < 0.12) return { text: '点 P が平面上に一致！（距離 h ≈ 0）', tone: 'vermilion' };
+      return { text: '点 P(1.4, 1.2, 2.2) と平面の最短距離 h = ' + fmtNum(dist, 2), tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const P = { x: 1.4, y: 1.2, z: 2.2 };
+      const dist = Math.abs(p.nx * P.x + p.ny * P.y + P.z - p.d) / Math.hypot(p.nx, p.ny, 1);
+      return hl('nx', fmtNum(p.nx, 1), ak, 'vermilion') + 'x + ' + hl('ny', fmtNum(p.ny, 1), ak, 'cyan') + 'y + z = ' + hl('d', fmtNum(p.d, 1), ak, 'amber') + '　[h = ' + fmtNum(dist, 2) + ']';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.125;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.54);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-3, 3], [-3, 3], [-3, 3], ['x', 'z', 'y'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      // Map math (x, y, z) -> projector (x, z, y) so z is vertical!
+      function pr(x, y, z) { return proj.project(x, z, y); }
+
+      const zPlane = function (x, y) { return p.d - p.nx * x - p.ny * y; };
+      ctx.save();
+      // Plane mesh grid
+      const corners = [[-2.2, -2.2], [2.2, -2.2], [2.2, 2.2], [-2.2, 2.2]];
+      ctx.fillStyle = pal.cyanSoft;
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      corners.forEach(function (c, idx) {
+        const pt = pr(c[0], c[1], zPlane(c[0], c[1]));
+        if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Normal vector from (0, 0, d)
+      const oPt = pr(0, 0, p.d);
+      const nLen = Math.hypot(p.nx, p.ny, 1);
+      const nTip = pr(p.nx / nLen * 1.4, p.ny / nLen * 1.4, p.d + 1 / nLen * 1.4);
+      S.drawArrow(ctx, oPt.x, oPt.y, nTip.x, nTip.y, pal.amber, 2.2, false);
+
+      // Point P and perpendicular foot H
+      const P = { x: 1.4, y: 1.2, z: 2.2 };
+      const t = (p.nx * P.x + p.ny * P.y + P.z - p.d) / (p.nx * p.nx + p.ny * p.ny + 1);
+      const Hpt = { x: P.x - t * p.nx, y: P.y - t * p.ny, z: P.z - t };
+      const pP = pr(P.x, P.y, P.z), pH = pr(Hpt.x, Hpt.y, Hpt.z);
+
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(pP.x, pP.y); ctx.lineTo(pH.x, pH.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = pal.vermilion; ctx.beginPath(); ctx.arc(pP.x, pP.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(pH.x, pH.y, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.vermilion; ctx.fillText('P', pP.x + 7, pP.y - 4);
+      ctx.fillStyle = pal.cyan; ctx.fillText('H', pH.x + 7, pH.y + 10);
+      ctx.fillStyle = pal.amber; ctx.fillText('n', nTip.x + 6, nTip.y - 4);
+      ctx.restore();
+    }
+  });
+
 })(window);

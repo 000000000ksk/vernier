@@ -380,4 +380,239 @@
     },
     drag: null
   });
+
+
+  R.registerSim({
+    id: 'collision_e',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '力学・運動量',
+    tag: '高物・力学',
+    title: '2体衝突・運動量保存と反発係数 e',
+    subtitle: '衝突前後の速度交換・運動エネルギー損失率を同時比較',
+    hint: 'e = 1（弾性）と e = 0（完全非弾性）で力学的エネルギー損失の違いを確認できます',
+    params: [
+      { key: 'm1', label: '質量 m₁', min: 0.5, max: 5.0, step: 0.5, def: 2.0, unit: 'kg', color: 'vermilion' },
+      { key: 'v1', label: '初速度 v₁', min: 1.0, max: 6.0, step: 0.2, def: 4.0, unit: 'm/s', color: 'cyan' },
+      { key: 'e', label: '反発係数 e', min: 0.0, max: 1.0, step: 0.05, def: 0.8, unit: '', color: 'amber' }
+    ],
+    snaps: { m1: [1, 2, 4], v1: [2, 4, 6], e: [0, 0.5, 1.0] },
+    critical: function (p) {
+      const m2 = 2.0;
+      const v1p = (p.m1 - p.e * m2) * p.v1 / (p.m1 + m2);
+      const v2p = p.m1 * (1 + p.e) * p.v1 / (p.m1 + m2);
+      const K0 = 0.5 * p.m1 * p.v1 * p.v1;
+      const K1 = 0.5 * p.m1 * v1p * v1p + 0.5 * m2 * v2p * v2p;
+      const loss = (1 - K1 / K0) * 100;
+      if (Math.abs(p.e - 1.0) < 0.03) return { text: '弾性衝突（e = 1）：運動エネルギー完全保存（損失 0%）', tone: 'cyan' };
+      if (p.e < 0.03) return { text: '完全非弾性衝突（e = 0）：合体して運動量のみ保存（損失 ' + fmtNum(loss, 1) + '%）', tone: 'vermilion' };
+      return { text: 'エネルギー損失 ' + fmtNum(loss, 1) + '%（v₁′=' + fmtNum(v1p, 2) + ', v₂′=' + fmtNum(v2p, 2) + '）', tone: 'amber' };
+    },
+    equation: function (p, ak) {
+      const m2 = 2.0;
+      const v1p = (p.m1 - p.e * m2) * p.v1 / (p.m1 + m2);
+      const v2p = p.m1 * (1 + p.e) * p.v1 / (p.m1 + m2);
+      return 'm₁=' + hl('m1', fmtNum(p.m1, 1), ak, 'vermilion') + 'kg, m₂=2.0kg　→　v₁′=' + fmtNum(v1p, 2) + ', v₂′=' + fmtNum(v2p, 2) + ' (e=' + hl('e', fmtNum(p.e, 2), ak, 'amber') + ')';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.13;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.56);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-3, 3], [-2, 2], [-1, 1], ['x', 'v', 't'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const m2 = 2.0;
+      const v1p = (p.m1 - p.e * m2) * p.v1 / (p.m1 + m2);
+      const v2p = p.m1 * (1 + p.e) * p.v1 / (p.m1 + m2);
+      const K0 = 0.5 * p.m1 * p.v1 * p.v1;
+      const K1 = 0.5 * p.m1 * v1p * v1p + 0.5 * m2 * v2p * v2p;
+
+      ctx.save();
+      // Upper lane: Before collision
+      const b1 = proj.project(-1.6, 1.1, 0), b2 = proj.project(0.2, 1.1, 0);
+      const bv = proj.project(-1.6 + p.v1 * 0.35, 1.1, 0);
+      ctx.fillStyle = pal.vermilionSoft; ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b1.x, b1.y, 12 + p.m1 * 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      S.drawArrow(ctx, b1.x, b1.y, bv.x, bv.y, pal.cyan, 2.4, false);
+      ctx.fillStyle = pal.cyanSoft; ctx.strokeStyle = pal.cyan;
+      ctx.beginPath(); ctx.arc(b2.x, b2.y, 12 + m2 * 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Lower lane: After collision
+      const a1 = proj.project(-0.4, -0.35, 0), a2 = proj.project(0.6, -0.35, 0);
+      const av1 = proj.project(-0.4 + v1p * 0.35, -0.35, 0);
+      const av2 = proj.project(0.6 + v2p * 0.35, -0.35, 0);
+      ctx.fillStyle = pal.vermilionSoft; ctx.strokeStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(a1.x, a1.y, 12 + p.m1 * 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (Math.abs(v1p) > 0.05) S.drawArrow(ctx, a1.x, a1.y, av1.x, av1.y, pal.vermilion, 2.4, false);
+      ctx.fillStyle = pal.cyanSoft; ctx.strokeStyle = pal.cyan;
+      ctx.beginPath(); ctx.arc(a2.x, a2.y, 12 + m2 * 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      S.drawArrow(ctx, a2.x, a2.y, av2.x, av2.y, pal.cyan, 2.4, false);
+
+      // Energy bar comparison at bottom
+      const barY = H * 0.78, barW = Math.min(W * 0.65, 360), barX = (W - barW) / 2;
+      ctx.fillStyle = pal.amberSoft; ctx.fillRect(barX, barY, barW, 14);
+      ctx.fillStyle = pal.cyan; ctx.fillRect(barX, barY, barW * (K1 / K0), 14);
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1; ctx.strokeRect(barX, barY, barW, 14);
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.inkSoft;
+      ctx.fillText('BEFORE', b1.x - 110, b1.y + 4);
+      ctx.fillText('AFTER', a1.x - 165, a1.y + 4);
+      ctx.fillStyle = pal.ink;
+      ctx.fillText('K₁/K₀ = ' + fmtNum((K1 / K0) * 100, 1) + '%　(LOSS: ' + fmtNum((1 - K1 / K0) * 100, 1) + '%)', barX, barY - 6);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'rigid_torque',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '力学・剛体のつり合い',
+    tag: '高物・力学',
+    title: '剛体のつり合い・力のモーメント',
+    subtitle: '支点からの腕の長さ ℓ と荷重 F の回転トルク均衡・転倒判定',
+    hint: '垂直抗力 N の作用位置が底面端を超えると剛体が転倒します',
+    params: [
+      { key: 'F', label: '水平力 F', min: 0, max: 12, step: 0.2, def: 4.0, unit: 'N', color: 'vermilion' },
+      { key: 'h', label: '作用高さ h', min: 0.5, max: 3.5, step: 0.1, def: 2.0, unit: 'm', color: 'cyan' },
+      { key: 'mu', label: '摩擦係数 μ', min: 0.1, max: 1.0, step: 0.05, def: 0.55, unit: '', color: 'amber' }
+    ],
+    snaps: { F: [4, 6, 8], h: [1, 2, 3], mu: [0.3, 0.5, 0.7] },
+    critical: function (p) {
+      const mg = 10, halfW = 1.0;
+      const xN = (p.F * p.h) / mg;
+      const fMax = p.mu * mg;
+      const tipF = (mg * halfW) / p.h;
+      if (p.F > tipF && p.F <= fMax) return { text: '転倒開始！（先倒れ：x_N = ' + fmtNum(xN, 2) + 'm > 底面半幅 1.0m）', tone: 'vermilion' };
+      if (p.F > fMax && p.F <= tipF) return { text: '滑り開始！（先滑り：F = ' + fmtNum(p.F, 1) + 'N > μmg = ' + fmtNum(fMax, 1) + 'N）', tone: 'amber' };
+      if (p.F > fMax && p.F > tipF) return { text: '臨界超過（μ と h/b の比較で先滑り／先倒れが分岐）', tone: 'vermilion' };
+      return { text: '静止つり合い（垂直抗力作用点 x_N = ' + fmtNum(xN, 2) + 'm ≤ 1.0m）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const mg = 10;
+      const xN = (p.F * p.h) / mg;
+      return 'F·h = ' + hl('F', fmtNum(p.F, 1), ak, 'vermilion') + '·' + hl('h', fmtNum(p.h, 1), ak, 'cyan') + ' = mg·x_N　→　x_N = ' + fmtNum(xN, 2) + 'm (限界 1.00m)';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.125;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.72);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-2.5, 2.5], [0, 4], [-1.5, 1.5], ['x', 'y', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const mg = 10, halfW = 1.0, boxH = 3.5;
+      const xN = (p.F * p.h) / mg;
+      const tipAngle = xN > halfW ? Math.min(0.42, (xN - halfW) * 0.25) : 0;
+
+      ctx.save();
+      // Floor
+      const fl1 = proj.project(-3, 0, 0), fl2 = proj.project(3, 0, 0);
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(fl1.x, fl1.y); ctx.lineTo(fl2.x, fl2.y); ctx.stroke();
+
+      // Box corners (with optional tilt around right corner (halfW, 0))
+      function rotPt(x, y) {
+        const dx = x - halfW, dy = y;
+        const c = Math.cos(-tipAngle), s = Math.sin(-tipAngle);
+        return proj.project(halfW + dx * c - dy * s, dx * s + dy * c, 0);
+      }
+      const c1 = rotPt(-halfW, 0), c2 = rotPt(halfW, 0), c3 = rotPt(halfW, boxH), c4 = rotPt(-halfW, boxH);
+      ctx.fillStyle = tipAngle > 0 ? pal.vermilionSoft : pal.cyanSoft;
+      ctx.strokeStyle = tipAngle > 0 ? pal.vermilion : pal.ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(c3.x, c3.y); ctx.lineTo(c4.x, c4.y); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Applied force F at height h
+      const fBase = rotPt(-halfW - 0.9, p.h), fTip = rotPt(-halfW, p.h);
+      if (p.F > 0.1) S.drawArrow(ctx, fBase.x, fBase.y, fTip.x, fTip.y, pal.vermilion, 2.6, false);
+
+      // Weight mg at center
+      const gTop = rotPt(0, boxH / 2), gBot = rotPt(0, boxH / 2 - 1.3);
+      S.drawArrow(ctx, gTop.x, gTop.y, gBot.x, gBot.y, pal.ink, 2.2, false);
+
+      // Normal reaction N shifted to x_N
+      const clampedXN = Math.min(halfW, xN);
+      const nBot = proj.project(clampedXN, 0, 0), nTop = proj.project(clampedXN, 1.3, 0);
+      S.drawArrow(ctx, nBot.x, nBot.y, nTop.x, nTop.y, pal.amber, 2.4, false);
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.vermilion; ctx.fillText('F=' + fmtNum(p.F, 1) + 'N', fBase.x - 10, fBase.y - 8);
+      ctx.fillStyle = pal.amber; ctx.fillText('N (x=' + fmtNum(xN, 2) + ')', nTop.x - 20, nTop.y - 6);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'kepler_orbit',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '力学・万有引力',
+    tag: '高物・力学',
+    title: '万有引力とケプラーの法則',
+    subtitle: '楕円軌道の面積速度一定と近日点・遠日点の速さ比',
+    hint: '離心率 e を上げると、近日点で急加速し遠日点で減速する様子が掃引面積で分かります',
+    params: [
+      { key: 'e', label: '離心率 e', min: 0.0, max: 0.75, step: 0.05, def: 0.5, unit: '', color: 'vermilion' },
+      { key: 'deg', label: '軌道角 θ', min: 0, max: 360, step: 5, def: 40, unit: '°', color: 'cyan' },
+      { key: 'a', label: '長半径 a', min: 1.5, max: 3.0, step: 0.1, def: 2.2, unit: 'AU', color: 'amber' }
+    ],
+    snaps: { e: [0, 0.3, 0.5, 0.7], deg: [0, 90, 180, 270] },
+    critical: function (p) {
+      const ratio = (1 + p.e) / (1 - p.e);
+      if (p.e < 0.03) return { text: '円軌道（e = 0）：全周で速さ・半径が一定', tone: 'cyan' };
+      return { text: '近日点/遠日点の速さ比 v_p / v_a = (1+e)/(1−e) = ' + fmtNum(ratio, 2) + '倍', tone: 'vermilion' };
+    },
+    equation: function (p, ak) {
+      const r = (p.a * (1 - p.e * p.e)) / (1 + p.e * Math.cos(p.deg * Math.PI / 180));
+      return 'r(θ) = ' + fmtNum(r, 2) + ' AU　[T²/a³ = 一定,　e = ' + hl('e', fmtNum(p.e, 2), ak, 'vermilion') + ']';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.13;
+      const proj = S.makeProjector(W, H, baseScale, 0.58, 0.52);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-4, 2], [-3, 3], [-1, 1], ['x', 'y', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const slr = p.a * (1 - p.e * p.e);
+      function orb(th) {
+        const r = slr / (1 + p.e * Math.cos(th));
+        return { x: r * Math.cos(th), y: r * Math.sin(th), r: r };
+      }
+
+      ctx.save();
+      // Orbit ellipse
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const th = (i / 120) * Math.PI * 2;
+        const pt = proj.project(orb(th).x, orb(th).y, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath(); ctx.stroke();
+
+      // Equal area swept sector around current theta
+      const th0 = p.deg * Math.PI / 180;
+      const rCur = orb(th0).r;
+      const dTh = Math.min(0.6, 0.55 / (rCur * rCur));
+      const sunPt = proj.project(0, 0, 0);
+      ctx.fillStyle = pal.amberSoft; ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(sunPt.x, sunPt.y);
+      for (let i = 0; i <= 12; i++) {
+        const th = th0 + (dTh * i) / 12;
+        const pt = proj.project(orb(th).x, orb(th).y, 0);
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Sun & Planet
+      ctx.fillStyle = pal.amber; ctx.beginPath(); ctx.arc(sunPt.x, sunPt.y, 7.5, 0, Math.PI * 2); ctx.fill();
+      const pl = orb(th0);
+      const plPt = proj.project(pl.x, pl.y, 0);
+      ctx.fillStyle = pal.vermilion; ctx.beginPath(); ctx.arc(plPt.x, plPt.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  });
+
 })(window);

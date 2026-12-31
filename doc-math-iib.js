@@ -452,4 +452,98 @@
     }
   ]);
 
+
+
+  R.registerDoc('linear_prog', {
+    tags: ['線形計画法', '領域と最大最小', '傾きの比較', '頂点'],
+    guide: {
+      pattern: '不等式領域上で目的式 x + my = k の最大・最小を、直線の傾き −1/m と境界の傾き比較で決定する。',
+      triggers: [
+        { label: '傾き m=1（交点B最大）', params: { k: 4, m: 1, lim: 6 } },
+        { label: '傾き m=2.5（切片C最大）', params: { k: 7.5, m: 2.5, lim: 6 } }
+      ],
+      steps: [
+        '制約不等式を図示し、凸多角形のすべての頂点座標を連立方程式で求める。',
+        '目的式を y = −\\frac{1}{m}x + \\frac{k}{m} と変形し、y 切片の最大・最小へ読み替える。',
+        '目的直線の傾きと境界辺の傾きを比べ、最大値を与える頂点を特定する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '線形計画法', desc: '1次式の最大・最小は凸領域の内部ではなく必ず頂点（または辺上）で生じる。' },
+        { term: '傾き比較', desc: '境界線の傾き −\\frac{1}{2} と −2 の間に −\\frac{1}{m} があるかで最適頂点が切り替わる。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 120"><polygon data-hl="reg" points="40,100 170,100 125,55 40,20" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><line data-hl="obj" x1="60" y1="10" x2="210" y2="105" stroke="var(--accent-vermilion)" stroke-width="2.2"/><circle data-hl="vtx" cx="125" cy="55" r="4.5" fill="var(--accent-vermilion)"/></svg>',
+        steps: [
+          { hl: 'reg', math: 'x + 2y ≤ L,\\quad 2x + y ≤ L', note: '制約条件をすべて満たす凸多角形領域を描く。' },
+          { hl: 'obj', math: 'y = -\\frac{1}{m}x + \\frac{k}{m}', note: 'k を増やすほど直線は右上へ平行移動する。' },
+          { hl: 'vtx', math: 'k_{max} は頂点 (\\frac{L}{3}, \\frac{L}{3}) 等で達成', note: '領域から離れる最後の共有点（頂点）が最大値を与える。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '2直線の交点だけが常に最大値だと思い込む', ok: 'm > 2 や m < 0.5 になると傾きが逆転し、軸上の頂点 (0, L/2) や (L/2, 0) が最大になる。' }
+      ],
+      apply: [
+        { head: '傾き逆転による最適頂点の切替', desc: 'm = 2.5 にすると交点 B ではなく y 軸上の頂点 C で最大値になる。', params: { k: 7.5, m: 2.5, lim: 6 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数II',
+        q: '[[線形計画法]]で、凸多角形の領域上における1次式 k = ax + by の最大値・最小値は必ずどこに現れるか？',
+        choices: ['領域の重心', '領域の頂点（または辺上）', '原点のみ', '必ず領域の内部'],
+        ans: 1,
+        exp: '1次式の等高線は平行直線なので、領域から外れる直前の境界頂点で必ず最大・最小をとる。',
+        payload: { moduleId: 'linear_prog', params: { k: 4, m: 1, lim: 6 } }
+      }
+    ]
+  });
+
+  R.registerDoc('locus_envelope', {
+    tags: ['通過領域', '包絡線', '逆像法', '判別式'],
+    guide: {
+      pattern: 'パラメータ t を含む直線群 y = 2atx − at² が通過する領域を、t の2次方程式の解の存在条件（逆像法）で求める。',
+      triggers: [
+        { label: '標準 a=0.5', params: { t: 1.0, a: 0.5, n: 20 } },
+        { label: '急峻 a=1.2', params: { t: -1.2, a: 1.2, n: 24 } }
+      ],
+      steps: [
+        '直線式をパラメータ t について降べきの順に整理する：at^{2} − 2axt + y = 0。',
+        '点 (x, y) が通過領域にある ⇔ 実数 t が存在する ⇔ [[判別式]] D/4 ≥ 0。',
+        'D/4 = a^{2}x^{2} − ay ≥ 0 より y ≤ ax^{2}（境界が[[包絡線]]）。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '逆像法', desc: '「(x, y) を固定したとき、そこを通る実数 t が存在するか？」と言い換える最強定石。' },
+        { term: '包絡線', desc: 'すべての直線が接する境界曲線（ここでは放物線 y = ax^{2}）。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 120"><path data-hl="env" d="M 40 20 Q 150 155 260 20" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><line data-hl="tan" x1="70" y1="95" x2="250" y2="35" stroke="var(--accent-vermilion)" stroke-width="2"/><circle data-hl="pt" cx="188" cy="56" r="4" fill="var(--accent-vermilion)"/></svg>',
+        steps: [
+          { hl: 'tan', math: 'at^{2} - 2axt + y = 0', note: '変数 t を主役にした2次方程式と見直す。' },
+          { hl: 'env', math: 'D/4 = a^{2}x^{2} - ay ≥ 0 \\iff y ≤ ax^{2}', note: '実数解 t が存在する範囲がそのまま通過領域になる。' },
+          { hl: 'pt', math: 'D = 0 \\iff t = x', note: '重解のとき直線は放物線 y = ax^{2} にちょうど接する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: 't に範囲制限（例：t ≥ 0）があるのに D ≥ 0 だけで済ませてしまう', ok: 't の変域があるときは「解の配置問題」として軸と端点の符号も加える。' }
+      ],
+      apply: [
+        { head: '3D で線織面から通過領域を見下ろす', desc: '3D 視点へ切り替えると、各時刻 t の直線がねじれ面を作り、その影が通過領域になる。', params: { t: 1.0, a: 0.5, n: 22 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数II',
+        q: '実数 t を動かしたときの直線 y = 2tx − t^{2} の通過領域を逆像法で求めると、境界（[[包絡線]]）はどうなるか？',
+        choices: ['y = x^{2}', 'y = -x^{2}', 'y = 2x', 'x^{2} + y^{2} = 1'],
+        ans: 0,
+        exp: 't^{2} - 2xt + y = 0 の判別式 D/4 = x^{2} - y ≥ 0 より y ≤ x^{2}。境界は放物線 y = x^{2}。',
+        payload: { moduleId: 'locus_envelope', params: { t: 1.0, a: 1.0, n: 20 } }
+      }
+    ]
+  });
+
 })(window);

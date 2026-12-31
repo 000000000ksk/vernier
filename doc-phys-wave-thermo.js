@@ -313,4 +313,141 @@
     }
   ]);
 
+
+
+  R.registerDoc('heat_engine', {
+    tags: ['熱効率', '熱サイクル', 'P-V図', '気体の仕事'],
+    guide: {
+      pattern: '閉サイクルの熱効率は e = \\frac{正味の仕事 W}{吸収熱量 Q_{in}} で計算し、放出熱量 Q_{out} は分母に入れない。',
+      triggers: [
+        { label: '単原子分子', params: { pr: 2.5, vr: 2.5, cv: 1.5 } },
+        { label: '二原子分子', params: { pr: 2.5, vr: 2.5, cv: 2.5 } }
+      ],
+      steps: [
+        '各過程の吸熱・放熱を熱力学第一法則 Q = ΔU + W で符号付きに計算する。',
+        'Q > 0 の過程だけをすべて足して吸収熱量 Q_{in} とする。',
+        'P-V 図のループ面積＝正味の仕事 W を出し、[[熱効率]] e = \\frac{W}{Q_{in}} を得る。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '熱効率', desc: 'e = \\frac{W}{Q_{in}} = 1 − \\frac{Q_{out}}{Q_{in}}（必ず 0 < e < 1）。' },
+        { term: '符号の規則', desc: '時計回りサイクルなら膨張時の仕事＞圧縮時の仕事となり W > 0（熱機関）。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 110"><rect data-hl="w" x="85" y="25" width="130" height="60" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="2"/><text x="132" y="59" font-size="11" fill="var(--ink)">W &gt; 0</text></svg>',
+        steps: [
+          { hl: 'w', math: 'W = (P_{2} - P_{1})(V_{2} - V_{1})', note: 'P-V 図の時計回り矩形の内部面積が正味の仕事。' },
+          { hl: 'w', math: 'e = \\frac{W}{Q_{in}} < 1', note: '熱効率が 100% に達することは熱力学第二法則により不可能。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '分母 Q_in に吸熱と放熱の合計を入れてしまう', ok: '正味の熱量 Q_in − Q_out = W なので、分母は必ず「吸熱（Q > 0）のみ」の和にする。' }
+      ],
+      apply: [
+        { head: '二原子分子で効率が下がる理由', desc: '定積モル比熱 C_V が大きいと温度上昇に余分な熱を食われ効率が低下する。', params: { pr: 2.5, vr: 2.5, cv: 2.5 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・熱',
+        q: '吸収熱量 Q_{in}、放出熱量 Q_{out}、正味の仕事 W の熱機関の[[熱効率]] e の定義式は？',
+        choices: ['\\frac{W}{Q_{out}}', '\\frac{W}{Q_{in}}', '\\frac{Q_{out}}{Q_{in}}', '\\frac{Q_{in}}{W}'],
+        ans: 1,
+        exp: '熱効率は投入した熱 Q_{in} に対する有効仕事 W の割合 e = \\frac{W}{Q_{in}} = 1 − \\frac{Q_{out}}{Q_{in}}。',
+        payload: { moduleId: 'heat_engine', params: { pr: 2.5, vr: 2.5, cv: 1.5 } }
+      }
+    ]
+  });
+
+  R.registerDoc('standing_wave', {
+    tags: ['定常波', '固有振動', '弦の振動', '気柱の共鳴'],
+    guide: {
+      pattern: '弦や気柱の長さ L と波長 λ の関係（固定端＝節・自由端＝腹）から固有振動数を決める。',
+      triggers: [
+        { label: '弦 3倍振動', params: { m: 3, phase: 0.4, open: 0 } },
+        { label: '閉管 奇数倍', params: { m: 2, phase: 0.4, open: 1 } }
+      ],
+      steps: [
+        '境界条件（壁＝節、開いた管口＝腹）を確認する。',
+        '弦・開管なら L = m·\\frac{λ}{2}、閉管なら L = (2m−1)·\\frac{λ}{4}。',
+        'v = fλ より固有振動数 f を求める。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '節と腹の間隔', desc: '節どうし・腹どうしは \\frac{λ}{2}、節と隣の腹は \\frac{λ}{4}。' },
+        { term: '閉管の制約', desc: '片側節・片側腹なので奇数倍（1, 3, 5…倍）しか共鳴しない。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 100"><path data-hl="sw" d="M 30 50 Q 75 10 120 50 T 210 50 T 270 50" fill="none" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line x1="30" y1="50" x2="270" y2="50" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/></svg>',
+        steps: [
+          { hl: 'sw', math: 'L = m\\frac{λ}{2} \\quad (m = 1, 2, 3, \…)', note: '両端が節（または両端が腹）のときの定常波条件。' },
+          { hl: 'sw', math: 'f_{m} = m\\frac{v}{2L}', note: '基本振動数の整数倍で共鳴する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '閉管でも 2倍振動が起きると思ってしまう', ok: '一端が節・他端が腹になるため、偶数倍のモードは存在しない。' }
+      ],
+      apply: [
+        { head: '閉管モードへの切替', desc: 'open = 1 にすると右端が腹になり、波長が長い奇数倍モードになる。', params: { m: 2, phase: 0.4, open: 1 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・波動',
+        q: '[[定常波]]において、隣り合う「節」と「腹」の距離は波長 λ の何倍か？',
+        choices: ['\\frac{λ}{4}', '\\frac{λ}{2}', 'λ', '2λ'],
+        ans: 0,
+        exp: '節どうし・腹どうしは \\frac{λ}{2}、節と隣の腹はその半分の \\frac{λ}{4}。',
+        payload: { moduleId: 'standing_wave', params: { m: 3, phase: 0.4, open: 0 } }
+      }
+    ]
+  });
+
+  R.registerDoc('refraction_prism', {
+    tags: ['屈折の法則', '全反射', '臨界角', 'スネルの法則'],
+    guide: {
+      pattern: '境界面の法線を基準に角 θ を測り、n₁sinθ₁ = n₂sinθ₂ と全反射条件 sinθ_c = n₂/n₁ を適用する。',
+      triggers: [
+        { label: 'ガラス→空気 屈折', params: { th1: 30, n1: 1.5, n2: 1.0 } },
+        { label: '全反射 θ₁=50°', params: { th1: 50, n1: 1.5, n2: 1.0 } }
+      ],
+      steps: [
+        '角度 θ は必ず境界面の「法線」から測る。',
+        '[[屈折の法則]] n_{1}\\sin θ_{1} = n_{2}\\sin θ_{2} を立てる。',
+        'n_{1} > n_{2} で \\sin θ_{2} ≥ 1 なら[[全反射]]が起きる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '臨界角', desc: '\\sin θ_{c} = \\frac{n_{2}}{n_{1}}（屈折角がちょうど 90° になるときの入射角）。' },
+        { term: '光ファイバー', desc: 'コア（高屈折率）からクラッド（低屈折率）への全反射で光を閉じ込める。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 105"><line x1="30" y1="52" x2="270" y2="52" stroke="var(--accent-cyan)" stroke-width="2"/><line x1="150" y1="10" x2="150" y2="95" stroke="var(--ink-muted)" stroke-width="1" stroke-dasharray="3 3"/><line data-hl="inc" x1="85" y1="92" x2="150" y2="52" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line data-hl="ref" x1="150" y1="52" x2="215" y2="92" stroke="var(--accent-vermilion)" stroke-width="2.4"/></svg>',
+        steps: [
+          { hl: 'inc', math: 'n_{1}\\sin θ_{1} = n_{2}\\sin θ_{2}', note: 'スネルの法則（両側で積 n sinθ が保存）。' },
+          { hl: 'ref', math: 'θ_{2} = 90° \\Rightarrow \\sin θ_{c} = \\frac{n_{2}}{n_{1}}', note: 'θ₁ ≥ θ_c では透過光が消え全反射になる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '境界面そのものとの角度を θ として式に代入してしまう', ok: '入射角・屈折角は常に境界面に垂直な「法線」となす角で測る。' }
+      ],
+      apply: [
+        { head: 'ガラス→空気の臨界角 41.8° の確認', desc: 'th1 を 41° → 42° へ動かすと一瞬で全反射へ切り替わる。', params: { th1: 42, n1: 1.5, n2: 1.0 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・光学',
+        q: '屈折率 n_{1} の媒質から n_{2} の媒質へ光が入射するとき、[[全反射]]が起きるための大前提は？',
+        choices: ['n_{1} < n_{2}', 'n_{1} > n_{2}', 'n_{1} = n_{2}', 'θ_{1} = 0°'],
+        ans: 1,
+        exp: '\\sin θ_{c} = \\frac{n_{2}}{n_{1}} ≤ 1 である必要があるため、必ず n_{1} > n_{2}（密→疎）のときのみ全反射が起きる。',
+        payload: { moduleId: 'refraction_prism', params: { th1: 50, n1: 1.5, n2: 1.0 } }
+      }
+    ]
+  });
+
 })(window);

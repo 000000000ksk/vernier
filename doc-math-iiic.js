@@ -136,4 +136,237 @@
     }
   ]);
 
+
+
+  R.registerDoc('limit_squeeze', {
+    tags: ['はさみうちの原理', '極限', 'sin(x)/x', '振動減衰'],
+    guide: {
+      pattern: '直接極限が計算できない関数を、同じ極限値へ収束する2つの関数で上下から挟み込む。',
+      triggers: [
+        { label: 'sin(x)/x (x=0.1)', params: { x: 0.1, w: 3, mode: 0 } },
+        { label: 'x·sin(ω/x) (x=0.15)', params: { x: 0.15, w: 5, mode: 1 } }
+      ],
+      steps: [
+        '対象関数 f(x) を上下から押さえる不等式 g(x) ≤ f(x) ≤ h(x) を作る。',
+        '下端 g(x) と上端 h(x) が同じ値 α へ収束することを示す。',
+        '[[はさみうちの原理]]により真ん中の f(x) も α へ収束する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '基本極限', desc: '\\frac{\\sin x}{x} → 1 (x → 0) は扇形と2つの三角形の面積比較から導く。' },
+        { term: '振動の抑え込み', desc: '|\\sin(\\frac{ω}{x})| ≤ 1 を使えば −|x| ≤ x\\sin(\\frac{ω}{x}) ≤ |x| で 0 へ潰せる。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 115"><line data-hl="hi" x1="30" y1="25" x2="270" y2="25" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 3"/><path data-hl="lo" d="M 30 95 Q 150 25 270 95" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 3"/><path data-hl="mid" d="M 30 62 Q 150 25 270 62" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><circle data-hl="lim" cx="150" cy="25" r="4.5" fill="var(--bg-stage)" stroke="var(--accent-vermilion)" stroke-width="2"/></svg>',
+        steps: [
+          { hl: 'hi', math: '\\sin x < x < \\tan x \\quad (0 < x < \\frac{π}{2})', note: '三角形＜扇形＜外接三角形の面積不等式。' },
+          { hl: 'lo', math: '\\cos x < \\frac{\\sin x}{x} < 1', note: '逆数をとって sin x を掛けると上下の包絡線が得られる。' },
+          { hl: 'lim', math: 'x → 0 \\Rightarrow \\cos x → 1 \\Rightarrow \\frac{\\sin x}{x} → 1', note: '上下が 1 で一致するため極限値が 1 に確定する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: 'sin(x)/x → 1 を度数法（°）の x にもそのまま使ってしまう', ok: '必ず[[弧度法]]（ラジアン）でのみ成り立つ。度数法では \\frac{π}{180} が掛かる。' }
+      ],
+      apply: [
+        { head: '激しく振動しても 0 へ収束する確認', desc: 'mode = 1 にして ω を上げても上下の直線 ±|x| に挟まれて 0 へ収束する。', params: { x: 0.15, w: 6, mode: 1 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数III',
+        q: '[[弧度法]]で x → 0 のとき \\frac{\\sin x}{x} → 1 を証明するときに使う上下の不等式（[[はさみうちの原理]]）は？',
+        choices: ['\\cos x < \\frac{\\sin x}{x} < 1', '0 < \\frac{\\sin x}{x} < x', '1 < \\frac{\\sin x}{x} < \\tan x', '−1 < \\frac{\\sin x}{x} < 0'],
+        ans: 0,
+        exp: '面積比較 \\sin x < x < \\tan x から導かれる \\cos x < \\frac{\\sin x}{x} < 1 で 1 へ挟み込む。',
+        payload: { moduleId: 'limit_squeeze', params: { x: 0.15, w: 3, mode: 0 } }
+      }
+    ]
+  });
+
+  R.registerDoc('param_curve', {
+    tags: ['媒介変数', 'サイクロイド', '速度ベクトル', 'リサージュ'],
+    guide: {
+      pattern: '媒介変数表示 (x(t), y(t)) の接線の傾き \\frac{dy}{dx} = \\frac{dy/dt}{dx/dt} と速度ベクトルを解析する。',
+      triggers: [
+        { label: 'サイクロイド頂点 t=π', params: { t: 3.14, r: 1.0, k: 0 } },
+        { label: 'リサージュ k=2', params: { t: 1.57, r: 1.0, k: 2 } }
+      ],
+      steps: [
+        'x(t), y(t) をそれぞれ t で微分し、速度ベクトル (\\frac{dx}{dt}, \\frac{dy}{dt}) を求める。',
+        '接線の傾きは \\frac{dy}{dx} = \\frac{y′(t)}{x′(t)} で計算する（x′(t)=0 の点に注意）。',
+        '曲線の長さは L = \\int \\sqrt{(x′(t))^{2} + (y′(t))^{2}} dt（速さの積分）。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: 'サイクロイド', desc: 'x = r(t − \\sin t), y = r(1 − \\cos t)。1アーチの長さは 8r、面積は 3πr^{2}。' },
+        { term: '速度ベクトル', desc: '(x′(t), y′(t)) は常に曲線の接線方向を向き、大きさが速さになる。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 110"><path data-hl="arc" d="M 30 92 Q 150 -10 270 92" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><circle data-hl="whl" cx="150" cy="60" r="32" fill="none" stroke="var(--accent-amber)" stroke-width="1.6"/><line data-hl="vel" x1="150" y1="28" x2="215" y2="28" stroke="var(--accent-vermilion)" stroke-width="2.4"/></svg>',
+        steps: [
+          { hl: 'whl', math: 'x = r(t - \\sin t),\\quad y = r(1 - \\cos t)', note: '半径 r の円が角度 t だけ滑らずに転がった定点の軌跡。' },
+          { hl: 'vel', math: 'x′(t) = r(1 - \\cos t),\\quad y′(t) = r\\sin t', note: '最高点 t = π では x′ = 2r, y′ = 0 で水平に最速通過する。' },
+          { hl: 'arc', math: 'L = \\int_{0}^{2π} 2r\\sin(\\frac{t}{2}) dt = 8r', note: '速さ \\sqrt{(x′)^{2}+(y′)^{2}} = 2r\\sin(t/2) を1周期積分すると 8r。' }
+        ]
+      },
+      pitfalls: [
+        { ng: 'サイクロイドの尖点 t = 0, 2π で傾きを計算しようとして 0/0 になる', ok: '尖点では x′(t) = y′(t) = 0 となり一瞬停止して向きが反転する。' }
+      ],
+      apply: [
+        { head: 'リサージュ図形 k=3 の閉ループ観察', desc: 'k = 3 にして周波数比 1:3 の美しい閉曲線と速度ベクトルを確認する。', params: { t: 2.0, r: 1.0, k: 3 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数III',
+        q: '[[媒介変数]]表示 x = x(t), y = y(t) で表される曲線の接線の傾き \\frac{dy}{dx} は？（x′(t) ≠ 0）',
+        choices: ['\\frac{x′(t)}{y′(t)}', '\\frac{y′(t)}{x′(t)}', 'x′(t)y′(t)', '\\sqrt{(x′)^{2}+(y′)^{2}}'],
+        ans: 1,
+        exp: '合成関数の微分法より \\frac{dy}{dx} = \\frac{dy/dt}{dx/dt} = \\frac{y′(t)}{x′(t)}。',
+        payload: { moduleId: 'param_curve', params: { t: 2.2, r: 1.0, k: 0 } }
+      }
+    ]
+  });
+
+  R.registerDoc('volume_rot', {
+    tags: ['回転体の体積', '断面積積分', '円盤スライス', '3D体積'],
+    guide: {
+      pattern: '曲線 y = f(x) を軸周りに回転してできる立体を、垂直な薄い円盤の和 V = π∫y²dx として積分する。',
+      triggers: [
+        { label: '粗い分割 n=6', params: { a: 1.2, b: 3.0, n: 6 } },
+        { label: '細かい分割 n=28', params: { a: 1.2, b: 3.0, n: 28 } }
+      ],
+      steps: [
+        '回転軸に垂直な位置 x での断面半径 r(x) = |f(x)| を確認する。',
+        '薄い円盤1枚の体積 dV = π{r(x)}^{2} dx を立てる。',
+        '区間 [0, b] で積分し、[[回転体の体積]] V = π\\int_{0}^{b} {f(x)}^{2} dx を計算する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '円盤法', desc: 'x 軸回転なら断面は半径 y の円なので断面積 S(x) = πy^{2}。' },
+        { term: 'リーマン和', desc: '分割数 n を増やすほど階段状の円盤の和が滑らかな回転体へ収束する。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 115"><ellipse data-hl="disk" cx="170" cy="58" rx="14" ry="38" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="2"/><path data-hl="prof" d="M 45 58 Q 130 18 250 14 M 45 58 Q 130 98 250 102" fill="none" stroke="var(--accent-vermilion)" stroke-width="2.2"/><line x1="25" y1="58" x2="275" y2="58" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/></svg>',
+        steps: [
+          { hl: 'prof', math: 'r(x) = a\\sqrt{x}', note: 'x における回転半径は曲線高さ y そのもの。' },
+          { hl: 'disk', math: 'dV = π{r(x)}^{2} dx = πa^{2}x dx', note: '厚さ dx の薄い円盤1枚の体積。' },
+          { hl: 'disk', math: 'V = π\\int_{0}^{b} a^{2}x dx = \\frac{1}{2}πa^{2}b^{2}', note: '全区間で足し合わせて体積が確定する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '2曲線で囲まれた領域を回転するとき (f(x) − g(x))^{2} を積分してしまう', ok: '外側円盤から内側円盤を引くので {f(x)}^{2} − {g(x)}^{2} が正しい。' }
+      ],
+      apply: [
+        { head: '3D 視点で円盤スライスを回転観察', desc: '3D ボタンを押し、分割数 n を 6 → 28 へ増やして積分の収束を体感する。', params: { a: 1.2, b: 3.5, n: 24 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数III',
+        q: '曲線 y = f(x)（a ≤ x ≤ b）を x 軸のまわりに1回転してできる[[回転体の体積]] V の公式は？',
+        choices: ['π\\int_{a}^{b} f(x) dx', 'π\\int_{a}^{b} {f(x)}^{2} dx', '2π\\int_{a}^{b} f(x) dx', '\\int_{a}^{b} {f(x)}^{2} dx'],
+        ans: 1,
+        exp: '半径 f(x) の円の面積 π{f(x)}^{2} を x = a から b まで積分する。',
+        payload: { moduleId: 'volume_rot', params: { a: 1.1, b: 3.0, n: 18 } }
+      }
+    ]
+  });
+
+  R.registerDoc('conic_sections', {
+    tags: ['2次曲線', '離心率', '焦点と準線', '楕円・放物線・双曲線'],
+    guide: {
+      pattern: '焦点 F と準線からの距離比（離心率 e）によって、すべての2次曲線を統一的に分類・解析する。',
+      triggers: [
+        { label: '楕円 e=0.6', params: { e: 0.6, p: 1.8, deg: 45 } },
+        { label: '放物線 e=1.0', params: { e: 1.0, p: 1.8, deg: 60 } },
+        { label: '双曲線 e=1.45', params: { e: 1.45, p: 1.8, deg: 120 } }
+      ],
+      steps: [
+        '焦点 F と[[準線]] ℓ を基準に、距離比 e = \\frac{PF}{PH} を立てる。',
+        '[[離心率]] e の大きさで曲線の型（円・楕円・放物線・双曲線）を即座に判定する。',
+        '極方程式 r = \\frac{ep}{1 − e\\cos θ} で統一的に扱う（惑星軌道にも直結）。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '離心率分類', desc: 'e = 0（円）、0 < e < 1（楕円）、e = 1（放物線）、e > 1（双曲線）。' },
+        { term: '極方程式', desc: '焦点を極にとると r = \\frac{ep}{1 − e\\cos θ} という1本の式に収まる。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 115"><line data-hl="dir" x1="55" y1="12" x2="55" y2="103" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 3"/><ellipse data-hl="curv" cx="170" cy="58" rx="75" ry="42" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2"/><circle data-hl="foc" cx="125" cy="58" r="4" fill="var(--accent-vermilion)"/><line data-hl="ratio" x1="125" y1="58" x2="185" y2="20" stroke="var(--accent-vermilion)" stroke-width="1.8"/><line data-hl="ratio" x1="55" y1="20" x2="185" y2="20" stroke="var(--accent-amber)" stroke-width="1.8"/></svg>',
+        steps: [
+          { hl: 'foc', math: 'PF = r', note: '焦点 F（原点）から点 P までの距離。' },
+          { hl: 'dir', math: 'PH = p + r\\cos θ', note: '準線 x = −p から点 P までの水平距離。' },
+          { hl: 'ratio', math: '\\frac{PF}{PH} = e \\iff r = \\frac{ep}{1 - e\\cos θ}', note: 'r について解くだけで全2次曲線の統一極方程式が得られる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '楕円と双曲線の標準形の符号（＋と−）を取り違える', ok: '楕円は距離の和が一定（＋）、双曲線は距離の差が一定（−）。' }
+      ],
+      apply: [
+        { head: 'e = 1 の臨界相転移を体感', desc: 'e を 0.9 → 1.0 → 1.1 と動かすと閉曲線が開き、反対側に第2枝が現れる。', params: { e: 1.0, p: 1.8, deg: 60 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数C',
+        q: '2次曲線の[[離心率]] e が「e = 1」のとき、曲線はどの図形になるか？',
+        choices: ['円', '楕円', '放物線', '双曲線'],
+        ans: 2,
+        exp: 'e = 1 は焦点距離 PF と[[準線]]距離 PH が常に等しい軌跡、すなわち放物線。',
+        payload: { moduleId: 'conic_sections', params: { e: 1.0, p: 1.8, deg: 60 } }
+      }
+    ]
+  });
+
+  R.registerDoc('space_vector', {
+    tags: ['空間ベクトル', '平面の方程式', '法線ベクトル', '点と平面の距離'],
+    guide: {
+      pattern: '法線ベクトル n = (a, b, c) から平面の方程式を立て、点 P から平面への垂線の足 H と最短距離 h を求める。',
+      triggers: [
+        { label: '水平面 nx=ny=0', params: { nx: 0, ny: 0, d: 0.5 } },
+        { label: '点Pが平面上', params: { nx: 0.5, ny: 0.5, d: 3.5 } }
+      ],
+      steps: [
+        '平面の[[法線ベクトル]] \\vec{n} = (n_{x}, n_{y}, 1) を係数から読み取る。',
+        '垂線の足 H は \\vec{PH} ∥ \\vec{n} より H = P − t\\vec{n} と媒介変数表示する。',
+        'H を平面の式へ代入して t を求め、点と平面の距離公式 h = \\frac{|n_{x}x_{0}+n_{y}y_{0}+z_{0}-d|}{\\sqrt{n_{x}^{2}+n_{y}^{2}+1}} を得る。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '平面の方程式', desc: 'ax + by + cz = d の係数 (a, b, c) がそのまま平面に垂直な法線ベクトル。' },
+        { term: '点と平面の距離', desc: '2次元の「点と直線の距離」をそのまま z 成分へ1つ拡張した形。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 115"><polygon data-hl="pl" points="40,85 210,95 265,55 95,45" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="1.8"/><line data-hl="perp" x1="155" y1="16" x2="155" y2="70" stroke="var(--accent-vermilion)" stroke-width="2.2" stroke-dasharray="4 3"/><line data-hl="norm" x1="95" y1="70" x2="95" y2="30" stroke="var(--accent-amber)" stroke-width="2.2"/><circle cx="155" cy="16" r="4" fill="var(--accent-vermilion)"/><circle cx="155" cy="70" r="3.5" fill="var(--accent-cyan)"/></svg>',
+        steps: [
+          { hl: 'pl', math: '\\vec{n}·(\\vec{x} - \\vec{x}_{1}) = 0 \\iff ax + by + cz = d', note: '平面上の任意のベクトルと法線ベクトルの内積が 0。' },
+          { hl: 'norm', math: '\\vec{PH} = -t\\vec{n}', note: '垂線 PH は法線ベクトルと平行。' },
+          { hl: 'perp', math: 'h = |\\vec{PH}| = \\frac{|ax_{0} + by_{0} + cz_{0} - d|}{\\sqrt{a^{2} + b^{2} + c^{2}}}', note: '法線の長さで割ることで正射影の絶対値＝最短距離が求まる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '空間で ax + by + cz = d を直線の方程式と勘違いする', ok: '3次元空間では1次方程式1本が「平面」を表し、直線は2平面の交線（または媒介変数）で表す。' }
+      ],
+      apply: [
+        { head: '3D で法線ベクトルと垂線 PH の平行を確認', desc: '3D 視点で盤面を回し、nx・ny を変えても PH が常に法線 n と平行なまま動くことを確認する。', params: { nx: 0.6, ny: -0.4, d: 0.5 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数C',
+        q: '空間内の平面 2x − y + 2z = 5 に垂直な[[法線ベクトル]] \\vec{n} はどれか？',
+        choices: ['(2, −1, 2)', '(2, 1, 5)', '(1, −2, 5)', '(0, 0, 5)'],
+        ans: 0,
+        exp: '平面 ax + by + cz = d の x, y, z の係数そのもの (a, b, c) が法線ベクトルになる。',
+        payload: { moduleId: 'space_vector', params: { nx: 0.5, ny: 0.4, d: 0.5 } }
+      }
+    ]
+  });
+
 })(window);

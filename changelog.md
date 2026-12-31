@@ -1,5 +1,25 @@
 # VERNIER Changelog
 
+## v1.0.0 (2026-12-31) — Step H: 逆引きクイズ100問完成・シャッフル機能・全42単元最終監査
+- **逆引きクイズ100問化 (`quiz-bank-extra.js`)**: 全42単元を横断する入試頻出・臨界条件の追加58問を登録し、既存42問と合わせて**ちょうど100問**を達成。すべて「盤面で実演する」ボタンで該当単元・臨界パラメータへ即座に遷移可能。
+- **クイズシャッフル機能＆UI完成 (`scanner.js`, `index.html`, `vernier.css`)**: クイズモーダルにシャッフルボタンを追加。カタログタイトルに総数表示（42単元・64語）、クイズタイトルに総数表示（全100問）を明記。`math-ui.js` に `\lim` 変換を追加。
+- **最終品質監査**: Node VM にて全42単元の 2D/3D 描画（`NaN: 0`）、全64用語のリンク整合（欠損 `0`）、全100問・全解説の数式変換（未変換バックスラッシュ `0`）を確認。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v1000`（全24フラットファイル）へ更新、Android 版を `versionCode = 13` / `versionName = "1.0.0"` / `cacheEpoch = 13` へ更新。
+
+## v0.10.0 (2026-12-31) — Step G: 高校物理・残り10単元フル実装（高数20＋高物20・全42単元）
+- **力学 3単元追加 (`sim/doc-phys-mech.js`)**: `collision_e`（2体衝突・運動量保存と反発係数 e・エネルギー損失バー）、`rigid_torque`（剛体のつり合い・力のモーメントと先滑り／先倒れ判定）、`kepler_orbit`（万有引力とケプラーの法則・面積速度一定）を追加。
+- **熱・波動 3単元追加 (`sim/doc-phys-wave-thermo.js`)**: `heat_engine`（熱サイクルと熱効率 e = W/Q_in）、`standing_wave`（定常波・弦／開管／閉管の固有振動）、`refraction_prism`（屈折の法則・全反射と臨界角）を追加。
+- **電磁気・原子 4単元追加 (`sim/doc-phys-em-atom.js`)**: `coulomb_field`（電場・電気力線と3D等電位面地形）、`capacitor_dc`（コンデンサーとRC過渡現象・時定数 τ = RC）、`faraday_emi`（電磁誘導・導体棒レールと終端速度）、`photoelectric_bohr`（光電効果・仕事関数と限界振動数 ν₀）を追加。
+- **用語辞典・数式記法・クイズ拡充**: 物理用語14語追加（計64語）、分散クイズ10問追加（計42問）、`math-ui.js` に `\sum` → `Σ` を追加、カタログの定石タグチップに `#滑るか倒れるか`, `#全反射`, `#電磁誘導`, `#光電効果` を追加。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v100` へ更新、Android 版を `versionCode = 12` / `versionName = "0.10.0"` / `cacheEpoch = 12` へ更新。
+
+## v0.9.0 (2026-12-31) — Step F: 高校数学・残り10単元フル実装（高数20単元・全32単元）
+- **数I・A 3単元追加 (`sim/doc-math-ia.js`)**: `trig_triangle`（正弦・余弦定理と外接円／内接円）、`prob_bayes`（条件付き確率・ベイズ更新の面積図）、`integer_euclid`（ユークリッド互除法の長方形正方形分割・1次不定方程式）を追加。
+- **数II・B 2単元追加 (`sim/doc-math-iib.js`)**: `linear_prog`（領域と最大最小・線形計画法と傾き比較）、`locus_envelope`（軌跡と通過領域・包絡線と3D線織面）を追加。
+- **数III・C 5単元追加 (`sim/doc-math-iiic.js`)**: `limit_squeeze`（極限・はさみうちの原理）、`param_curve`（サイクロイド・リサージュと速度ベクトル）、`volume_rot`（回転体の体積・3D円盤スライス）、`conic_sections`（2次曲線と離心率 e による連続変形）、`space_vector`（空間ベクトル・平面の方程式と距離の3D表示）を追加。
+- **用語辞典・数式記法・クイズ拡充**: 数学用語14語追加（計50語）、分散クイズ10問追加（計32問）、`math-ui.js` に `\cap` / `\cup` / `\cdot` / `\bar{}` を追加、カタログの定石タグチップに `#通過領域`, `#離心率`, `#法線ベクトル` を追加。
+- **キャッシュ・Android更新**: Service Worker を `vernier-v090` へ更新、Android 版を `versionCode = 11` / `versionName = "0.9.0"` / `cacheEpoch = 11` へ更新。
+
 ## v0.8.0 (2026-12-31) — Step E: 40単元体制リファクタ・定石逆引き検索・分散クイズ基盤
 - **分野別ファイル分割（12ファイル体制）**: `sim-hs-math.js` / `doc-hs-math.js` / `sim-hs-phys.js` / `doc-hs-phys.js` を `sim/doc-math-ia.js`, `iib.js`, `iiic.js` および `sim/doc-phys-mech.js`, `wave-thermo.js`, `em-atom.js` の12ファイルへ無劣化分割。今後の数IA〜IIIC・物理全分野拡張に備えた保守構造へ移行。
 - **カタログ検索＆定石タグ逆引き (`index.html`, `app.js`, `vernier.css`, `space3d.js`)**: カタログモーダルにインクリメンタル検索バーと人気定石タグ（`#軸が動く`, `#極値`, `#1/6公式`, `#摩擦`, `#干渉`, `#共振`, `#虚像`, `#行列式`）を追加。全22単元へ定石タグを付与し、単元・定石・用語辞典を横断検索可能に拡張。

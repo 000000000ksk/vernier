@@ -1,0 +1,157 @@
+(function (global) {
+  'use strict';
+  const R = global.VERNIER_REGISTRY;
+  if (!R || !R.registerQuiz) return;
+
+  const EXTRA = {
+    quadratic: [
+      { cat: '高数I', q: '下に凸の2次関数 f(x) = (x−p)^{2} + q が閉区間 [0, 2] で最小値を軸 p でとる条件は？', choices: ['p < 0', '0 ≤ p ≤ 2', 'p > 2', 'p = 1 のみ'], ans: 1, exp: '軸が定義域の内部 0 ≤ p ≤ 2 にあるとき、頂点がそのまま最小値になる。', payload: { moduleId: 'quadratic', params: { a: 1, p: 1, q: -1 } } },
+      { cat: '高数I', q: '2次関数 y = ax^{2} + bx + c の頂点の x 座標（軸）を表す式は？', choices: ['−\\frac{b}{a}', '−\\frac{b}{2a}', '\\frac{b}{2a}', '−\\frac{c}{2a}'], ans: 1, exp: '[[平方完成]]により a(x + \\frac{b}{2a})^{2} + q となるため、軸は x = −\\frac{b}{2a}。', payload: { moduleId: 'quadratic', params: { a: 1, p: 0.5, q: -1 } } }
+    ],
+    trig_triangle: [
+      { cat: '高数I', q: '3辺 a, b, c が分かっているとき、角 C が鈍角（C > 90°）になる判定条件は？', choices: ['c^{2} < a^{2} + b^{2}', 'c^{2} = a^{2} + b^{2}', 'c^{2} > a^{2} + b^{2}', 'c = a + b'], ans: 2, exp: '[[余弦定理]]より \\cos C < 0 ⇔ c^{2} > a^{2} + b^{2} のとき鈍角三角形。', payload: { moduleId: 'trig_triangle', params: { a: 3, b: 2.5, Cdeg: 120 } } },
+      { cat: '高数I', q: '面積 S と3辺の和 a+b+c から内接円の半径 r を求める式は？', choices: ['r = \\frac{S}{a+b+c}', 'r = \\frac{2S}{a+b+c}', 'r = \\frac{S}{2(a+b+c)}', 'r = \\frac{abc}{4S}'], ans: 1, exp: 'S = \\frac{1}{2}r(a+b+c) を r について解くと r = \\frac{2S}{a+b+c}。', payload: { moduleId: 'trig_triangle', params: { a: 3.2, b: 2.8, Cdeg: 60 } } }
+    ],
+    prob_bayes: [
+      { cat: '高数A', q: '事前確率 P(A) が極めて小さい疾患検査で、感度が高くても陽性的中率が低くなる現象を何と呼ぶか？', choices: ['大数の法則', 'ベースレート錯誤', '中心極限定理', '背理法'], ans: 1, exp: '母数の大きい健常者から生じる偽陽性が真陽性を上回るため、事前確率の無視が誤診を生む。', payload: { moduleId: 'prob_bayes', params: { prior: 0.04, sens: 0.95, fpr: 0.08 } } }
+    ],
+    integer_euclid: [
+      { cat: '高数A', q: '[[ユークリッドの互除法]]において、a を b で割った余りが r のとき常に成り立つ関係は？', choices: ['gcd(a, b) = gcd(a, r)', 'gcd(a, b) = gcd(b, r)', 'gcd(a, b) = r', 'gcd(a, b) = a − b'], ans: 1, exp: 'a = bq + r のとき公約数の集合が一致するため gcd(a, b) = gcd(b, r)。', payload: { moduleId: 'integer_euclid', params: { a: 18, b: 11, c: 3 } } },
+      { cat: '高数A', q: '2つの自然数 a, b が「互いに素」であるとは何を意味するか？', choices: ['両方とも素数', 'gcd(a, b) = 1', 'lcm(a, b) = 1', 'a + b が偶数'], ans: 1, exp: '共通の正の約数が 1 のみである状態。このとき ax + by = 1 が必ず整数解をもつ。', payload: { moduleId: 'integer_euclid', params: { a: 18, b: 11, c: 1 } } }
+    ],
+    normal_dist: [
+      { cat: '高数B', q: '平均 μ、[[標準偏差]] σ の値を確率変数 Z = \\frac{X−μ}{σ} へ変換する操作を何と呼ぶか？', choices: ['微分', '[[標準化]]', '平方完成', '逆変換'], ans: 1, exp: '平均 0・分散 1 の標準正規分布 N(0, 1) へ揃える操作が標準化。', payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, z: 1.5 } } },
+      { cat: '高数B', q: '正規分布で区間 [μ−2σ, μ+2σ] にデータが含まれる割合は約何％か？', choices: ['約 68%', '約 80%', '約 95%', '約 99.7%'], ans: 2, exp: '68-95-99.7 則により ±2σ 区間は全体の約 95.4% を占める。', payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, z: 2 } } }
+    ],
+    cubic: [
+      { cat: '高数II', q: '3次関数の[[導関数]] f′(x) が重解（D = 0）をもつとき、元の3次関数はどうなるか？', choices: ['極大と極小が一致する', '極値をもたず単調増加（または単調減少）', '必ず2つの極値をもつ', '原点対称になる'], ans: 1, exp: '重解の前後で f′(x) の符号が変わらないため極値にはならない（停留点・変曲点）。', payload: { moduleId: 'cubic', params: { a: 1, b: 0, c: 0 } } },
+      { cat: '高数II', q: '3次関数 y = f(x) のグラフは、どの点に関して点対称であるか？', choices: ['原点', '極大点', '[[変曲点]]', 'y 切片'], ans: 2, exp: 'f″(x) = 0 となる変曲点（3次では必ず1点）に関して常に点対称。', payload: { moduleId: 'cubic', params: { a: 1, b: -3, c: 0 } } }
+    ],
+    trig_circle: [
+      { cat: '高数II', q: '[[弧度法]]で 180° に相当するラジアン角はどれか？', choices: ['\\frac{π}{2}', 'π', '2π', '1'], ans: 1, exp: '半円の弧長÷半径 = π。よって 180° = π rad。', payload: { moduleId: 'trig_circle', params: { A: 1, w: 1, phi: 0 } } },
+      { cat: '高数II', q: 'y = A\\sin(ωx + φ) で最大値・最小値の差（ピーク・トゥ・ピーク）は？', choices: ['A', '2A', 'A^{2}', 'ωA'], ans: 1, exp: 'sin の値域は [−1, 1] なので +A から −A までの幅は 2A。', payload: { moduleId: 'trig_circle', params: { A: 1.5, w: 2, phi: 0 } } }
+    ],
+    circle_line: [
+      { cat: '高数II', q: '半径 r の円と距離 d だけ離れた直線が「異なる2点で交わる」条件は？', choices: ['d < r', 'd = r', 'd > r', 'd = 2r'], ans: 0, exp: '[[点と直線の距離]] d が半径 r より短ければ直線は円の内部を貫く。', payload: { moduleId: 'circle_line', params: { r: 2, m: 0.5, k: 1.0 } } },
+      { cat: '高数II', q: '半径 r の円と距離 d（d < r）の直線が切り取る弦の長さ L は？', choices: ['\\sqrt{r^{2} - d^{2}}', '2\\sqrt{r^{2} - d^{2}}', '2(r - d)', 'r^{2} - d^{2}'], ans: 1, exp: '三平方の定理で弦の半分が \\sqrt{r^{2} - d^{2}} なので、全長はその2倍。', payload: { moduleId: 'circle_line', params: { r: 2.2, m: 0.5, k: 1.2 } } }
+    ],
+    exp_log: [
+      { cat: '高数II', q: '底 a が 0 < a < 1 のとき、対数関数 y = \\log_{a} x の増減は？', choices: ['単調増加', '単調減少', '一定', '周期関数'], ans: 1, exp: '底が 1 未満では真数が大きいほど値が小さくなるため、不等式を解く際は向きが逆転する。', payload: { moduleId: 'exp_log', params: { a: 0.5, shift: 0 } } },
+      { cat: '高数II', q: '指数関数 y = a^{x}（a > 0, a ≠ 1）が底の値に関わらず必ず通る定点は？', choices: ['(0, 0)', '(1, 0)', '(0, 1)', '(1, 1)'], ans: 2, exp: 'a^{0} = 1 なので、どんな正の底でも常に y 切片 (0, 1) を通る。', payload: { moduleId: 'exp_log', params: { a: 2, shift: 0 } } }
+    ],
+    integral_area: [
+      { cat: '高数II', q: '[[1/6公式]] S = \\frac{|a|}{6}(β−α)^{3} で、交点間の幅 (β−α) を2倍にすると面積 S は何倍になるか？', choices: ['2倍', '4倍', '6倍', '8倍'], ans: 3, exp: '幅の3乗に比例するため 2^{3} = 8倍に広がる。', payload: { moduleId: 'integral_area', params: { a: 1, m: 0.5, k: 1.5 } } }
+    ],
+    sequence_rec: [
+      { cat: '高数B', q: '漸化式 a_{n+1} = pa_{n} + q が発散（振動含む）するのは公比 p がどんな範囲のときか？', choices: ['|p| < 1', '|p| > 1', 'p = 0', '0 < p < 1'], ans: 1, exp: '特性解 α からのずれが毎項 p 倍されるため、|p| > 1 だと指数的に遠ざかる。', payload: { moduleId: 'sequence_rec', params: { p: 1.3, q: -0.5, a1: 2.0 } } }
+    ],
+    linear_prog: [
+      { cat: '高数II', q: '直線 y = −\\frac{1}{m}x + \\frac{k}{m} において、k を最大にする操作はグラフ上で何を最大にすることか？', choices: ['傾き', 'y 切片', '原点からの距離', 'x 切片の符号'], ans: 1, exp: 'm > 0 のとき y 切片 \\frac{k}{m} が最大の場所＝k が最大の場所。', payload: { moduleId: 'linear_prog', params: { k: 5, m: 1, lim: 6 } } }
+    ],
+    locus_envelope: [
+      { cat: '高数II', q: '逆像法で「点 (x, y) が通過領域に含まれる」条件は、パラメータ t の方程式が何をもつことか？', choices: ['虚数解', '条件を満たす実数解', '整数解', '常に重解'], ans: 1, exp: 'その点を通過する時刻 t が実在すること ⇔ t の実数解の存在。', payload: { moduleId: 'locus_envelope', params: { t: 1.0, a: 0.5, n: 20 } } }
+    ],
+    vector_dot: [
+      { cat: '高数C', q: '2つのベクトル \\vec{a}, \\vec{b} の[[内積]]が負（\\vec{a}·\\vec{b} < 0）のとき、なす角 θ の範囲は？', choices: ['0° ≤ θ < 90°', 'θ = 90°', '90° < θ ≤ 180°', 'θ = 0°'], ans: 2, exp: '\\cos θ < 0 となるため2つのベクトルは鈍角をなす。', payload: { moduleId: 'vector_dot', params: { ax: 2.5, blen: 2.2, deg: 130 } } },
+      { cat: '高数C', q: '\\vec{a} 上への \\vec{b} の[[正射影]]の長さを表す式は？', choices: ['|\\vec{b}|\\sin θ', '|\\vec{b}|\\cos θ', '|\\vec{a}|\\cos θ', '|\\vec{a}||\\vec{b}|'], ans: 1, exp: '影の符号付き長さは |\\vec{b}|\\cos θ = \\frac{\\vec{a}·\\vec{b}}{|\\vec{a}|}。', payload: { moduleId: 'vector_dot', params: { ax: 2.5, blen: 2.2, deg: 45 } } }
+    ],
+    complex_rot: [
+      { cat: '高数C', q: 'ド・モアブルの定理 (\\cos θ + i\\sin θ)^{n} に等しい式は？', choices: ['\\cos(θ^{n}) + i\\sin(θ^{n})', '\\cos(nθ) + i\\sin(nθ)', 'n(\\cos θ + i\\sin θ)', '\\cos θ + in\\sin θ'], ans: 1, exp: 'n 乗すると偏角が n 倍に回転する。', payload: { moduleId: 'complex_rot', params: { r: 1, deg: 45, n: 3 } } }
+    ],
+    limit_squeeze: [
+      { cat: '高数III', q: '極限 \\lim_{x→0} x\\sin(\\frac{1}{x}) の値はどれか？', choices: ['1', '0', '−1', '振動して存在しない'], ans: 1, exp: '−|x| ≤ x\\sin(\\frac{1}{x}) ≤ |x| により[[はさみうちの原理]]から 0 へ収束。', payload: { moduleId: 'limit_squeeze', params: { x: 0.2, w: 4, mode: 1 } } }
+    ],
+    param_curve: [
+      { cat: '高数III', q: '半径 r の円が作るサイクロイド 1 アーチ分の曲線の長さは？', choices: ['2πr', '4r', '8r', '3πr^{2}'], ans: 2, exp: '速さ 2r\\sin(t/2) を 0 から 2π まで積分すると 8r。', payload: { moduleId: 'param_curve', params: { t: 3.14, r: 1.0, k: 0 } } }
+    ],
+    volume_rot: [
+      { cat: '高数III', q: '2曲線 y = f(x) と y = g(x)（f ≥ g ≥ 0）で囲まれた領域を x 軸回転させた体積の被積分関数は？', choices: ['π(f − g)^{2}', 'π(f^{2} − g^{2})', 'π(f^{2} + g^{2})', '2π(f − g)'], ans: 1, exp: '外側の円盤面積から内側の円盤面積を引くので π(f^{2} − g^{2})。', payload: { moduleId: 'volume_rot', params: { a: 1.1, b: 3.0, n: 18 } } }
+    ],
+    conic_sections: [
+      { cat: '高数C', q: '[[離心率]] e が 0 < e < 1 のとき、2次曲線はどれになるか？', choices: ['円', '楕円', '放物線', '双曲線'], ans: 1, exp: 'e = 0 で円、0 < e < 1 で楕円、e = 1 で放物線、e > 1 で双曲線。', payload: { moduleId: 'conic_sections', params: { e: 0.65, p: 1.8, deg: 45 } } },
+      { cat: '高数C', q: '[[離心率]] e > 1 のとき、2次曲線はどれになるか？', choices: ['円', '楕円', '放物線', '双曲線'], ans: 3, exp: '焦点距離が準線距離より常に大きい軌跡は双曲線。', payload: { moduleId: 'conic_sections', params: { e: 1.45, p: 1.8, deg: 120 } } }
+    ],
+    space_vector: [
+      { cat: '高数C', q: '点 (x_{0}, y_{0}, z_{0}) から平面 ax + by + cz = d までの最短距離公式の分母は？', choices: ['a + b + c', '\\sqrt{a^{2}+b^{2}+c^{2}}', 'a^{2}+b^{2}+c^{2}', '|abc|'], ans: 1, exp: '[[法線ベクトル]] \\vec{n} = (a, b, c) の大きさで割る。', payload: { moduleId: 'space_vector', params: { nx: 0.5, ny: 0.4, d: 0.5 } } }
+    ],
+    projectile: [
+      { cat: '高物・力学', q: '斜方投射の最高点において、物体の速度について正しいものは？', choices: ['速度が完全に 0', '鉛直成分のみ 0（水平成分は一定）', '水平成分のみ 0', '加速度が 0'], ans: 1, exp: '最高点でも水平方向は等速 v_{0}\\cos θ で進み、重力加速度 g は下向きにはたらき続ける。', payload: { moduleId: 'projectile', params: { v0: 20, deg: 45, g: 9.8 } } },
+      { cat: '高物・力学', q: '同じ初速度で投げたとき、仰角 30° と同じ[[水平到達距離]]になる別の仰角は？', choices: ['45°', '60°', '75°', '90°'], ans: 1, exp: '\\sin(2·30°) = \\sin(2·60°) = \\sin 60° より余角（和が 90°）で距離が一致する。', payload: { moduleId: 'projectile', params: { v0: 20, deg: 60, g: 9.8 } } }
+    ],
+    slope_friction: [
+      { cat: '高物・力学', q: '粗い斜面上で物体が静止しているとき、静止摩擦力 f の大きさは？', choices: ['常に μmg\\cos θ', 'mg\\sin θ（つり合いの値）', 'mg\\cos θ', '0'], ans: 1, exp: '[[最大静止摩擦力]] μmg\\cos θ は「滑り出す直前の限界値」であり、静止中は斜面成分 mg\\sin θ とつり合う。', payload: { moduleId: 'slope_friction', params: { deg: 20, mu: 0.6, m: 2 } } }
+    ],
+    circular_motion: [
+      { cat: '高物・力学', q: '等速円運動において、速度ベクトルと加速度（[[向心力]]）ベクトルのなす角は？', choices: ['0°（平行）', '45°', '90°（直交）', '180°（逆向き）'], ans: 2, exp: '加速度は常に円の中心向きで、接線方向の速度と常に 90° で直交するため速さが変わらない。', payload: { moduleId: 'circular_motion', params: { r: 2, w: 2, m: 1.5 } } }
+    ],
+    damping: [
+      { cat: '高物・振動', q: '[[減衰比]] ζ が ζ < 1 のとき、減衰振動はどのような振る舞いをするか？', choices: ['振幅が減りながら振動して収束（不足減衰）', '振動せず最も速く収束', '振動せず遅く収束', '振幅が発散する'], ans: 0, exp: '0 < ζ < 1 が不足減衰、ζ = 1 が[[臨界減衰]]、ζ > 1 が過減衰。', payload: { moduleId: 'damping', params: { zeta: 0.35, w0: 2, x0: 1.5 } } }
+    ],
+    collision_e: [
+      { cat: '高物・力学', q: '同じ質量（m_{1} = m_{2}）の2球が弾性衝突（e = 1）したとき、衝突後はどうなるか？', choices: ['合体して半分の速さで進む', '2球の速度が完全に入れ替わる', '両方停止する', '2倍の速さになる'], ans: 1, exp: '運動量保存則と e = 1 から v_{1}′ = v_{2}, v_{2}′ = v_{1} となり完全な速度交換が起きる。', payload: { moduleId: 'collision_e', params: { m1: 2, v1: 4, e: 1.0 } } },
+      { cat: '高物・力学', q: '[[反発係数]] e = 0 の衝突（完全非弾性衝突）の直後の状態は？', choices: ['完全な速度交換', '2体が一体となって同じ速度で動く', 'エネルギー完全保存', '両方静止する'], ans: 1, exp: '相対速度が 0（v_{1}′ = v_{2}′）になり合体する。', payload: { moduleId: 'collision_e', params: { m1: 2, v1: 4, e: 0.0 } } }
+    ],
+    rigid_torque: [
+      { cat: '高物・力学', q: '静止摩擦係数 μ、底面半幅 b の物体を高さ h で水平に押すとき、「滑るより先に倒れる」条件は？', choices: ['μ < \\frac{b}{h}', 'μ > \\frac{b}{h}', 'μ = 0', 'h = 0'], ans: 1, exp: '転倒臨界力 \\frac{b}{h}mg が最大静止摩擦力 μmg より小さければ先倒れする。', payload: { moduleId: 'rigid_torque', params: { F: 6.5, h: 2.0, mu: 0.8 } } }
+    ],
+    kepler_orbit: [
+      { cat: '高物・力学', q: 'ケプラーの第3法則において、公転周期 T と軌道長半径 a の関係は？', choices: ['\\frac{T}{a} = 一定', '\\frac{T^{2}}{a^{3}} = 一定', '\\frac{T^{3}}{a^{2}} = 一定', 'Ta = 一定'], ans: 1, exp: '調和の法則より T^{2} は a^{3} に比例する。', payload: { moduleId: 'kepler_orbit', params: { e: 0.5, deg: 40, a: 2.2 } } }
+    ],
+    pv_gas: [
+      { cat: '高物・熱', q: '気体が外部へする仕事 W は、P-V 図上の何に対応するか？', choices: ['グラフの傾き', '曲線の下の面積', 'y 切片', '温度 T の値'], ans: 1, exp: 'W = \\int P dV より、膨張時は正の面積、圧縮時は負の面積になる。', payload: { moduleId: 'pv_gas', params: { T: 2.2, v2: 3, gam: 1.67 } } },
+      { cat: '高物・熱', q: '理想気体の[[断熱変化]]（Q = 0）で気体が膨張（W > 0）すると、内部エネルギーと温度はどうなる？', choices: ['上昇する', '変わらない', '低下する', '2倍になる'], ans: 2, exp: 'Q = ΔU + W = 0 より ΔU = −W < 0 となり温度が下がる。', payload: { moduleId: 'pv_gas', params: { T: 2.2, v2: 3, gam: 1.67 } } }
+    ],
+    heat_engine: [
+      { cat: '高物・熱', q: '熱機関の P-V 図において、閉ループを「反時計回り」に1周すると正味の仕事 W は？', choices: ['W > 0（熱機関）', 'W < 0（冷凍機・ヒートポンプ）', 'W = 0', '無限大'], ans: 1, exp: '圧縮時の仕事が膨張時を上回るため外部から仕事をされる冷凍サイクルになる。', payload: { moduleId: 'heat_engine', params: { pr: 2.5, vr: 2.5, cv: 1.5 } } }
+    ],
+    doppler_wave: [
+      { cat: '高物・波動', q: '[[ドップラー効果]]で、観測者が静止した音源へ近づくとき、変化するのは音速か波長か？', choices: ['波長が縮む', '見かけの相対音速が大きくなる', 'どちらも変わらない', '振動数が下がる'], ans: 1, exp: '音源が動くときは「波長」、観測者が動くときは「相対速度 V + v_{o}」が変わる。', payload: { moduleId: 'doppler_wave', params: { vs: 0, vo: 0.4, f0: 440 } } }
+    ],
+    young_slit: [
+      { cat: '高物・波動', q: 'ヤングの実験で赤い光（長波長）を青い光（短波長）に変えると、明線間隔 Δx = \\frac{Lλ}{d} は？', choices: ['広がる', '狭くなる', '変わらない', '消える'], ans: 1, exp: '明線間隔は波長 λ に比例するため、短波長の青色光では縞模様が細かくなる。', payload: { moduleId: 'young_slit', params: { d: 0.5, lam: 450, L: 1.5 } } }
+    ],
+    standing_wave: [
+      { cat: '高物・波動', q: '一端を閉じた「閉管」で共鳴できる倍振動の倍率の並びは？', choices: ['1, 2, 3, 4倍', '1, 3, 5, 7倍（奇数倍）', '2, 4, 6, 8倍（偶数倍）', '基本振動のみ'], ans: 1, exp: '一端が節・他端が腹という境界条件を満たすのは奇数倍振動のみ。', payload: { moduleId: 'standing_wave', params: { m: 2, phase: 0.4, open: 1 } } }
+    ],
+    refraction_prism: [
+      { cat: '高物・光学', q: '屈折率 n_{1} の媒質から空気（n_{2}=1）へ出る[[全反射]]の臨界角 θ_{c} の条件は？', choices: ['\\sin θ_{c} = n_{1}', '\\sin θ_{c} = \\frac{1}{n_{1}}', '\\cos θ_{c} = \\frac{1}{n_{1}}', '\\tan θ_{c} = n_{1}'], ans: 1, exp: 'n_{1}\\sin θ_{c} = 1·\\sin 90° = 1 より \\sin θ_{c} = \\frac{1}{n_{1}}。', payload: { moduleId: 'refraction_prism', params: { th1: 42, n1: 1.5, n2: 1.0 } } }
+    ],
+    lens: [
+      { cat: '高物・光学', q: '凸レンズの物体距離 a がちょうど a = 2f のとき、実像の大きさ（倍率）は？', choices: ['縮小（0.5倍）', '等倍（1倍）', '拡大（2倍）', '像ができない'], ans: 1, exp: 'b = 2f となり倍率 |b/a| = 1 の倒立等倍実像が反対側 2f にできる。', payload: { moduleId: 'lens', params: { a: 160, f: 80, h: 42 } } },
+      { cat: '高物・光学', q: '凸レンズで a = f（焦点上）に物体を置いたとき、像はどこにできるか？', choices: ['レンズ中心', '2f の位置', '無限遠（平行光線となり結像しない）', 'f の半分'], ans: 2, exp: '写像公式の分母 a − f = 0 となり光線が平行に出射するため像が結ばない。', payload: { moduleId: 'lens', params: { a: 80, f: 80, h: 42 } } }
+    ],
+    coulomb_field: [
+      { cat: '高物・電磁', q: '電気双極子（+q と −q）のちょうど中点における電位 V と電場 E は？', choices: ['V = 0 かつ E = 0', 'V = 0 だが E ≠ 0', 'V ≠ 0 だが E = 0', 'どちらも無限大'], ans: 1, exp: '正負の電位は相殺して V = 0 になるが、電場は同じ向きに強め合うため E ≠ 0。', payload: { moduleId: 'coulomb_field', params: { q1: 1.0, q2: -1.0, d: 2.4 } } }
+    ],
+    capacitor_dc: [
+      { cat: '高物・電磁', q: '電池から「切り離した」コンデンサーの極板間に誘電体を差し込むと、不変の量は？', choices: ['静電容量 C', '電圧 V', '蓄えられた電気量 Q', '静電エネルギー U'], ans: 2, exp: '孤立した極板は電荷の逃げ道がないため電気量 Q が厳密に保存される。', payload: { moduleId: 'capacitor_dc', params: { R: 4.0, C: 6.0, t: 12 } } },
+      { cat: '高物・電磁', q: 'RC 充電回路で時刻 t = τ（[[時定数]]）が経過したとき、充電率は最終値の約何％か？', choices: ['約 36.8%', '約 50.0%', '約 63.2%', '約 99.3%'], ans: 2, exp: '1 − e^{−1} ≈ 0.632（63.2%）まで充電される。', payload: { moduleId: 'capacitor_dc', params: { R: 4.0, C: 3.0, t: 12 } } }
+    ],
+    lorentz_mag: [
+      { cat: '高物・電磁', q: '一様磁場中の[[ローレンツ力]]が荷電粒子にする仕事は常にいくらか？', choices: ['qvB', '0（常に速度と直交）', '\\frac{1}{2}mv^{2}', 'qE'], ans: 1, exp: 'ローレンツ力は常に進行方向（速度ベクトル）と垂直なので運動エネルギーを変えない。', payload: { moduleId: 'lorentz_mag', params: { v: 1.8, B: 1, vz: 0.6 } } }
+    ],
+    faraday_emi: [
+      { cat: '高物・電磁', q: '導体棒レールで終端速度 v_{t} に達したとき、棒の加速度は？', choices: ['一定で正', '一定で負', '0（外力と電磁力がつり合う）', 'v に比例して増加'], ans: 2, exp: 'F_{ext} = \\frac{B^{2}l^{2}}{R}v_{t} で合力 0 となり等速運動する。', payload: { moduleId: 'faraday_emi', params: { B: 1.2, v: 4.2, R: 1.5 } } }
+    ],
+    rlc_ac: [
+      { cat: '高物・電磁', q: 'RLC 直列回路の[[共振周波数]] f_{0} において、電圧と電流の位相差は？', choices: ['90° 進む', '90° 遅れる', '0°（同位相）', '180° 逆位相'], ans: 2, exp: 'X_{L} = X_{C} でリアクタンスが完全に打ち消し合い、純抵抗回路と同位相になる。', payload: { moduleId: 'rlc_ac', params: { f: 50, R: 15, f0: 50 } } }
+    ],
+    photoelectric_bohr: [
+      { cat: '高物・原子', q: '[[光電効果]]が起きているとき（ν > ν₀）、光の強さ I を2倍にすると何が2倍になる？', choices: ['光電子の最大運動エネルギー', '阻止電圧', '単位時間あたりの放出電子数（光電流）', '仕事関数'], ans: 2, exp: '光の強さは光子1個のエネルギーではなく「光子の個数」に対応する。', payload: { moduleId: 'photoelectric_bohr', params: { nu: 8.5, W: 2.3, I: 2.5 } } }
+    ],
+    matrix: [
+      { cat: '大1線形', q: '2×2 行列 A の[[固有ベクトル]] \vec{v} が満たす定義式は？（λ は[[固有値]]）', choices: ['A\vec{v} = λ\vec{v}', 'A\vec{v} = \vec{0}', 'A\vec{v} = \frac{1}{λ}\vec{v}', 'A + λ\vec{v} = \vec{0}'], ans: 0, exp: '変換 A を掛けても向きが変わらず定数 λ 倍の伸縮だけになる非零ベクトルが固有ベクトル。', payload: { moduleId: 'matrix', params: { a: 2, b: 1, c: 1, d: 2 } } },
+      { cat: '大1線形', q: '2×2 行列 A の[[行列式]] det A = −1 のとき、線形変換は図形に何をするか？', choices: ['面積を保存して向き（裏表）を反転', '面積を 0 に潰す', '面積を2倍にする', '何もしない'], ans: 0, exp: '|det A| = 1 で面積保存、符号が負なので鏡映を含む反転変換。', payload: { moduleId: 'matrix', params: { a: 1, b: 0, c: 0, d: -1 } } }
+    ],
+    custom_plot: [
+      { cat: '自由解析', q: '関数 y = a\\sin(bx) + c で、波の周期を「半分」にする操作はどれか？', choices: ['a を2倍', 'b を2倍', 'c を2倍', 'a を半分'], ans: 1, exp: '周期 T = \\frac{2π}{|b|} なので、角周波数 b を2倍にすると周期は半分になる。', payload: { moduleId: 'custom_plot', expr: 'a*sin(b*x)+c', params: { a: 1.5, b: 2.4, c: 0 } } }
+    ]
+  };
+
+  Object.keys(EXTRA).forEach(function (modId) {
+    const items = EXTRA[modId].map(function (it, idx) {
+      return Object.assign({}, it, { qid: modId + '_ex_' + idx });
+    });
+    R.registerQuiz(modId, items);
+  });
+})(window);

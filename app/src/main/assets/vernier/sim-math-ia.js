@@ -272,4 +272,280 @@
     },
     drag: null
   });
+
+
+  R.registerSim({
+    id: 'trig_triangle',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数I・図形と計量',
+    tag: '高数I',
+    title: '正弦・余弦定理と外接円／内接円',
+    subtitle: '2辺挟角から対辺 c・外接円 R・内接円 r を連動解析',
+    hint: '挟角 C を 90° 付近で動かすと鋭角・直角・鈍角の境界と外心位置が変化します',
+    params: [
+      { key: 'a', label: '辺 a', min: 1.5, max: 5, step: 0.1, def: 3.2, unit: '', color: 'vermilion' },
+      { key: 'b', label: '辺 b', min: 1.5, max: 5, step: 0.1, def: 2.8, unit: '', color: 'cyan' },
+      { key: 'Cdeg', label: '挟角 C', min: 20, max: 150, step: 1, def: 60, unit: '°', color: 'amber' }
+    ],
+    snaps: { a: [3, 4], b: [3, 4], Cdeg: [30, 45, 60, 90, 120] },
+    critical: function (p) {
+      if (Math.abs(p.Cdeg - 90) < 1.2) return { text: 'C = 90°：直角三角形（c² = a²+b²・外心は斜辺の中点）', tone: 'vermilion' };
+      if (p.Cdeg > 90) return { text: 'C > 90°：鈍角三角形（cos C < 0・外心は三角形の外側）', tone: 'amber' };
+      return { text: 'C < 90°：鋭角三角形（cos C > 0・外心は内部）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const C = p.Cdeg * Math.PI / 180;
+      const c = Math.sqrt(Math.max(0.001, p.a * p.a + p.b * p.b - 2 * p.a * p.b * Math.cos(C)));
+      const R = c / (2 * Math.sin(C));
+      const Sarea = 0.5 * p.a * p.b * Math.sin(C);
+      const r = (2 * Sarea) / (p.a + p.b + c);
+      return 'c = ' + fmtNum(c, 2) + '　R = ' + hl('Cdeg', fmtNum(R, 2), ak, 'amber') + '　r = ' + fmtNum(r, 2) + '　S = ' + fmtNum(Sarea, 2);
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.11;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.56);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-4, 4], [-3, 4], [-3, 3], ['x', 'y', 'h'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const C = p.Cdeg * Math.PI / 180;
+      const Cx = -p.b * 0.45, Cy = -0.9;
+      const Ax = Cx + p.b, Ay = Cy;
+      const Bx = Cx + p.a * Math.cos(C), By = Cy + p.a * Math.sin(C);
+      const c = Math.hypot(Ax - Bx, Ay - By);
+      const Sarea = 0.5 * p.a * p.b * Math.sin(C);
+      const R = c / (2 * Math.sin(C));
+      const r = (2 * Sarea) / (p.a + p.b + c);
+
+      // Circumcenter
+      const D = 2 * (Ax * (By - Cy) + Bx * (Cy - Ay) + Cx * (Ay - By));
+      const ux = Math.abs(D) > 1e-6 ? ((Ax*Ax+Ay*Ay)*(By-Cy) + (Bx*Bx+By*By)*(Cy-Ay) + (Cx*Cx+Cy*Cy)*(Ay-By)) / D : 0;
+      const uy = Math.abs(D) > 1e-6 ? ((Ax*Ax+Ay*Ay)*(Cx-Bx) + (Bx*Bx+By*By)*(Ax-Cx) + (Cx*Cx+Cy*Cy)*(Bx-Ax)) / D : 0;
+
+      // Incenter
+      const perim = p.a + p.b + c;
+      const ix = (p.a * Ax + p.b * Bx + c * Cx) / perim;
+      const iy = (p.a * Ay + p.b * By + c * Cy) / perim;
+
+      // Draw Circumcircle
+      ctx.save();
+      ctx.strokeStyle = pal.amber;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) {
+        const ang = (i / 72) * Math.PI * 2;
+        const pt = proj.project(ux + R * Math.cos(ang), uy + R * Math.sin(ang), 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Incircle
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const ang = (i / 60) * Math.PI * 2;
+        const pt = proj.project(ix + r * Math.cos(ang), iy + r * Math.sin(ang), is3D ? 0.15 : 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Triangle fill & edges
+      const pA = proj.project(Ax, Ay, 0);
+      const pB = proj.project(Bx, By, 0);
+      const pC = proj.project(Cx, Cy, 0);
+      ctx.fillStyle = pal.vermilionSoft;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pC.x, pC.y); ctx.closePath();
+      ctx.fill();
+
+      // 3D altitude prism hint
+      if (is3D) {
+        const zH = Math.min(2.5, Sarea * 0.25);
+        const pAt = proj.project(Ax, Ay, zH), pBt = proj.project(Bx, By, zH), pCt = proj.project(Cx, Cy, zH);
+        ctx.strokeStyle = pal.vermilion; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y); ctx.lineTo(pAt.x, pAt.y);
+        ctx.moveTo(pB.x, pB.y); ctx.lineTo(pBt.x, pBt.y);
+        ctx.moveTo(pC.x, pC.y); ctx.lineTo(pCt.x, pCt.y);
+        ctx.moveTo(pAt.x, pAt.y); ctx.lineTo(pBt.x, pBt.y); ctx.lineTo(pCt.x, pCt.y); ctx.closePath();
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = pal.vermilion; ctx.beginPath(); ctx.moveTo(pC.x, pC.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      ctx.strokeStyle = pal.cyan; ctx.beginPath(); ctx.moveTo(pC.x, pC.y); ctx.lineTo(pA.x, pA.y); ctx.stroke();
+      ctx.strokeStyle = pal.ink; ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+
+      // Centers
+      const pO = proj.project(ux, uy, 0);
+      const pI = proj.project(ix, iy, 0);
+      ctx.fillStyle = pal.amber; ctx.beginPath(); ctx.arc(pO.x, pO.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(pI.x, pI.y, 4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.ink;
+      ctx.fillText('A', pA.x + 6, pA.y + 4);
+      ctx.fillText('B', pB.x - 4, pB.y - 8);
+      ctx.fillText('C(' + Math.round(p.Cdeg) + '°)', pC.x - 28, pC.y + 14);
+      ctx.fillStyle = pal.amber; ctx.fillText('O (R=' + fmtNum(R, 2) + ')', pO.x + 6, pO.y - 4);
+      ctx.fillStyle = pal.cyan; ctx.fillText('I (r=' + fmtNum(r, 2) + ')', pI.x + 6, pI.y + 12);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'prob_bayes',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数A・確率',
+    tag: '高数A',
+    title: '条件付き確率とベイズ更新',
+    subtitle: '単位正方形の面積比で事前確率・偽陽性・事後確率を直視',
+    hint: '事前確率 P(A) を小さくすると、感度が高くても偽陽性（黄）が多数を占める現象を体感できます',
+    params: [
+      { key: 'prior', label: '事前確率 P(A)', min: 0.02, max: 0.8, step: 0.02, def: 0.1, unit: '', color: 'vermilion' },
+      { key: 'sens', label: '感度 P(B|A)', min: 0.5, max: 0.99, step: 0.01, def: 0.95, unit: '', color: 'cyan' },
+      { key: 'fpr', label: '偽陽性 P(B|Ā)', min: 0.01, max: 0.5, step: 0.01, def: 0.1, unit: '', color: 'amber' }
+    ],
+    snaps: { prior: [0.05, 0.1, 0.5], sens: [0.9, 0.95], fpr: [0.05, 0.1] },
+    critical: function (p) {
+      const tp = p.prior * p.sens;
+      const fp = (1 - p.prior) * p.fpr;
+      const post = tp / (tp + fp);
+      if (post < 0.5) return { text: '事後確率 ' + Math.round(post * 100) + '% < 50%：陽性でも偽陽性が多数（ベースレート効果）', tone: 'amber' };
+      return { text: '事後確率 P(A|B) = ' + fmtNum(post * 100, 1) + '%（真陽性面積 / 陽性総面積）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const tp = p.prior * p.sens;
+      const fp = (1 - p.prior) * p.fpr;
+      const post = tp / (tp + fp);
+      return 'P(A|B) = ' + hl('prior', fmtNum(tp, 3), ak, 'vermilion') + ' / (' + fmtNum(tp, 3) + ' + ' + hl('fpr', fmtNum(fp, 3), ak, 'amber') + ') = ' + hl('sens', fmtNum(post * 100, 1) + '%', ak, 'cyan');
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.42;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.54);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-0.8, 0.8], [-0.8, 0.8], [0, 1], ['A/Ā', 'B/B̄', 'P'], pal);
+
+      const x0 = -0.65, y0 = -0.55, sz = 1.1;
+      const splitX = x0 + sz * p.prior;
+      const tpH = sz * p.sens;
+      const fpH = sz * p.fpr;
+      const tp = p.prior * p.sens;
+      const fp = (1 - p.prior) * p.fpr;
+      const post = tp / (tp + fp);
+
+      function drawQuad(ax, ay, bx, by, fill, stroke, zLift) {
+        const z = is3D ? (zLift || 0) : 0;
+        const p1 = proj.project(ax, ay, z), p2 = proj.project(bx, ay, z);
+        const p3 = proj.project(bx, by, z), p4 = proj.project(ax, by, z);
+        ctx.fillStyle = fill;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+
+      ctx.save();
+      // Background full square
+      drawQuad(x0, y0, x0 + sz, y0 + sz, pal.bgStage, pal.axis, 0);
+      // True Positive (A & B)
+      drawQuad(x0, y0, splitX, y0 + tpH, pal.vermilionSoft, pal.vermilion, 0.25);
+      // False Positive (~A & B)
+      drawQuad(splitX, y0, x0 + sz, y0 + fpH, pal.amberSoft, pal.amber, 0.12);
+
+      // Posterior gauge bar on the right
+      const gx = x0 + sz + 0.18, gw = 0.18;
+      drawQuad(gx, y0, gx + gw, y0 + sz, pal.amberSoft, pal.amber, 0);
+      drawQuad(gx, y0, gx + gw, y0 + sz * post, pal.cyanSoft, pal.cyan, 0.18);
+
+      const lblTP = proj.project((x0 + splitX) / 2, y0 + tpH / 2, is3D ? 0.25 : 0);
+      const lblFP = proj.project((splitX + x0 + sz) / 2, y0 + fpH / 2, is3D ? 0.12 : 0);
+      const lblPost = proj.project(gx + gw / 2, y0 + sz + 0.08, 0);
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.vermilion; ctx.fillText('TP ' + fmtNum(tp, 3), lblTP.x - 24, lblTP.y);
+      ctx.fillStyle = pal.amber; ctx.fillText('FP ' + fmtNum(fp, 3), lblFP.x - 24, lblFP.y);
+      ctx.fillStyle = pal.cyan; ctx.fillText('P(A|B)=' + fmtNum(post * 100, 1) + '%', lblPost.x - 42, lblPost.y);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'integer_euclid',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数A・整数の性質',
+    tag: '高数A',
+    title: 'ユークリッド互除法と不定方程式',
+    subtitle: '長方形の正方形分割による gcd 導出と格子点整数解',
+    hint: 'a, b を変えると長方形の切り取り回数と最大公約数（最小正方形の1辺）がリアルタイムに変わります',
+    params: [
+      { key: 'a', label: '整数 a', min: 4, max: 24, step: 1, def: 18, unit: '', color: 'vermilion' },
+      { key: 'b', label: '整数 b', min: 3, max: 20, step: 1, def: 11, unit: '', color: 'cyan' },
+      { key: 'c', label: '右辺 c', min: 1, max: 12, step: 1, def: 3, unit: '', color: 'amber' }
+    ],
+    snaps: { a: [12, 18, 21], b: [8, 11, 13], c: [1, 2, 3, 6] },
+    critical: function (p) {
+      let x = Math.round(p.a), y = Math.round(p.b);
+      while (y > 0) { const t = x % y; x = y; y = t; }
+      const g = x;
+      const solvable = Math.round(p.c) % g === 0;
+      if (g === 1) return { text: 'gcd(a, b) = 1（互いに素）：任意の c に対して整数解が存在', tone: 'cyan' };
+      if (!solvable) return { text: 'gcd = ' + g + ' が c = ' + Math.round(p.c) + ' を割り切らないため整数解なし', tone: 'vermilion' };
+      return { text: 'gcd(a, b) = ' + g + ' が c を割り切るため整数解が無限に存在', tone: 'amber' };
+    },
+    equation: function (p, ak) {
+      let x = Math.round(p.a), y = Math.round(p.b);
+      while (y > 0) { const t = x % y; x = y; y = t; }
+      return hl('a', Math.round(p.a), ak, 'vermilion') + 'x + ' + hl('b', Math.round(p.b), ak, 'cyan') + 'y = ' + hl('c', Math.round(p.c), ak, 'amber') + '　(gcd = ' + x + ')';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const A = Math.max(1, Math.round(p.a));
+      const B = Math.max(1, Math.round(p.b));
+      const maxDim = Math.max(A, B);
+      const baseScale = Math.min(W, H) * 0.62 / maxDim;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.54);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-maxDim * 0.6, maxDim * 0.6], [-maxDim * 0.6, maxDim * 0.6], [0, 6], ['a', 'b', 'step'], pal);
+
+      let rx = -A / 2, ry = -B / 2, rw = A, rh = B;
+      const fills = [pal.vermilionSoft, pal.cyanSoft, pal.amberSoft];
+      const strokes = [pal.vermilion, pal.cyan, pal.amber];
+      let step = 0;
+
+      ctx.save();
+      while (rw > 0 && rh > 0 && step < 24) {
+        const z = is3D ? step * 0.55 : 0;
+        const fill = fills[step % 3], stroke = strokes[step % 3];
+        let sq = 0, sx = rx, sy = ry;
+        if (rw >= rh) {
+          sq = rh;
+          rx += sq; rw -= sq;
+        } else {
+          sq = rw;
+          ry += sq; rh -= sq;
+        }
+        const p1 = proj.project(sx, sy, z), p2 = proj.project(sx + sq, sy, z);
+        const p3 = proj.project(sx + sq, sy + sq, z), p4 = proj.project(sx, sy + sq, z);
+        ctx.fillStyle = fill;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke();
+
+        if (sq * proj.sc > 24) {
+          const mid = proj.project(sx + sq / 2, sy + sq / 2, z);
+          ctx.fillStyle = pal.ink;
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          ctx.fillText(sq + '×' + sq, mid.x - 14, mid.y + 4);
+        }
+        step++;
+      }
+      ctx.restore();
+    }
+  });
+
 })(window);

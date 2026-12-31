@@ -217,13 +217,19 @@
     }
 
     // --- Distributed Reverse Quiz Controller ---
+    let shuffledOrder = null;
     function getFilteredPool() {
       const all = getAllQuizzes();
       if (quizFilter === 'wrong') {
         return all.filter(function (q) { return stats.wrongIds.indexOf(q.qid) !== -1; });
       }
-      if (quizFilter === 'all') return all;
-      return all.filter(function (q) { return q.subject === quizFilter; });
+      const base = quizFilter === 'all' ? all : all.filter(function (q) { return q.subject === quizFilter; });
+      if (!shuffledOrder) return base;
+      const rank = {};
+      shuffledOrder.forEach(function (id, idx) { rank[id] = idx; });
+      return base.slice().sort(function (a, b) {
+        return (rank[a.qid] !== undefined ? rank[a.qid] : 9999) - (rank[b.qid] !== undefined ? rank[b.qid] : 9999);
+      });
     }
 
     function updateFilterTabs() {
@@ -269,6 +275,18 @@
     function closeQuiz() { quizModal.classList.remove('is-open'); }
 
     if ($('btnOpenQuiz')) $('btnOpenQuiz').addEventListener('click', openQuiz);
+    if ($('btnQuizShuffle')) {
+      $('btnQuizShuffle').addEventListener('click', function () {
+        const ids = getAllQuizzes().map(function (q) { return q.qid; });
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+        }
+        shuffledOrder = ids;
+        quizIdx = 0;
+        renderQuiz();
+      });
+    }
     if ($('btnCloseQuiz')) $('btnCloseQuiz').addEventListener('click', closeQuiz);
     quizModal.addEventListener('click', function (e) { if (e.target === quizModal) closeQuiz(); });
 

@@ -31,6 +31,12 @@
       .replace(/\\approx(?![a-zA-Z])/g, '≈')
       .replace(/\\perp(?![a-zA-Z])/g, '⊥')
       .replace(/\\in(?![a-zA-Z])/g, '∈')
+      .replace(/\\cap(?![a-zA-Z])/g, '∩')
+      .replace(/\\cup(?![a-zA-Z])/g, '∪')
+      .replace(/\\cdot(?![a-zA-Z])/g, '·')
+      .replace(/\\sum(?![a-zA-Z])/g, 'Σ')
+      .replace(/\\lim(?![a-zA-Z])/g, 'lim')
+      .replace(/\\bar\{([^{}]+)\}/g, '<span style="text-decoration:overline">$1</span>')
       .replace(/\\ /g, '&nbsp;');
 
     // Run 2 passes to support nested \sqrt{\frac{...}{...}} and \frac{...}{\sqrt{...}}

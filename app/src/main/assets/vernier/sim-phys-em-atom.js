@@ -155,4 +155,313 @@
     },
     drag: null
   });
+
+
+  R.registerSim({
+    id: 'coulomb_field',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '電磁気・静電場',
+    tag: '高物・電磁',
+    title: '電場・電気力線と等電位面（3D）',
+    subtitle: '2点電荷の合成電位 V(x,y) の等高線と 3D ポテンシャル地形',
+    hint: '3D 視点へ切り替えると正電荷が「山」、負電荷が「谷」の電位地形として直感的に見えます',
+    params: [
+      { key: 'q2', label: '右電荷 q₂', min: -2.0, max: 2.0, step: 0.2, def: -1.0, unit: 'μC', color: 'cyan' },
+      { key: 'd', label: '電荷間隔 2d', min: 1.2, max: 4.0, step: 0.2, def: 2.4, unit: 'm', color: 'amber' },
+      { key: 'q1', label: '左電荷 q₁', min: 0.4, max: 2.0, step: 0.2, def: 1.0, unit: 'μC', color: 'vermilion' }
+    ],
+    snaps: { q2: [-1.0, 0.0, 1.0], q1: [1.0, 2.0] },
+    critical: function (p) {
+      if (Math.abs(p.q1 + p.q2) < 0.05) return { text: '電気双極子（q₁ = −q₂）：中点 x = 0 が V = 0 の等電位面', tone: 'cyan' };
+      if (p.q2 > 0) return { text: '同符号電荷：中央に電場 E = 0 の鞍点（山と山の間の谷）が出現', tone: 'amber' };
+      return { text: '異符号電荷：電気力線が正電荷から負電荷へ直交貫通', tone: 'vermilion' };
+    },
+    equation: function (p, ak) {
+      return 'V = k(' + hl('q1', fmtNum(p.q1, 1), ak, 'vermilion') + '/r₁ + ' + hl('q2', fmtNum(p.q2, 1), ak, 'cyan') + '/r₂)　[間隔 ' + hl('d', fmtNum(p.d, 1), ak, 'amber') + 'm]';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.13;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.54);
+      const is3D = S.cam.mode === '3d';
+      const x1 = -p.d / 2, x2 = p.d / 2;
+
+      function pot(x, y) {
+        const r1 = Math.max(0.28, Math.hypot(x - x1, y));
+        const r2 = Math.max(0.28, Math.hypot(x - x2, y));
+        return Math.max(-2.6, Math.min(2.6, p.q1 / r1 + p.q2 / r2));
+      }
+
+      ctx.save();
+      if (is3D) {
+        S.drawSpaceAxes3D(ctx, proj, [-3, 3], [-2.5, 2.5], [-2, 2], ['x', 'V', 'y'], pal);
+        // 3D wireframe potential surface
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.0; ctx.globalAlpha = 0.72;
+        for (let yi = -2.2; yi <= 2.21; yi += 0.44) {
+          ctx.beginPath();
+          for (let xi = -2.8; xi <= 2.81; xi += 0.28) {
+            const pt = proj.project(xi, pot(xi, yi) * 0.85, yi);
+            if (xi <= -2.79) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+        // 2D E-field vector grid
+        for (let xi = -2.6; xi <= 2.61; xi += 0.65) {
+          for (let yi = -1.95; yi <= 1.96; yi += 0.65) {
+            const r1s = Math.pow(xi - x1, 2) + yi * yi + 0.08;
+            const r2s = Math.pow(xi - x2, 2) + yi * yi + 0.08;
+            const ex = p.q1 * (xi - x1) / Math.pow(r1s, 1.5) + p.q2 * (xi - x2) / Math.pow(r2s, 1.5);
+            const ey = p.q1 * yi / Math.pow(r1s, 1.5) + p.q2 * yi / Math.pow(r2s, 1.5);
+            const em = Math.hypot(ex, ey);
+            if (em < 0.05) continue;
+            const len = Math.min(0.42, 0.14 + Math.log(1 + em) * 0.14);
+            const pA = proj.project(xi, yi, 0);
+            const pB = proj.project(xi + (ex / em) * len, yi + (ey / em) * len, 0);
+            S.drawArrow(ctx, pA.x, pA.y, pB.x, pB.y, pal.cyan, 1.3, false);
+          }
+        }
+      }
+
+      // Charges
+      const c1 = proj.project(x1, is3D ? pot(x1, 0) * 0.85 : 0, 0);
+      const c2 = proj.project(x2, is3D ? pot(x2, 0) * 0.85 : 0, 0);
+      ctx.fillStyle = pal.vermilion; ctx.beginPath(); ctx.arc(c1.x, c1.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.q2 >= 0 ? pal.vermilion : pal.cyan; ctx.beginPath(); ctx.arc(c2.x, c2.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.fillText('+', c1.x - 4, c1.y + 4);
+      ctx.fillText(p.q2 >= 0 ? '+' : '−', c2.x - 4, c2.y + 4);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'capacitor_dc',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '電磁気・コンデンサー',
+    tag: '高物・電磁',
+    title: 'コンデンサーと RC 過渡現象',
+    subtitle: '時定数 τ = RC による充電曲線 V_C(t) と電流 I(t) の指数減衰',
+    hint: 't = τ で充電電圧が最終値の 63.2% に達します（R や C を変えると応答速度が伸縮）',
+    params: [
+      { key: 'R', label: '抵抗 R', min: 1, max: 10, step: 0.5, def: 4.0, unit: 'kΩ', color: 'vermilion' },
+      { key: 'C', label: '静電容量 C', min: 1, max: 10, step: 0.5, def: 3.0, unit: 'μF', color: 'cyan' },
+      { key: 't', label: '注目時刻 t', min: 0, max: 40, step: 1, def: 12, unit: 'ms', color: 'amber' }
+    ],
+    snaps: { R: [2, 4, 8], C: [2, 5, 10] },
+    critical: function (p) {
+      const tau = p.R * p.C; // ms
+      const ratio = 1 - Math.exp(-p.t / tau);
+      if (Math.abs(p.t - tau) < 1.0) return { text: 't ≈ τ = ' + fmtNum(tau, 1) + 'ms：充電率 63.2%（1 − e⁻¹）', tone: 'vermilion' };
+      return { text: '時定数 τ = RC = ' + fmtNum(tau, 1) + 'ms　現在充電率 ' + fmtNum(ratio * 100, 1) + '%', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const tau = p.R * p.C;
+      const ratio = 1 - Math.exp(-p.t / tau);
+      return 'V_C(t) = E(1 − e^(−t/' + hl('R', fmtNum(tau, 1), ak, 'vermilion') + ')) = ' + fmtNum(ratio * 100, 1) + '% E　[τ=' + hl('C', fmtNum(tau, 1), ak, 'cyan') + 'ms]';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.14;
+      const proj = S.makeProjector(W, H, baseScale, 0.18, 0.72);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 4.5], [0, 2.5], [0, 1], ['t', 'V/I', 'z'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const tau = p.R * p.C;
+      const tScale = 40 / 4.2;
+      ctx.save();
+      // Asymptote V = E
+      const a1 = proj.project(0, 2.2, 0), a2 = proj.project(4.2, 2.2, 0);
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Charge voltage V_C(t)
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const tm = (40 * i) / 100;
+        const y = 2.2 * (1 - Math.exp(-tm / tau));
+        const pt = proj.project(tm / tScale, y, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Current I(t) decaying
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const tm = (40 * i) / 100;
+        const y = 2.2 * Math.exp(-tm / tau);
+        const pt = proj.project(tm / tScale, y, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Tau marker (63.2%)
+      if (tau <= 40) {
+        const tx = tau / tScale;
+        const tp = proj.project(tx, 2.2 * 0.632, 0);
+        const tb = proj.project(tx, 0, 0);
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(tb.x, tb.y); ctx.lineTo(tp.x, tp.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.amber; ctx.beginPath(); ctx.arc(tp.x, tp.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText('τ (' + fmtNum(tau, 1) + 'ms, 63%)', tp.x + 6, tp.y + 12);
+      }
+
+      // Active time t dot
+      const curY = 2.2 * (1 - Math.exp(-p.t / tau));
+      const cp = proj.project(p.t / tScale, curY, 0);
+      ctx.fillStyle = pal.vermilion; ctx.beginPath(); ctx.arc(cp.x, cp.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'faraday_emi',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '電磁気・電磁誘導',
+    tag: '高物・電磁',
+    title: '電磁誘導・導体棒レールと終端速度',
+    subtitle: '誘導起電力 V = vBl・電磁力 F = B²l²v/R と終端速度のつり合い',
+    hint: '磁束密度 B を強くすると制動力が急増し、終端速度が 1/B² で劇的に下がります',
+    params: [
+      { key: 'B', label: '磁束密度 B', min: 0.4, max: 2.5, step: 0.1, def: 1.2, unit: 'T', color: 'cyan' },
+      { key: 'v', label: '導体棒速度 v', min: 0.0, max: 8.0, step: 0.2, def: 3.0, unit: 'm/s', color: 'vermilion' },
+      { key: 'R', label: '回路抵抗 R', min: 0.5, max: 4.0, step: 0.1, def: 1.5, unit: 'Ω', color: 'amber' }
+    ],
+    snaps: { B: [1.0, 2.0], R: [1.0, 2.0] },
+    critical: function (p) {
+      const Fext = 4.0, l = 1.0;
+      const emf = p.v * p.B * l;
+      const I = emf / p.R;
+      const Fmag = I * p.B * l;
+      const vt = (Fext * p.R) / (p.B * p.B * l * l);
+      if (Math.abs(Fmag - Fext) < 0.25) return { text: '終端速度到達！v_t = FR/(B²l²) = ' + fmtNum(vt, 2) + ' m/s（F = IBl つり合い）', tone: 'vermilion' };
+      return { text: '起電力 V = ' + fmtNum(emf, 2) + 'V, I = ' + fmtNum(I, 2) + 'A（終端速度 ' + fmtNum(vt, 2) + ' m/s）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      const emf = p.v * p.B;
+      const I = emf / p.R;
+      return 'V = vBl = ' + hl('v', fmtNum(p.v, 1), ak, 'vermilion') + '·' + hl('B', fmtNum(p.B, 1), ak, 'cyan') + ' = ' + fmtNum(emf, 2) + 'V　I = ' + fmtNum(I, 2) + 'A';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.135;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.52);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-3, 3], [-2, 2], [-1, 1], ['x', 'y', 'B'], pal);
+
+      const Fext = 4.0;
+      const I = (p.v * p.B) / p.R;
+      const Fmag = I * p.B;
+      ctx.save();
+      // U-shaped rails
+      const r1 = proj.project(-2.6, 1.0, 0), r2 = proj.project(2.6, 1.0, 0);
+      const r3 = proj.project(-2.6, -1.0, 0), r4 = proj.project(2.6, -1.0, 0);
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(r2.x, r2.y); ctx.lineTo(r1.x, r1.y); ctx.lineTo(r3.x, r3.y); ctx.lineTo(r4.x, r4.y);
+      ctx.stroke();
+
+      // Uniform B field crosses
+      ctx.strokeStyle = pal.cyan; ctx.globalAlpha = Math.min(0.85, 0.25 + p.B * 0.25); ctx.lineWidth = 1.4;
+      for (let xi = -2.0; xi <= 2.2; xi += 0.8) {
+        for (let yi = -0.6; yi <= 0.7; yi += 0.6) {
+          const pt = proj.project(xi, yi, 0);
+          ctx.beginPath(); ctx.moveTo(pt.x - 4, pt.y - 4); ctx.lineTo(pt.x + 4, pt.y + 4); ctx.moveTo(pt.x + 4, pt.y - 4); ctx.lineTo(pt.x - 4, pt.y + 4); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Moving rod
+      const rodX = -1.2 + Math.min(2.8, p.v * 0.35);
+      const bTop = proj.project(rodX, 1.2, 0), bBot = proj.project(rodX, -1.2, 0);
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 5.5;
+      ctx.beginPath(); ctx.moveTo(bTop.x, bTop.y); ctx.lineTo(bBot.x, bBot.y); ctx.stroke();
+
+      // Forces on rod
+      const mid = proj.project(rodX, 0, 0);
+      const fExtEnd = proj.project(rodX + Fext * 0.28, 0, 0);
+      const fMagEnd = proj.project(rodX - Math.min(2.2, Fmag * 0.28), 0, 0);
+      S.drawArrow(ctx, mid.x, mid.y, fExtEnd.x, fExtEnd.y, pal.vermilion, 2.6, false);
+      if (Fmag > 0.1) S.drawArrow(ctx, mid.x, mid.y, fMagEnd.x, fMagEnd.y, pal.cyan, 2.6, false);
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.vermilion; ctx.fillText('F_ext', fExtEnd.x + 5, fExtEnd.y - 6);
+      ctx.fillStyle = pal.cyan; ctx.fillText('F_mag=' + fmtNum(Fmag, 2) + 'N', fMagEnd.x - 68, fMagEnd.y - 6);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'photoelectric_bohr',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '原子・光電効果',
+    tag: '高物・原子',
+    title: '光電効果と限界振動数 ν₀',
+    subtitle: '最大運動エネルギー K_max = hν − W の直線関係と仕事関数',
+    hint: '振動数 ν が限界振動数 ν₀ を超えない限り、どれだけ強い光を当てても電子は飛び出しません',
+    params: [
+      { key: 'nu', label: '光の振動数 ν', min: 2.0, max: 12.0, step: 0.2, def: 7.5, unit: '×10¹⁴Hz', color: 'vermilion' },
+      { key: 'W', label: '仕事関数 W', min: 1.5, max: 4.5, step: 0.1, def: 2.3, unit: 'eV', color: 'cyan' },
+      { key: 'I', label: '光の強さ I', min: 0.5, max: 3.0, step: 0.25, def: 1.5, unit: '', color: 'amber' }
+    ],
+    snaps: { W: [2.1, 2.3, 4.3], nu: [5.5, 8.0, 10.0] },
+    critical: function (p) {
+      // h = 4.136 eV * 10^-15 s -> h * (nu * 1e14) = 0.4136 * nu eV
+      const E = 0.4136 * p.nu;
+      const nu0 = p.W / 0.4136;
+      const K = E - p.W;
+      if (K <= 0) return { text: '放出なし！ν = ' + fmtNum(p.nu, 1) + ' ≤ 限界振動数 ν₀ = ' + fmtNum(nu0, 2) + ' (×10¹⁴Hz)', tone: 'amber' };
+      return { text: '光電子放出！K_max = ' + fmtNum(K, 2) + ' eV（阻止電圧 V₀ = ' + fmtNum(K, 2) + ' V）', tone: 'vermilion' };
+    },
+    equation: function (p, ak) {
+      const K = Math.max(0, 0.4136 * p.nu - p.W);
+      return 'K_max = h' + hl('nu', fmtNum(p.nu, 1), ak, 'vermilion') + ' − ' + hl('W', fmtNum(p.W, 1), ak, 'cyan') + ' = ' + fmtNum(K, 2) + ' eV';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.125;
+      const proj = S.makeProjector(W, H, baseScale, 0.22, 0.68);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [0, 5], [-2, 3], [0, 2], ['ν', 'K_max', 'I'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const xScale = 12 / 4.2;
+      const nu0 = p.W / 0.4136;
+      ctx.save();
+      // K_max = h*nu - W linear line (dashed below 0, solid above 0)
+      const pStart = proj.project(0, -p.W * 0.55, 0);
+      const pZero = proj.project(nu0 / xScale, 0, 0);
+      const pEnd = proj.project(12 / xScale, (0.4136 * 12 - p.W) * 0.55, 0);
+
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(pStart.x, pStart.y); ctx.lineTo(pZero.x, pZero.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(pZero.x, pZero.y); ctx.lineTo(pEnd.x, pEnd.y); ctx.stroke();
+
+      // Active photon point
+      const Kraw = 0.4136 * p.nu - p.W;
+      const Kp = Math.max(0, Kraw);
+      const curPt = proj.project(p.nu / xScale, Kp * 0.55, 0);
+      ctx.fillStyle = Kraw > 0 ? pal.vermilion : pal.amber;
+      ctx.beginPath(); ctx.arc(curPt.x, curPt.y, 5.5 + p.I * 1.4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(pZero.x, pZero.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.inkSoft;
+      ctx.fillText('ν₀=' + fmtNum(nu0, 2), pZero.x - 18, pZero.y + 18);
+      ctx.fillText('−W', pStart.x - 24, pStart.y + 4);
+      ctx.restore();
+    }
+  });
+
 })(window);

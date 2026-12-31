@@ -598,4 +598,171 @@
     },
     drag: null
   });
+
+
+  R.registerSim({
+    id: 'linear_prog',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数II・図形と方程式',
+    tag: '高数II',
+    title: '領域と最大最小（線形計画法）',
+    subtitle: '凸多角形の制約領域と目的直線 x + my = k の頂点スナップ',
+    hint: 'k を動かして領域に触れる最大値・最小値が必ず「頂点」で起きることを確認できます',
+    params: [
+      { key: 'k', label: '目的値 k', min: 0, max: 12, step: 0.1, def: 6.0, unit: '', color: 'vermilion' },
+      { key: 'm', label: '傾き係数 m', min: 0.2, max: 3.0, step: 0.1, def: 1.0, unit: '', color: 'cyan' },
+      { key: 'lim', label: '制約上限 L', min: 4, max: 10, step: 0.5, def: 6.0, unit: '', color: 'amber' }
+    ],
+    snaps: { m: [0.5, 1.0, 2.0], lim: [6, 9] },
+    critical: function (p) {
+      const L = p.lim;
+      const verts = [
+        { x: 0, y: 0, lbl: 'O(0,0)' },
+        { x: L / 2, y: 0, lbl: 'A(' + fmtNum(L/2,1) + ',0)' },
+        { x: L / 3, y: L / 3, lbl: 'B(' + fmtNum(L/3,1) + ',' + fmtNum(L/3,1) + ')' },
+        { x: 0, y: L / 2, lbl: 'C(0,' + fmtNum(L/2,1) + ')' }
+      ];
+      let best = verts[0], bestVal = -1e9;
+      verts.forEach(function (v) {
+        const val = v.x + p.m * v.y;
+        if (val > bestVal) { bestVal = val; best = v; }
+      });
+      if (Math.abs(p.k - bestVal) < 0.25) return { text: '最大値達成！頂点 ' + best.lbl + ' で k_max = ' + fmtNum(bestVal, 2), tone: 'vermilion' };
+      if (p.k > bestVal) return { text: '領域外（k > ' + fmtNum(bestVal, 2) + '）：共有点なし', tone: 'amber' };
+      return { text: '最適頂点 ' + best.lbl + '（最大値 k = ' + fmtNum(bestVal, 2) + '）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      return 'x + ' + hl('m', fmtNum(p.m, 1), ak, 'cyan') + 'y = ' + hl('k', fmtNum(p.k, 2), ak, 'vermilion') + '　(制約 L = ' + hl('lim', fmtNum(p.lim, 1), ak, 'amber') + ')';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.11;
+      const proj = S.makeProjector(W, H, baseScale, 0.28, 0.72);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-1, 6], [-1, 6], [0, 8], ['x', 'y', 'k'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      const L = p.lim;
+      const verts = [
+        { x: 0, y: 0 }, { x: L / 2, y: 0 }, { x: L / 3, y: L / 3 }, { x: 0, y: L / 2 }
+      ];
+      ctx.save();
+      ctx.fillStyle = pal.cyanSoft;
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      verts.forEach(function (v, idx) {
+        const pt = proj.project(v.x, v.y, 0);
+        if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // 3D objective plane surface above feasible region
+      if (is3D) {
+        ctx.fillStyle = pal.vermilionSoft;
+        ctx.strokeStyle = pal.vermilion;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        verts.forEach(function (v, idx) {
+          const z = (v.x + p.m * v.y) * 0.6;
+          const pt = proj.project(v.x, v.y, z);
+          if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      // Objective line x + m y = k
+      const yAt0 = p.k / p.m;
+      const xAt0 = p.k;
+      const l1 = proj.project(-0.5, (p.k + 0.5) / p.m, 0);
+      const l2 = proj.project(xAt0 + 0.5, -0.5 / p.m, 0);
+      ctx.strokeStyle = pal.vermilion;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(l1.x, l1.y); ctx.lineTo(l2.x, l2.y); ctx.stroke();
+
+      // Optimal vertex marker
+      let best = verts[0], bestVal = -1e9;
+      verts.forEach(function (v) {
+        const val = v.x + p.m * v.y;
+        if (val > bestVal) { bestVal = val; best = v; }
+      });
+      const bp = proj.project(best.x, best.y, is3D ? bestVal * 0.6 : 0);
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(bp.x, bp.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillText('MAX (' + fmtNum(best.x, 1) + ', ' + fmtNum(best.y, 1) + ')', bp.x + 8, bp.y - 6);
+      ctx.restore();
+    }
+  });
+
+  R.registerSim({
+    id: 'locus_envelope',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数II・軌跡と領域',
+    tag: '高数II',
+    title: '軌跡と通過領域（包絡線）',
+    subtitle: '直線群 y = 2atx − at² が織りなす放物線包絡線と逆像法',
+    hint: '3D にすると直線群が t 軸方向へ持ち上がり、通過領域が線織面の「影」であることが見えます',
+    params: [
+      { key: 't', label: '注目時刻 t', min: -2.5, max: 2.5, step: 0.05, def: 1.0, unit: '', color: 'vermilion' },
+      { key: 'a', label: '曲率係数 a', min: 0.2, max: 1.5, step: 0.05, def: 0.5, unit: '', color: 'cyan' },
+      { key: 'n', label: '直線本数 n', min: 6, max: 32, step: 2, def: 18, unit: '本', color: 'amber' }
+    ],
+    snaps: { t: [-2, -1, 0, 1, 2], a: [0.5, 1.0] },
+    critical: function (p) {
+      return { text: '通過領域：y ≤ ' + fmtNum(p.a, 2) + 'x²（判別式 D/4 = a²x² − ay ≥ 0）', tone: 'cyan' };
+    },
+    equation: function (p, ak) {
+      return 'y = 2(' + hl('a', fmtNum(p.a, 2), ak, 'cyan') + ')(' + hl('t', fmtNum(p.t, 2), ak, 'vermilion') + ')x − at²　[包絡線 y = ax²]';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const baseScale = Math.min(W, H) * 0.12;
+      const proj = S.makeProjector(W, H, baseScale, 0.5, 0.62);
+      const is3D = S.cam.mode === '3d';
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-4, 4], [-2, 5], [-3, 3], ['x', 'y', 't'], pal);
+      else S.drawCartesianGrid(ctx, W, H, proj.ox, proj.oy, proj.sc, pal);
+
+      ctx.save();
+      const count = Math.round(p.n);
+      for (let i = 0; i <= count; i++) {
+        const ti = -2.5 + (5.0 * i) / count;
+        const z = is3D ? ti : 0;
+        const p1 = proj.project(-3.8, 2 * p.a * ti * (-3.8) - p.a * ti * ti, z);
+        const p2 = proj.project(3.8, 2 * p.a * ti * 3.8 - p.a * ti * ti, z);
+        ctx.strokeStyle = pal.amber;
+        ctx.globalAlpha = is3D ? 0.45 : 0.32;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Envelope parabola y = a x^2
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const x = -3.6 + (7.2 * i) / 80;
+        const y = p.a * x * x;
+        if (y > 5.5) continue;
+        const pt = proj.project(x, y, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Active tangent line for current t
+      const zAct = is3D ? p.t : 0;
+      const a1 = proj.project(-3.8, 2 * p.a * p.t * (-3.8) - p.a * p.t * p.t, zAct);
+      const a2 = proj.project(3.8, 2 * p.a * p.t * 3.8 - p.a * p.t * p.t, zAct);
+      ctx.strokeStyle = pal.vermilion;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+
+      const touch = proj.project(p.t, p.a * p.t * p.t, zAct);
+      ctx.fillStyle = pal.vermilion;
+      ctx.beginPath(); ctx.arc(touch.x, touch.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  });
+
 })(window);

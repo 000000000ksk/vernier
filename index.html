@@ -190,7 +190,7 @@
   <div id="catalogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div id="catalogModalTitle" class="modal-title">単元カタログ / 用語辞典</div>
+        <div id="catalogModalTitle" class="modal-title">単元カタログ / 用語辞典（42単元・64語）</div>
         <button type="button" id="btnCloseCatalog" class="modal-close" aria-label="閉じる">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -216,6 +216,13 @@
           <button type="button" class="cat-quick-tag" data-qtag="共振">#共振</button>
           <button type="button" class="cat-quick-tag" data-qtag="虚像">#虚像</button>
           <button type="button" class="cat-quick-tag" data-qtag="行列式">#行列式</button>
+          <button type="button" class="cat-quick-tag" data-qtag="通過領域">#通過領域</button>
+          <button type="button" class="cat-quick-tag" data-qtag="離心率">#離心率</button>
+          <button type="button" class="cat-quick-tag" data-qtag="法線ベクトル">#法線ベクトル</button>
+          <button type="button" class="cat-quick-tag" data-qtag="滑るか倒れるか">#滑るか倒れるか</button>
+          <button type="button" class="cat-quick-tag" data-qtag="全反射">#全反射</button>
+          <button type="button" class="cat-quick-tag" data-qtag="電磁誘導">#電磁誘導</button>
+          <button type="button" class="cat-quick-tag" data-qtag="光電効果">#光電効果</button>
         </div>
       </div>
       <div id="catalogBody" class="modal-body"></div>
@@ -285,7 +292,7 @@
   <div id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div id="quizModalTitle" class="modal-title">逆引きクイズ（数理・物理）</div>
+        <div id="quizModalTitle" class="modal-title">逆引きクイズ（全100問）</div>
         <button type="button" id="btnCloseQuiz" class="modal-close" aria-label="閉じる">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -298,7 +305,7 @@
         <button type="button" class="quiz-filter-btn" data-qfilter="wrong">苦手 (0)</button>
       </div>
       <div class="modal-body">
-        <div id="quizMeta" class="quiz-meta"></div>
+        <div class="quiz-meta-row"><div id="quizMeta" class="quiz-meta"></div><button type="button" id="btnQuizShuffle" class="cat-quick-tag">シャッフル</button></div>
         <div id="quizQuestion" class="quiz-q"></div>
         <div id="quizChoices" class="quiz-choices"></div>
         <div id="quizFeedback" class="quiz-feedback" style="display:none;"></div>
@@ -343,6 +350,7 @@
   <script defer src="sim-uni.js"></script>
   <script defer src="doc-uni.js"></script>
   <script defer src="plotter.js"></script>
+  <script defer src="quiz-bank-extra.js"></script>
   <script defer src="scanner.js"></script>
   <script defer src="app.js"></script>
 </body>

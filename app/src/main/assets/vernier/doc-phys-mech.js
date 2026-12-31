@@ -311,4 +311,143 @@
     }
   ]);
 
+
+
+  R.registerDoc('collision_e', {
+    tags: ['運動量保存則', '反発係数', '弾性衝突', 'エネルギー損失'],
+    guide: {
+      pattern: '2体の正面衝突は「運動量保存則」と「反発係数 e の式」の2本を連立して衝突後の速度を求める。',
+      triggers: [
+        { label: '完全弾性 e=1.0', params: { m1: 2, v1: 4, e: 1.0 } },
+        { label: '完全非弾性 e=0.0', params: { m1: 2, v1: 4, e: 0.0 } }
+      ],
+      steps: [
+        '正の向きを決め、[[運動量保存則]] m_{1}v_{1} = m_{1}v_{1}′ + m_{2}v_{2}′ を立てる。',
+        '[[反発係数]]の式 e = −\\frac{v_{1}′ − v_{2}′}{v_{1} − 0} を立てる。',
+        '2式を連立して v_{1}′, v_{2}′ を求め、必要に応じて失われた運動エネルギー ΔK を算出する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '運動量保存', desc: '内力のみで衝突する限り、e の値によらず常に成立する。' },
+        { term: '速度交換', desc: '等質量（m_{1}=m_{2}）かつ弾性衝突（e=1）では2体の速度が完全に入れ替わる。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 105"><circle data-hl="m1" cx="70" cy="52" r="18" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="2"/><line data-hl="v1" x1="88" y1="52" x2="145" y2="52" stroke="var(--accent-cyan)" stroke-width="2.4"/><circle data-hl="m2" cx="205" cy="52" r="18" fill="var(--accent-cyan-soft)" stroke="var(--accent-cyan)" stroke-width="2"/></svg>',
+        steps: [
+          { hl: 'm1', math: 'm_{1}v_{1} + m_{2}v_{2} = m_{1}v_{1}′ + m_{2}v_{2}′', note: '運動量保存則（1本目）。' },
+          { hl: 'v1', math: 'v_{2}′ - v_{1}′ = e(v_{1} - v_{2})', note: '跳ね返りの式（2本目）。マイナス符号に注意。' }
+        ]
+      },
+      pitfalls: [
+        { ng: 'e < 1 の衝突で力学的エネルギー保存則をそのまま使ってしまう', ok: 'エネルギーが保存されるのは e = 1 のときだけ。基本は必ず運動量保存則＋e の式を使う。' }
+      ],
+      apply: [
+        { head: '等質量・弾性衝突での完全速度交換', desc: 'm1 = 2, e = 1 にすると球1がピタリと停止し球2が v1 で飛び出す。', params: { m1: 2, v1: 4, e: 1.0 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・力学',
+        q: '非弾性衝突（0 < e < 1）の前後で、常に保存される物理量はどれか？',
+        choices: ['運動エネルギー', '力学的エネルギー', '運動量の総和', '速さの和'],
+        ans: 2,
+        exp: '外力がはたらかない限り[[運動量保存則]]は e に関わらず常に成立する。',
+        payload: { moduleId: 'collision_e', params: { m1: 2, v1: 4, e: 0.5 } }
+      }
+    ]
+  });
+
+  R.registerDoc('rigid_torque', {
+    tags: ['力のモーメント', '剛体のつり合い', '滑るか倒れるか', '転倒条件'],
+    guide: {
+      pattern: '直方体を押す問題では「滑り始める力 μmg」と「倒れ始める力 mg(b/h)」を比較する。',
+      triggers: [
+        { label: '静止つり合い', params: { F: 3.5, h: 2.0, mu: 0.6 } },
+        { label: '転倒開始', params: { F: 6.5, h: 2.0, mu: 0.8 } }
+      ],
+      steps: [
+        '水平・鉛直の力のつり合いから f = F, N = mg を求める。',
+        '底面中央まわりの[[力のモーメント]]のつり合い F·h = N·x_{N} を立てる。',
+        '垂直抗力の作用点 x_{N} が底面の端 b を超える前に f が最大静止摩擦力 μmg を超えるかを判定する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '先滑り', desc: 'μ < \\frac{b}{h} のとき、倒れるより先に滑り出す。' },
+        { term: '先倒れ', desc: 'μ > \\frac{b}{h} のとき、滑るより先に角を支点に倒れ始める。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 115"><rect data-hl="box" x="115" y="20" width="70" height="80" fill="var(--accent-cyan-soft)" stroke="var(--ink)" stroke-width="2"/><line data-hl="f" x1="55" y1="55" x2="115" y2="55" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line data-hl="n" x1="170" y1="100" x2="170" y2="62" stroke="var(--accent-amber)" stroke-width="2.4"/></svg>',
+        steps: [
+          { hl: 'box', math: 'N = mg,\\quad f = F', note: '水平・鉛直方向の力のつり合い。' },
+          { hl: 'f', math: 'F·h = N·x_{N} = mg·x_{N}', note: '重心の真下を基準にモーメントをつり合わせる。' },
+          { hl: 'n', math: 'x_{N} = b \\Rightarrow F_{tip} = \\frac{b}{h}mg', note: '垂直抗力が右端へ達した瞬間が転倒の臨界点。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '垂直抗力 N が常に底面の中央にはたらくと仮定してしまう', ok: '横力 F を受けて傾かないようにするため、N の作用点は押し進める方向へ移動する。' }
+      ],
+      apply: [
+        { head: '高い位置を押すと少ない力で倒れる確認', desc: 'h = 3.2m にすると F = 3.5N でも転倒条件を超える。', params: { F: 3.5, h: 3.2, mu: 0.7 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・力学',
+        q: '底面半幅 b・質量 m の直方体の高さ h の位置を水平に押すとき、転倒が始まる臨界力 F_{tip} は？',
+        choices: ['μmg', '\\frac{b}{h}mg', '\\frac{h}{b}mg', 'mgh'],
+        ans: 1,
+        exp: '転倒直前には垂直抗力 N = mg が端 b に寄るため、モーメントのつり合い F·h = mg·b より F_{tip} = \\frac{b}{h}mg。',
+        payload: { moduleId: 'rigid_torque', params: { F: 5.0, h: 2.0, mu: 0.8 } }
+      }
+    ]
+  });
+
+  R.registerDoc('kepler_orbit', {
+    tags: ['ケプラーの法則', '万有引力', '面積速度一定', '楕円軌道'],
+    guide: {
+      pattern: '楕円軌道上の近日点・遠日点は「面積速度一定」と「力学的エネルギー保存則」の2本で解く。',
+      triggers: [
+        { label: '円軌道 e=0', params: { e: 0, deg: 40, a: 2.2 } },
+        { label: '長楕円 e=0.65', params: { e: 0.65, deg: 15, a: 2.2 } }
+      ],
+      steps: [
+        '近日点（r_{1}）と遠日点（r_{2}）では動径と速度が直交するため、[[面積速度一定]]が \\frac{1}{2}r_{1}v_{1} = \\frac{1}{2}r_{2}v_{2} になる。',
+        'エネルギー保存則 \\frac{1}{2}mv^{2} − \\frac{GMm}{r} = 一定 を連立する。',
+        '周期と長半径の関係はケプラー第3法則 \\frac{T^{2}}{a^{3}} = 一定。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '面積速度一定', desc: '太陽からの万有引力は中心力なので、角運動量が保存し単位時間の掃引面積が一定。' },
+        { term: '調和の法則', desc: 'すべての惑星で公転周期の2乗と長半径の3乗の比 T^{2}/a^{3} が同じ定数。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 110"><ellipse data-hl="orb" cx="150" cy="55" rx="95" ry="42" fill="none" stroke="var(--accent-cyan)" stroke-width="2"/><circle data-hl="sun" cx="195" cy="55" r="7" fill="var(--accent-amber)"/><polygon data-hl="sec" points="195,55 245,55 238,34" fill="var(--accent-vermilion-soft)" stroke="var(--accent-vermilion)" stroke-width="1.6"/></svg>',
+        steps: [
+          { hl: 'sun', math: 'r_{1} = a(1-e),\\quad r_{2} = a(1+e)', note: '近日点距離と遠日点距離。' },
+          { hl: 'sec', math: '\\frac{1}{2}r_{1}v_{1} = \\frac{1}{2}r_{2}v_{2}', note: '近日点・遠日点での面積速度一定の式。' },
+          { hl: 'orb', math: '\\frac{v_{1}}{v_{2}} = \\frac{1+e}{1-e}', note: '距離に反比例して近日点で最も速くなる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '楕円軌道の任意の位置で r₁v₁ = r₂v₂ と書いてしまう', ok: '一般の点では sin θ が掛かり \\frac{1}{2}rv\\sin θ となる。直交する近日点・遠日点のみ sin 90° = 1。' }
+      ],
+      apply: [
+        { head: '近日点での急加速と掃引扇形', desc: 'deg = 0° と 180° を切り替えて同じ面積の扇形がどれだけ太く／長くなるか比較する。', params: { e: 0.65, deg: 0, a: 2.2 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・力学',
+        q: 'ケプラーの第2法則（[[面積速度一定]]）により、惑星が太陽に最も近い「近日点」を通るときの速さは？',
+        choices: ['最小になる', '最大になる', '遠日点と同じ', '0 になる'],
+        ans: 1,
+        exp: 'rv\\sin θ が一定なので、距離 r が最小の近日点で速さ v は最大になる。',
+        payload: { moduleId: 'kepler_orbit', params: { e: 0.55, deg: 0, a: 2.2 } }
+      }
+    ]
+  });
+
 })(window);

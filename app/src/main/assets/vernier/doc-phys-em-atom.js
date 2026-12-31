@@ -131,4 +131,187 @@
     }
   ]);
 
+
+
+  R.registerDoc('coulomb_field', {
+    tags: ['等電位面', '電場', '電気力線', 'クーロンの法則'],
+    guide: {
+      pattern: '電場 E はベクトル合成、電位 V はスカラー和（符号付き足し算）で求める。',
+      triggers: [
+        { label: '電気双極子 (+q, −q)', params: { q1: 1.0, q2: -1.0, d: 2.4 } },
+        { label: '同符号 (+q, +q)', params: { q1: 1.0, q2: 1.0, d: 2.4 } }
+      ],
+      steps: [
+        '電位 V = k\\frac{q_{1}}{r_{1}} + k\\frac{q_{2}}{r_{2}} を向きを気にせずスカラー加算する。',
+        '電気力線（電場）は[[等電位面]]に常に垂直で、高電位から低電位へ向かう。',
+        '3D モードで電位地形の「山（＋）」「谷（−）」と鞍点（E = 0）を視覚化する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '電場と電位の関係', desc: 'E = −\\frac{dV}{dx}。電位地形の「急な下り坂」ほど電場が強い。' },
+        { term: '直交性', desc: '電気力線と等電位面は必ず 90° で交わる。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 110"><circle data-hl="q1" cx="95" cy="55" r="26" fill="none" stroke="var(--accent-vermilion)" stroke-width="1.5" stroke-dasharray="4 3"/><circle data-hl="q2" cx="205" cy="55" r="26" fill="none" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-dasharray="4 3"/><line data-hl="e" x1="108" y1="55" x2="192" y2="55" stroke="var(--ink)" stroke-width="2"/></svg>',
+        steps: [
+          { hl: 'q1', math: 'V = \\sum k\\frac{q_{i}}{r_{i}}', note: '電位はスカラー量なので正負を含めて単純に足し算できる。' },
+          { hl: 'e', math: 'E = -\\frac{dV}{dx}', note: '電位が極値・鞍点になる場所で電場は 0 になる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '電位が 0 の点では電場も必ず 0 だと思い込む', ok: '電気双極子の中点では V = 0 だが、電気力線が右へ貫くため E ≠ 0。' }
+      ],
+      apply: [
+        { head: '3D 電位地形で双極子の坂道を見る', desc: '3D ボタンを押し、正電荷の山から負電荷の谷へ急斜面が続く様子を確認する。', params: { q1: 1.2, q2: -1.2, d: 2.4 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・電磁',
+        q: '電気力線と[[等電位面]]の幾何学的な交わり方として常に成り立つものは？',
+        choices: ['常に平行である', '常に直交（90°）する', '常に 45° で交わる', '電荷の符号で変わる'],
+        ans: 1,
+        exp: '電位は等電位面上では変化しないため、電位勾配の向きである電気力線は必ず直交する。',
+        payload: { moduleId: 'coulomb_field', params: { q1: 1.0, q2: -1.0, d: 2.4 } }
+      }
+    ]
+  });
+
+  R.registerDoc('capacitor_dc', {
+    tags: ['静電容量', '時定数', 'コンデンサー', 'RC回路'],
+    guide: {
+      pattern: '電池接続なら V 一定・切断なら Q 一定で切り分け、RC 過渡応答は時定数 τ = RC で評価する。',
+      triggers: [
+        { label: '標準 τ=12ms', params: { R: 4.0, C: 3.0, t: 12 } },
+        { label: '長時定数 τ=24ms', params: { R: 6.0, C: 4.0, t: 24 } }
+      ],
+      steps: [
+        'まずスイッチ状態を確認し、[[静電容量]] C = ε\\frac{S}{d} と Q = CV を整理する。',
+        'RC 充電回路では [[時定数]] τ = RC が時間の尺度になる。',
+        't = τ で電圧は E(1 − e^{−1}) ≈ 0.632E まで上昇し、電流は 0.368I_{0} まで減衰する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '時定数 τ = RC', desc: '抵抗と容量の積がそのまま秒（s）の次元をもつ特徴時間。' },
+        { term: '静電エネルギー', desc: 'U = \\frac{1}{2}CV^{2} = \\frac{Q^{2}}{2C}。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 105"><path data-hl="vc" d="M 35 88 Q 95 25 265 20" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"/><line data-hl="tau" x1="100" y1="88" x2="100" y2="38" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 3"/></svg>',
+        steps: [
+          { hl: 'vc', math: 'V_{C}(t) = E(1 - e^{-t/τ})', note: '充電開始直後ほど電流が大きく急激に電圧が上がる。' },
+          { hl: 'tau', math: 'τ = RC \\Rightarrow V_{C}(τ) ≈ 0.632E', note: '5τ 経つと約 99.3% 充電され事実上定常状態になる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '充電完了後に電池から流れる仕事と蓄えられるエネルギーを等しいとする', ok: '電池の仕事 QV の半分は抵抗でのジュール熱として失われ、残る \\frac{1}{2}QV のみが蓄えられる。' }
+      ],
+      apply: [
+        { head: '容量を2倍にすると充電に2倍の時間がかかる', desc: 'C = 6μF に上げて時定数 τ が 24ms へ伸びることを確認する。', params: { R: 4.0, C: 6.0, t: 24 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・電磁',
+        q: '抵抗 R と[[静電容量]] C を直列接続した充電回路の[[時定数]] τ を表す式は？',
+        choices: ['R / C', 'C / R', 'RC', '1 / (RC)'],
+        ans: 2,
+        exp: '電圧・電流が 1/e だけ変化する特徴時間は τ = RC。',
+        payload: { moduleId: 'capacitor_dc', params: { R: 4.0, C: 3.0, t: 12 } }
+      }
+    ]
+  });
+
+  R.registerDoc('faraday_emi', {
+    tags: ['電磁誘導', 'レンツの法則', '導体棒レール', '終端速度'],
+    guide: {
+      pattern: '導体棒の運動は「V = vBl → I = V/R → 電磁力 F = IBl → 運動方程式」の4段サイクルで解く。',
+      triggers: [
+        { label: '加速中 v=1.0', params: { B: 1.2, v: 1.0, R: 1.5 } },
+        { label: '終端速度到達', params: { B: 1.2, v: 4.2, R: 1.5 } }
+      ],
+      steps: [
+        '棒が磁場を横切る速さ v から誘導起電力 V = vBl を立てる。',
+        'オームの法則で電流 I = \\frac{vBl}{R} を求める。',
+        '[[電磁誘導]]の制動力 F_{mag} = IBl = \\frac{B^{2}l^{2}}{R}v と外力がつり合う点が終端速度。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: 'レンツの法則', desc: '誘導電流は必ず「磁束の変化を妨げる向き」（棒の運動を止める向き）に流れる。' },
+        { term: '終端速度', desc: 'F_{ext} = \\frac{B^{2}l^{2}}{R}v_{t} より v_{t} = \\frac{F_{ext}R}{B^{2}l^{2}}。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 105"><line x1="40" y1="25" x2="260" y2="25" stroke="var(--ink)" stroke-width="2"/><line x1="40" y1="80" x2="260" y2="80" stroke="var(--ink)" stroke-width="2"/><line data-hl="rod" x1="150" y1="18" x2="150" y2="87" stroke="var(--accent-amber)" stroke-width="5"/><line data-hl="f" x1="150" y1="52" x2="210" y2="52" stroke="var(--accent-vermilion)" stroke-width="2.4"/><line data-hl="fm" x1="150" y1="52" x2="95" y2="52" stroke="var(--accent-cyan)" stroke-width="2.4"/></svg>',
+        steps: [
+          { hl: 'rod', math: 'V = vBl,\\quad I = \\frac{vBl}{R}', note: '速さに比例した誘導電流が回路に発生する。' },
+          { hl: 'fm', math: 'F_{mag} = IBl = \\frac{B^{2}l^{2}}{R}v', note: '速度に比例する磁気ブレーキ（粘性抵抗と同じ形）。' },
+          { hl: 'f', math: 'v_{t} = \\frac{F_{ext}R}{B^{2}l^{2}}', note: '外力と制動力がつり合い等速運動（終端速度）へ移行する。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '終端速度で抵抗の消費電力 I²R を忘れる', ok: '外力の仕事率 F_ext·v_t はそのままジュール熱 I²R へ 100% 変換される。' }
+      ],
+      apply: [
+        { head: '磁場を強めて終端速度を1/4にする', desc: 'B = 2.0T にすると制動力が B² 倍になり終端速度が激減する。', params: { B: 2.0, v: 1.5, R: 1.5 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・電磁',
+        q: '磁束密度 B の一様磁場中を長さ l の導体棒が速さ v で横切るとき、生じる誘導起電力は？',
+        choices: ['vBl', '\\frac{vB}{l}', 'v^{2}Bl', '\\frac{Bl}{v}'],
+        ans: 0,
+        exp: '単位時間に横切る磁束 Φ の変化率 ΔΦ/Δt = Blv より V = vBl。',
+        payload: { moduleId: 'faraday_emi', params: { B: 1.2, v: 3.0, R: 1.5 } }
+      }
+    ]
+  });
+
+  R.registerDoc('photoelectric_bohr', {
+    tags: ['光電効果', '仕事関数', '限界振動数', '阻止電圧'],
+    guide: {
+      pattern: 'アインシュタインの光電方程式 K_max = hν − W の傾きはプランク定数 h、切片は仕事関数 −W。',
+      triggers: [
+        { label: '放出なし ν < ν₀', params: { nu: 4.0, W: 2.3, I: 2.5 } },
+        { label: '光電子放出 ν = 9.0', params: { nu: 9.0, W: 2.3, I: 1.5 } }
+      ],
+      steps: [
+        '光の強さではなく、1個あたりの光子エネルギー E = hν を計算する。',
+        '金属の[[仕事関数]] W と比べ、E > W（ν > ν_{0}）のときのみ[[光電効果]]が起きる。',
+        '最大運動エネルギー K_{max} = hν − W から阻止電圧 V_{0} = K_{max}/e を求める。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { term: '傾き普遍性', desc: '金属の種類を変えても K_{max}−ν グラフの傾き h は絶対に変わらない。' },
+        { term: '光の強さ I の役割', desc: 'I を増やすと電子の最大エネルギーは変わらず「飛び出す電子の数（光電流）」が増える。' }
+      ],
+      proof: {
+        svg: '<svg viewBox="0 0 300 110"><line x1="45" y1="75" x2="270" y2="75" stroke="var(--ink)" stroke-width="1.4"/><line x1="45" y1="15" x2="45" y2="95" stroke="var(--ink)" stroke-width="1.4"/><line data-hl="k" x1="115" y1="75" x2="245" y2="18" stroke="var(--accent-cyan)" stroke-width="2.4"/><line data-hl="w" x1="45" y1="95" x2="115" y2="75" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 3"/></svg>',
+        steps: [
+          { hl: 'w', math: 'W = hν_{0}', note: 'x 切片 ν₀ が限界振動数、y 切片 −W が仕事関数。' },
+          { hl: 'k', math: 'K_{max} = hν - W = eV_{0}', note: '直線グラフの傾きからプランク定数 h が直接測れる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '弱い光だと電子が出るまで時間がかかると思う', ok: 'ν > ν₀ ならどんなに弱い光でも即座に放出される。光の粒子性の証拠。' }
+      ],
+      apply: [
+        { head: '限界振動数以下でいくら強くしても出ない', desc: 'nu = 4.0、I = 2.8 に上げても K_max = 0 のまま動かない。', params: { nu: 4.0, W: 2.3, I: 2.8 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高物・原子',
+        q: '[[光電効果]]の K_{max}−ν グラフにおいて、金属の種類を変えても「絶対に変わらないもの」は？',
+        choices: ['限界振動数 ν₀', '仕事関数 W', 'グラフの傾き h（プランク定数）', '阻止電圧 V₀'],
+        ans: 2,
+        exp: 'K_{max} = hν − W の傾きは普遍定数であるプランク定数 h であり、金属の種類に依らない。',
+        payload: { moduleId: 'photoelectric_bohr', params: { nu: 7.5, W: 2.3, I: 1.5 } }
+      }
+    ]
+  });
+
 })(window);
