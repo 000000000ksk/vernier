@@ -19,11 +19,13 @@
           wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
           streak: Number(parsed.streak) || 0,
           bestStreak: Number(parsed.bestStreak) || 0,
-          totalCorrect: Number(parsed.totalCorrect) || 0
+          totalCorrect: Number(parsed.totalCorrect) || 0,
+          history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {},
+          byMod: (parsed.byMod && typeof parsed.byMod === 'object') ? parsed.byMod : {}
         };
       }
     } catch (e) {}
-    return { wrongIds: [], streak: 0, bestStreak: 0, totalCorrect: 0 };
+    return { wrongIds: [], streak: 0, bestStreak: 0, totalCorrect: 0, history: {}, byMod: {} };
   }
 
   function saveQuizStats(stats) {
@@ -218,8 +220,53 @@
 
     // --- Distributed Reverse Quiz Controller ---
     let shuffledOrder = null;
+    const SRS_DAYS = [0, 1, 3, 7];
+
+    function getDueCount() {
+      const now = Date.now();
+      const all = getAllQuizzes();
+      let due = 0;
+      all.forEach(function (q) {
+        const h = stats.history && stats.history[q.qid];
+        if (stats.wrongIds.indexOf(q.qid) !== -1 || (h && h.dueAt <= now)) due++;
+      });
+      return due;
+    }
+
+    function getDailyReviewPool() {
+      const now = Date.now();
+      const all = getAllQuizzes();
+      const scored = all.map(function (q, idx) {
+        const h = (stats.history && stats.history[q.qid]) || null;
+        const isWrong = stats.wrongIds.indexOf(q.qid) !== -1;
+        let prio = 3;
+        let tie = idx;
+        if (isWrong || (h && h.box === 0)) {
+          prio = 0;
+          tie = h ? -(h.ng || 1) : -1;
+        } else if (h && h.dueAt <= now) {
+          prio = 1;
+          tie = h.dueAt;
+        } else if (!h) {
+          prio = 2;
+          tie = idx;
+        } else {
+          prio = 3;
+          tie = (h.box || 0) * 1e12 + (h.dueAt || 0);
+        }
+        return { q: q, prio: prio, tie: tie };
+      });
+      scored.sort(function (a, b) {
+        return a.prio !== b.prio ? a.prio - b.prio : a.tie - b.tie;
+      });
+      return scored.slice(0, 10).map(function (x) { return x.q; });
+    }
+
     function getFilteredPool() {
       const all = getAllQuizzes();
+      if (quizFilter === 'review') {
+        return getDailyReviewPool();
+      }
       if (quizFilter === 'wrong') {
         return all.filter(function (q) { return stats.wrongIds.indexOf(q.qid) !== -1; });
       }
@@ -233,11 +280,14 @@
     }
 
     function updateFilterTabs() {
+      const dueN = getDueCount();
       document.querySelectorAll('.quiz-filter-btn').forEach(function (btn) {
         const f = btn.getAttribute('data-qfilter');
         btn.classList.toggle('is-active', f === quizFilter);
         if (f === 'wrong') {
           btn.textContent = '苦手 (' + stats.wrongIds.length + ')';
+        } else if (f === 'review') {
+          btn.textContent = '今日の復習 (' + (dueN > 0 ? dueN : 10) + ')';
         }
       });
     }
@@ -308,14 +358,36 @@
       const q = pool[quizIdx % pool.length];
       const ok = picked === q.ans;
 
+      const nowTs = Date.now();
+      if (!stats.history) stats.history = {};
+      if (!stats.byMod) stats.byMod = {};
+      const prevH = stats.history[q.qid] || { ok: 0, ng: 0, box: 0, dueAt: 0 };
+      const modKey = (q.payload && q.payload.moduleId) || '';
+      if (modKey && !stats.byMod[modKey]) stats.byMod[modKey] = { ok: 0, ng: 0 };
+
       if (ok) {
         stats.streak += 1;
         stats.totalCorrect += 1;
         if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
         stats.wrongIds = stats.wrongIds.filter(function (id) { return id !== q.qid; });
+        const nextBox = Math.min(3, (prevH.box || 0) + 1);
+        stats.history[q.qid] = {
+          ok: (prevH.ok || 0) + 1,
+          ng: prevH.ng || 0,
+          box: nextBox,
+          dueAt: nowTs + SRS_DAYS[nextBox] * 86400000
+        };
+        if (modKey) stats.byMod[modKey].ok += 1;
       } else {
         stats.streak = 0;
         if (stats.wrongIds.indexOf(q.qid) === -1) stats.wrongIds.push(q.qid);
+        stats.history[q.qid] = {
+          ok: prevH.ok || 0,
+          ng: (prevH.ng || 0) + 1,
+          box: 0,
+          dueAt: nowTs
+        };
+        if (modKey) stats.byMod[modKey].ng += 1;
       }
       saveQuizStats(stats);
       updateFilterTabs();
@@ -350,6 +422,7 @@
   global.VernierStepD = {
     init: initStepD,
     routeOfflineFormula: routeOfflineFormula,
-    getQuizzes: getAllQuizzes
+    getQuizzes: getAllQuizzes,
+    getStats: loadQuizStats
   };
 })(window);

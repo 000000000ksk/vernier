@@ -469,6 +469,42 @@
         return;
       }
 
+      const qStats = (global.VernierStepD && global.VernierStepD.getStats) ? global.VernierStepD.getStats() : { totalCorrect: 0, byMod: {}, wrongIds: [] };
+      const byMod = qStats.byMod || {};
+      function getModStatus(cid) {
+        const st = byMod[cid];
+        const mDone = Boolean(missionCleared[cid]);
+        if (st && (st.ok + st.ng) > 0) {
+          const acc = Math.round((st.ok / (st.ok + st.ng)) * 100);
+          if (acc < 60) return { cls: 'is-weak', label: '弱点 ' + acc + '%', acc: acc, mDone: mDone };
+          if (acc >= 80) return { cls: 'is-master', label: '習得 ' + acc + '%', acc: acc, mDone: mDone };
+          return { cls: 'is-mid', label: '学習中 ' + acc + '%', acc: acc, mDone: mDone };
+        }
+        if (mDone) return { cls: 'is-master', label: '実技済', acc: null, mDone: true };
+        return { cls: 'is-new', label: '', acc: null, mDone: false };
+      }
+
+      let weakCount = 0;
+      let clearedMissions = 0;
+      const heatCells = CARTRIDGES.map(function (c) {
+        const st = getModStatus(c.id);
+        if (st.cls === 'is-weak') weakCount++;
+        if (st.mDone) clearedMissions++;
+        return '<button type="button" class="heat-cell ' + st.cls + '" data-mod-id="' + c.id + '" title="' + c.title + (st.label ? ' (' + st.label + ')' : '') + '"></button>';
+      }).join('');
+
+      const masteryBanner = (!q && state.catalogSubj === 'all')
+        ? '<div class="mastery-panel">' +
+          '<div class="mastery-head">' +
+          '<span>実技 <b>' + clearedMissions + '/' + CARTRIDGES.length + '</b></span>' +
+          '<span>クイズ正解 <b>' + (qStats.totalCorrect || 0) + '</b></span>' +
+          '<span>要復習 <b>' + weakCount + '</b></span>' +
+          '</div>' +
+          '<div class="heat-grid" aria-label="全50単元 習熟ヒートマップ">' + heatCells + '</div>' +
+          '<div class="heat-legend"><span class="hl-dot is-weak"></span>弱点 <span class="hl-dot is-mid"></span>学習中 <span class="hl-dot is-master"></span>習得/実技済 <span class="hl-dot is-new"></span>未挑戦</div>' +
+          '</div>'
+        : '';
+
       const groups = {};
       filtered.forEach(function (c) {
         const gKey = c.subjectLabel + ' / ' + c.field;
@@ -476,21 +512,25 @@
         groups[gKey].push(c);
       });
       const curId = currentMod().id;
-      body.innerHTML = Object.keys(groups).map(function (gKey) {
+      body.innerHTML = masteryBanner + Object.keys(groups).map(function (gKey) {
         const items = groups[gKey].map(function (c) {
           const isCur = c.id === curId ? ' is-current' : '';
+          const st = getModStatus(c.id);
           const tagHtml = (c.tags && c.tags.length)
             ? '<span class="cat-tag-row">' + c.tags.map(function (tg) {
-                return '<span class="cat-tag-pill">#' + tg + '</span>';
+                return '<span class="cat-tag-pill">' + (tg.charAt(0) === '#' ? tg : '#' + tg) + '</span>';
               }).join('') + '</span>'
             : '';
-          return '<button type="button" class="cat-item-btn' + isCur + '" data-mod-id="' + c.id + '">' +
+          const statPill = st.label
+            ? '<span class="cat-stat-pill ' + st.cls + '">' + st.label + '</span>'
+            : '';
+          return '<button type="button" class="cat-item-btn' + isCur + (st.cls === 'is-weak' ? ' is-weak-card' : '') + '" data-mod-id="' + c.id + '">' +
             '<span class="cat-item-main">' +
             '<span class="cat-item-name">' + c.title + '</span>' +
             '<span class="cat-item-sub">' + c.subtitle + '</span>' +
             tagHtml +
             '</span>' +
-            '<span class="cat-item-badge">' + (isCur ? '使用中' : c.tag) + '</span>' +
+            '<span class="cat-item-right">' + statPill + '<span class="cat-item-badge">' + (isCur ? '使用中' : c.tag) + '</span></span>' +
             '</button>';
         }).join('');
         return '<div class="field-group"><div class="field-heading">' + gKey + '</div>' + items + '</div>';
