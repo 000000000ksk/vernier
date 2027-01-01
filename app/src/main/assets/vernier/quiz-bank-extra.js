@@ -223,6 +223,25 @@
       { cat: '高物・原子', q: '水素原子の基底状態 (n=1, −13.6 eV) の電子を電離 (0 eV) させるのに必要な最小エネルギーは？', choices: ['1.51 eV', '3.40 eV', '10.2 eV', '13.6 eV'], ans: 3, exp: 'E_∞ − E_1 = 0 − (−13.6) = 13.6 eV。', payload: { moduleId: 'bohr_decay', params: { mode: 0, ni: 6, nf: 1 } } }
     ]
 
+    ,tri_five_centers: [
+      { cat: '高数A・図形', q: '三角形の 3 辺すべてから等距離にある点（内接円の中心）はどれか？', choices: ['重心 G', '外心 O', '内心 I', '垂心 H'], ans: 2, exp: '3 辺から等距離（内角二等分線の交点）が内心 I。3 頂点から等距離が外心 O。', payload: { moduleId: 'tri_five_centers', params: { ax: 0.8, ay: 2.8, ex: 0 } } }
+    ],
+    circle_theorems: [
+      { cat: '高数A・図形', q: '円の内部の点 P で 2 本の弦 AB, CD が交わり、PA = 3, PB = 8, PC = 4 のとき PD の長さは？', choices: ['4', '5', '6', '7'], ans: 2, exp: '方べきの定理 PA·PB = PC·PD より 3×8 = 4×PD ⇒ PD = 6。', payload: { moduleId: 'circle_theorems', params: { mode: 2, arc: 45, pos: 0 } } }
+    ],
+    boxplot_stats: [
+      { cat: '高数I・データ', q: '100 人のテスト結果の箱ひげ図で、第1四分位数 Q₁ から第3四分位数 Q₃ の間（箱の中）に含まれる人数はおおよそ何人か？', choices: ['約 25 人', '約 50 人', '約 75 人', '箱の長さによって変わる'], ans: 1, exp: '箱の長さにかかわらず、Q₁〜Q₃ の間には常に中央の約 50%（約 50 人）が含まれる。', payload: { moduleId: 'boxplot_stats', params: { out: 90, spread: 8, skew: 0 } } }
+    ],
+    wave_long_trans: [
+      { cat: '高物・波動', q: '縦波の横波表示 y(x) において、「最も疎（希薄）」になる位置はグラフ上のどの点か？', choices: ['山の頂点 (y = +A)', '谷の底 (y = −A)', '右下がりに x 軸を横切る点', '右上がりに x 軸を横切る点'], ans: 3, exp: '右上がりゼロ点では左側が左向き(−y)、右側が右向き(+y)に離れていくため最も疎になる。', payload: { moduleId: 'wave_long_trans', params: { phase: 0.0, amp: 0.6, k: 1.5 } } }
+    ],
+    pipe_string_res: [
+      { cat: '高物・波動', q: '長さ L の弦・開管・閉管のうち、基本振動の波長が λ₁ = 4L になるのはどれか？', choices: ['弦のみ', '開管のみ', '閉管のみ', '開管と閉管の両方'], ans: 2, exp: '弦と開管は L = λ₁/2（λ₁ = 2L）。閉管だけが L = λ₁/4（λ₁ = 4L）。', payload: { moduleId: 'pipe_string_res', params: { m: 1, L: 1.0, v: 340 } } }
+    ],
+    shm_three_types: [
+      { cat: '高物・力学', q: 'ばね定数 k のばねに質量 m のおもりをつけて単振動させるとき、振幅を 2 倍にすると周期 T は何倍になるか？', choices: ['1/2 倍', '1 倍（変わらない）', '√2 倍', '2 倍'], ans: 1, exp: '単振動の周期 T = 2π√(m/k) は振幅 A に依存しない（単振動の等時性）。', payload: { moduleId: 'shm_three_types', params: { m: 1.0, k: 16, l: 1.0, g: 9.8, t: 0.4 } } }
+    ]
+
   };
 
   Object.keys(EXTRA).forEach(function (modId) {

@@ -1,5 +1,14 @@
 # VERNIER Changelog
 
+## v1.7.0 (2027-01-01)
+- **Android**: `versionCode = 23` / `versionName = "1.7.0"` / `cacheEpoch = 23`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1700'`, `foundations.js` 追加)
+- **変更ファイル**: `foundations.js` (新規), `glossary.js`, `sim-math-ia.js`, `doc-math-ia.js`, `sim-phys-mech.js`, `doc-phys-mech.js`, `sim-phys-wave-thermo.js`, `doc-phys-wave-thermo.js`, `quiz-bank-extra.js`, `missions-templates.js`, `app.js`, `vernier.css`, `index.html`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **超基礎レイヤー「00 / そもそも何？（1行たとえ＆前提ことば）」を全66単元へ実装 (`foundations.js`, `app.js`, `vernier.css`)**: 公式に入る前の直感的な1行たとえ・盤面で見るポイント・タップで開く前提用語リンクを全単元の解説冒頭へ配置。
+  - **基礎用語辞典を 100語 → 148語へ大幅拡充 (`glossary.js`)**: 関数・変数と定数・傾きと切片・値域・因数分解・三角比・単位円・ベクトルとスカラー・極限・微分係数・不定積分と定積分・四分位数・箱ひげ図・五心・オイラー線・接弦定理・方べきの定理・位置/変位/距離・速度と速さ・加速度・運動方程式・垂直抗力・張力・仕事とエネルギー・縦波と横波・密と疎・腹と節・開管と閉管・単振動・復元力・電場と電位・オームの法則など48語を追加（既存重複2語も整理）。
+  - **図解で一発比較できる新6単元を追加（60 → 66単元）**: 数学3単元（三角形の五心とオイラー線・円の定理一発統合［円周角/接弦/方べき］・代表値と箱ひげ図）＋物理3単元（縦波と横波の変換［密・疎］・弦 vs 開管 vs 閉管の気柱共鳴・3種の単振動周期比較［水平/鉛直/単振り子］）。各単元に2D/3D描画・定石・図解証明・落とし穴・盤面ミッション・3行答案の型・1分実戦ドリル・逆引きクイズ3問（計168問）を完全統合。
+
 ## v1.6.0 (2026-12-31)
 - **Android**: `versionCode = 22` / `versionName = "1.6.0"` / `cacheEpoch = 22`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1600'`)

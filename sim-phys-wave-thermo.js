@@ -735,4 +735,176 @@ R.registerSim({
     }
   });
 
+  /* =========================================================
+     9. 縦波と横波の変換（密・疎の正体）
+     ========================================================= */
+  R.registerSim({
+    id: 'wave_long_trans',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '物理基礎・波動',
+    tag: '高物・波動',
+    title: '縦波と横波の変換（密・疎の正体）',
+    subtitle: '粒子列の左右変位を反時計回りに 90° 倒した横波表示で密・疎を一発可視化',
+    hint: '上の粒子列の「密」が、下の横波グラフの「右下がりゼロ点」と真下に一致する',
+    tags: ['#縦波', '#密と疎', '#横波表示'],
+    view3d: false,
+    params: [
+      { key: 'phase', label: '時刻位相 t/T', min: 0.0, max: 1.0, step: 0.05, def: 0.0, unit: '', color: 'vermilion' },
+      { key: 'amp', label: '振幅 A', min: 0.2, max: 0.9, step: 0.1, def: 0.6, unit: '', color: 'cyan' },
+      { key: 'k', label: '波数(波長個数)', min: 1.0, max: 3.0, step: 0.5, def: 1.5, unit: '', color: 'amber' }
+    ],
+    snaps: { phase: [0.0, 0.25, 0.5], amp: [0.4, 0.6, 0.8], k: [1.0, 1.5, 2.0] },
+    equation: function (p, ak) {
+      return 't/T=' + hl('phase', fmtNum(p.phase, 2), ak, 'vermilion') + '　A=' + hl('amp', fmtNum(p.amp, 1), ak, 'cyan') + ' ｜ 密: 右下がりy=0 ・ 疎: 右上がりy=0';
+    },
+    critical: function (p) {
+      return '右下がりゼロ点＝密（朱）｜ 右上がりゼロ点＝疎（シアン）';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      ctx.save();
+      const padL = 34, padR = 24, plotW = W - padL - padR;
+      const topY = H * 0.28, botY = H * 0.72, ampPx = Math.min(46, H * 0.18) * (p.amp / 0.9);
+      const N = 36;
+
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.inkMuted;
+      ctx.fillText('① 縦波（実際の媒質粒子：左右に振動）', padL, 20);
+      ctx.fillText('② 横波表示 y(x)（右向き変位 → 上向き +y へ90°変換）', padL, H * 0.50);
+
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(padL, botY); ctx.lineTo(padL + plotW, botY); ctx.stroke();
+
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const th = 2 * Math.PI * (p.k * u - p.phase);
+        const disp = Math.sin(th);
+        const slope = Math.cos(th);
+        const x0 = padL + u * plotW;
+        const x1 = x0 + disp * (plotW / (N * 1.15)) * p.amp * 1.45;
+
+        if (Math.abs(disp) < 0.14) {
+          const isDense = slope < 0;
+          ctx.strokeStyle = isDense ? 'rgba(214,69,39,0.45)' : 'rgba(11,122,158,0.45)';
+          ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(x0, topY - 22); ctx.lineTo(x0, botY + ampPx + 8); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = isDense ? pal.vermilion : pal.cyan;
+          ctx.font = '700 11px "Noto Sans JP", sans-serif';
+          ctx.fillText(isDense ? '密' : '疎', x0 - 6, topY - 26);
+        }
+
+        ctx.fillStyle = slope < -0.45 ? pal.vermilion : (slope > 0.45 ? pal.cyan : pal.ink);
+        ctx.beginPath(); ctx.arc(x1, topY, 3.8, 0, Math.PI * 2); ctx.fill();
+        if (Math.abs(x1 - x0) > 2) {
+          ctx.strokeStyle = disp > 0 ? pal.amber : pal.inkMuted;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(x0, topY + 12); ctx.lineTo(x1, topY + 12); ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const u = i / 120;
+        const th = 2 * Math.PI * (p.k * u - p.phase);
+        const x = padL + u * plotW, y = botY - Math.sin(th) * ampPx;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.amber;
+      ctx.fillText('山 = 右へ最大変位 (密ではない!)', padL, H - 10);
+      ctx.restore();
+    }
+  });
+
+  /* =========================================================
+     10. 弦 vs 開管 vs 閉管の気柱共鳴（3種一発比較）
+     ========================================================= */
+  R.registerSim({
+    id: 'pipe_string_res',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '物理基礎・波動',
+    tag: '高物・波動',
+    title: '弦 vs 開管 vs 閉管の気柱共鳴（3種一発比較）',
+    subtitle: '同じ長さ L・モード m で3種の腹・節と倍音列（全整数倍 vs 奇数倍のみ）を並列比較',
+    hint: 'モード m を 1→2→3 と上げると、閉管だけが奇数倍音（1, 3, 5…倍）で飛ぶことが一目瞭然',
+    tags: ['#気柱共鳴', '#開管と閉管', '#倍音'],
+    view3d: false,
+    params: [
+      { key: 'm', label: '振動モード m', min: 1, max: 5, step: 1, def: 1, unit: '', color: 'vermilion' },
+      { key: 'L', label: '長さ L', min: 0.5, max: 2.0, step: 0.1, def: 1.0, unit: 'm', color: 'cyan' },
+      { key: 'v', label: '波の速さ v', min: 100, max: 400, step: 20, def: 340, unit: 'm/s', color: 'amber' }
+    ],
+    snaps: { m: [1, 2, 3], L: [0.5, 1.0, 1.7], v: [340] },
+    equation: function (p, ak) {
+      const m = Math.round(p.m);
+      const fStr = m * p.v / (2 * p.L), fCls = (2 * m - 1) * p.v / (4 * p.L);
+      return 'm=' + hl('m', String(m), ak, 'vermilion') + '｜弦・開管 ' + fmtNum(fStr, 0) + 'Hz(×' + m + ') ｜ 閉管 ' + fmtNum(fCls, 0) + 'Hz(×' + (2 * m - 1) + ' 奇数倍)';
+    },
+    critical: function (p) {
+      const m = Math.round(p.m);
+      if (m === 1) return '基本振動：閉管は開管のちょうど半分（1オクターブ低い）';
+      return '閉管は m=' + m + ' で ' + (2 * m - 1) + ' 倍音（偶数倍音は存在しない）';
+    },
+    draw: function (ctx, W, H, p, pal) {
+      ctx.save();
+      const m = Math.round(p.m);
+      const padL = 82, padR = 24, lenPx = Math.max(100, W - padL - padR);
+      const lanes = [
+        { name: '弦 (両端節)', kind: 'string', col: pal.vermilion, cy: H * 0.22, f: m * p.v / (2 * p.L), lam: (2 * p.L / m), mult: m + '倍音' },
+        { name: '開管 (両端腹)', kind: 'open', col: pal.cyan, cy: H * 0.52, f: m * p.v / (2 * p.L), lam: (2 * p.L / m), mult: m + '倍音' },
+        { name: '閉管 (節-腹)', kind: 'closed', col: pal.amber, cy: H * 0.82, f: (2 * m - 1) * p.v / (4 * p.L), lam: (4 * p.L / (2 * m - 1)), mult: (2 * m - 1) + '倍音(奇)' }
+      ];
+      const amp = Math.min(26, H * 0.10);
+
+      lanes.forEach(function (ln) {
+        if (ln.kind === 'string') {
+          ctx.strokeStyle = pal.ink; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(padL, ln.cy - amp - 4); ctx.lineTo(padL, ln.cy + amp + 4);
+          ctx.moveTo(padL + lenPx, ln.cy - amp - 4); ctx.lineTo(padL + lenPx, ln.cy + amp + 4);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = pal.inkMuted; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(padL, ln.cy - amp - 4); ctx.lineTo(padL + lenPx, ln.cy - amp - 4);
+          ctx.moveTo(padL, ln.cy + amp + 4); ctx.lineTo(padL + lenPx, ln.cy + amp + 4);
+          if (ln.kind === 'closed') {
+            ctx.moveTo(padL, ln.cy - amp - 4); ctx.lineTo(padL, ln.cy + amp + 4);
+          }
+          ctx.stroke();
+        }
+
+        for (let sgn = -1; sgn <= 1; sgn += 2) {
+          ctx.strokeStyle = ln.col;
+          ctx.lineWidth = sgn === 1 ? 2.2 : 1.4;
+          if (sgn === -1) ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const u = i / 100;
+            let val = 0;
+            if (ln.kind === 'string') val = Math.sin(m * Math.PI * u);
+            else if (ln.kind === 'open') val = Math.cos(m * Math.PI * u);
+            else val = Math.sin((2 * m - 1) * 0.5 * Math.PI * u);
+            const x = padL + u * lenPx, y = ln.cy - sgn * val * amp;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.font = '700 10px "Noto Sans JP", sans-serif'; ctx.fillStyle = ln.col;
+        ctx.fillText(ln.name, 8, ln.cy - 2);
+        ctx.font = '600 9.5px "JetBrains Mono", monospace'; ctx.fillStyle = pal.inkMuted;
+        ctx.fillText(ln.f.toFixed(0) + 'Hz / ' + ln.mult, 8, ln.cy + 13);
+        ctx.fillText('λ=' + ln.lam.toFixed(2) + 'm', padL + 4, ln.cy - amp - 8);
+      });
+      ctx.restore();
+    }
+  });
+
 })(window);

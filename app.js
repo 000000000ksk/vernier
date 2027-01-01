@@ -352,7 +352,17 @@
         '<button type="button" class="open-lesson-btn" data-open-lesson-modal="1">全画面で読む</button>' +
         '</div>';
 
-      return headRow +
+      const fnd = (global.VERNIER_FOUNDATIONS || {})[mod.id];
+      const fndHtml = fnd ? (
+        '<div class="foundation-card">' +
+          '<div class="lesson-block-title">00 / そもそも何？（超基礎・1行たとえ）</div>' +
+          '<div class="foundation-oneliner">' + M.render(fnd.oneLiner) + '</div>' +
+          '<div class="foundation-see"><span class="foundation-see-lbl">盤面で見る場所：</span>' + M.render(fnd.see) + '</div>' +
+          (fnd.prereq && fnd.prereq.length ? '<div class="foundation-prereq"><span class="foundation-pre-lbl">前提ことば：</span>' + fnd.prereq.map(function (k) { return M.render('[[' + k + ']]'); }).join(' ') + '</div>' : '') +
+        '</div>'
+      ) : '';
+
+      return headRow + fndHtml +
         '<div><div class="lesson-block-title">01 / 基礎チェック（記号と前提）</div><div class="basics-list">' + basicsHtml + '</div></div>' +
         (L.essence ? '<div><div class="lesson-block-title">02 / 概念の本質（なぜ成り立つか）</div><div class="guide-intuition">' + M.render(L.essence) + '</div></div>' : '') +
         (L.proof ? '<div><div class="lesson-block-title">03 / ' + M.render(L.proof.title || '図解証明') + '</div>' + renderProofHtml(L.proof, isModal ? 'modal' : 'inline') + '</div>' : '') +

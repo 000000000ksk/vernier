@@ -1000,3 +1000,44 @@ body {
   background: var(--accent-vermilion);
   color: #FFFFFF;
 }
+
+/* === v1.7.0: 00 / そもそも何？（超基礎・1行たとえ） === */
+.foundation-card {
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(11, 122, 158, 0.28);
+  border-left: 3.5px solid var(--cyan);
+  background: rgba(11, 122, 158, 0.055);
+}
+.foundation-card .lesson-block-title {
+  margin-top: 0;
+  color: var(--cyan);
+}
+.foundation-oneliner {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 5px 0 7px;
+}
+.foundation-see {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin-bottom: 7px;
+}
+.foundation-see-lbl,
+.foundation-pre-lbl {
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 4px;
+}
+.foundation-prereq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}

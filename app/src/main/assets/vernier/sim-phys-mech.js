@@ -1003,4 +1003,115 @@ R.registerSim({
     }
   });
 
+  /* =========================================================
+     12. 3種の単振動（水平ばね・鉛直ばね・単振り子）周期比較
+     ========================================================= */
+  R.registerSim({
+    id: 'shm_three_types',
+    subject: 'hs-phys',
+    subjectLabel: '高校物理',
+    field: '物理・力学',
+    tag: '高物・力学',
+    title: '3種の単振動（水平・鉛直・単振り子）周期比較',
+    subtitle: 'm・k・l・g を変えたとき「どの周期が変わり、どれが変わらないか」を一発比較',
+    hint: '重力 g や質量 m を動かして、3つのうちどの周期バーだけが動くかを一発比較',
+    tags: ['#単振動', '#周期比較', '#単振り子'],
+    view3d: false,
+    params: [
+      { key: 'm', label: '質量 m', min: 0.5, max: 4.0, step: 0.5, def: 1.0, unit: 'kg', color: 'vermilion' },
+      { key: 'k', label: 'ばね定数 k', min: 4, max: 36, step: 4, def: 16, unit: 'N/m', color: 'cyan' },
+      { key: 'l', label: '糸の長さ l', min: 0.5, max: 4.0, step: 0.5, def: 1.0, unit: 'm', color: 'amber' },
+      { key: 'g', label: '重力 g', min: 1.6, max: 20.0, step: 0.8, def: 9.8, unit: 'm/s²', color: 'vermilion' },
+      { key: 't', label: '時刻 t', min: 0.0, max: 4.0, step: 0.1, def: 0.4, unit: 's', color: 'cyan' }
+    ],
+    snaps: { m: [1.0, 4.0], k: [16], l: [1.0, 4.0], g: [1.6, 9.8] },
+    equation: function (p, ak) {
+      const Ts = 2 * Math.PI * Math.sqrt(p.m / p.k), Tp = 2 * Math.PI * Math.sqrt(p.l / p.g);
+      return 'm=' + hl('m', fmtNum(p.m, 1) + 'kg', ak, 'vermilion') + ' g=' + hl('g', fmtNum(p.g, 1), ak, 'vermilion') + ' ｜ ばねT=' + fmtNum(Ts, 2) + 's ・ 単振り子T=' + fmtNum(Tp, 2) + 's';
+    },
+    critical: function (p) {
+      const Ts = 2 * Math.PI * Math.sqrt(p.m / p.k), Tp = 2 * Math.PI * Math.sqrt(p.l / p.g);
+      if (Math.abs(Ts - Tp) < 0.12) return '3つの周期がほぼ完全一致！';
+      if (p.g < 2.5) return '月面重力：ばね周期は不変、単振り子だけ約2.5倍に遅くなる！';
+      return null;
+    },
+    draw: function (ctx, W, H, p, pal) {
+      ctx.save();
+      const Ts = 2 * Math.PI * Math.sqrt(p.m / p.k), Tp = 2 * Math.PI * Math.sqrt(p.l / p.g);
+      const ws = (2 * Math.PI) / Ts, wp = (2 * Math.PI) / Tp;
+      const colW = W / 3, topPad = 28, barAreaY = H - 56;
+
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(colW, 14); ctx.lineTo(colW, barAreaY - 8);
+      ctx.moveTo(colW * 2, 14); ctx.lineTo(colW * 2, barAreaY - 8);
+      ctx.stroke();
+
+      function drawSpring(x1, y1, x2, y2, coils, col) {
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(x1, y1);
+        for (let i = 1; i < coils; i++) {
+          const f = i / coils, s = (i % 2 === 0 ? 1 : -1) * 6;
+          ctx.lineTo(x1 + dx * f + nx * s, y1 + dy * f + ny * s);
+        }
+        ctx.lineTo(x2, y2); ctx.stroke();
+      }
+
+      const massR = 8 + Math.sqrt(p.m) * 4;
+
+      // 1) Horizontal spring
+      const c1x = colW * 0.5, c1y = (topPad + barAreaY) * 0.48;
+      const x1 = c1x + Math.min(colW * 0.28, 34) * Math.cos(ws * p.t);
+      const wallX = colW * 0.12;
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(wallX, c1y - 22); ctx.lineTo(wallX, c1y + 22); ctx.stroke();
+      drawSpring(wallX, c1y, x1 - massR, c1y, 10, pal.vermilion);
+      ctx.fillStyle = pal.vermilion; ctx.beginPath(); ctx.arc(x1, c1y, massR, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 10.5px "Noto Sans JP", sans-serif'; ctx.fillStyle = pal.vermilion; ctx.fillText('① 水平ばね', 10, 20);
+      ctx.font = '600 9.5px "JetBrains Mono", monospace'; ctx.fillStyle = pal.inkMuted; ctx.fillText('gに無関係', 10, 34);
+
+      // 2) Vertical spring
+      const c2x = colW * 1.5, ceilY = 44;
+      const eqShift = Math.min(46, (p.m * p.g / p.k) * 14);
+      const eqY = ceilY + 46 + eqShift;
+      const y2 = Math.max(ceilY + 26, Math.min(barAreaY - 18, eqY + Math.max(10, Math.min(26, barAreaY - eqY - 22)) * Math.cos(ws * p.t)));
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(c2x - 24, ceilY); ctx.lineTo(c2x + 24, ceilY); ctx.stroke();
+      ctx.strokeStyle = 'rgba(11,122,158,0.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(colW + 14, eqY); ctx.lineTo(colW * 2 - 14, eqY); ctx.stroke();
+      ctx.setLineDash([]);
+      drawSpring(c2x, ceilY, c2x, y2 - massR, 10, pal.cyan);
+      ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(c2x, y2, massR, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 10.5px "Noto Sans JP", sans-serif'; ctx.fillStyle = pal.cyan; ctx.fillText('② 鉛直ばね', colW + 10, 20);
+      ctx.font = '600 9.5px "JetBrains Mono", monospace'; ctx.fillStyle = pal.inkMuted; ctx.fillText('中心ズレてもT同じ!', colW + 10, 34);
+
+      // 3) Simple pendulum
+      const c3x = colW * 2.5, pivY = 44;
+      const rodL = Math.min(barAreaY - pivY - 28, 36 + p.l * 24);
+      const ang = 0.42 * Math.cos(wp * p.t);
+      const bx = c3x + rodL * Math.sin(ang), by = pivY + rodL * Math.cos(ang);
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(c3x - 20, pivY); ctx.lineTo(c3x + 20, pivY); ctx.stroke();
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(c3x, pivY); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = pal.amber; ctx.beginPath(); ctx.arc(bx, by, massR, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 10.5px "Noto Sans JP", sans-serif'; ctx.fillStyle = pal.amber; ctx.fillText('③ 単振り子', colW * 2 + 10, 20);
+      ctx.font = '600 9.5px "JetBrains Mono", monospace'; ctx.fillStyle = pal.inkMuted; ctx.fillText('質量mに無関係!', colW * 2 + 10, 34);
+
+      const maxT = Math.max(Ts, Tp, 4.0);
+      [
+        { label: '水平 T=' + Ts.toFixed(2) + 's', val: Ts, col: pal.vermilion, x: 10 },
+        { label: '鉛直 T=' + Ts.toFixed(2) + 's', val: Ts, col: pal.cyan, x: colW + 10 },
+        { label: '振子 T=' + Tp.toFixed(2) + 's', val: Tp, col: pal.amber, x: colW * 2 + 10 }
+      ].forEach(function (it) {
+        const bw = Math.min(colW - 22, (it.val / maxT) * (colW - 24));
+        ctx.fillStyle = it.col; ctx.fillRect(it.x, barAreaY + 12, Math.max(6, bw), 12);
+        ctx.font = '700 9.5px "JetBrains Mono", monospace'; ctx.fillText(it.label, it.x, barAreaY + 7);
+      });
+      ctx.restore();
+    }
+  });
+
 })(window);
