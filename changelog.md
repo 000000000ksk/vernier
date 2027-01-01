@@ -1,5 +1,14 @@
 # VERNIER Changelog
 
+## v1.9.0 (2027-01-01)
+- **変更ファイル**: `sim-bridge.js` (新規), `doc-bridge.js` (新規), `index.html`, `sw.js`, `math-ui.js`, `foundations.js`, `formula-guide.js`, `missions-templates.js`, `quiz-bank-extra.js`, `app/build.gradle.kts`, `MainActivity.kt`
+- **変更内容**:
+  - **成り立ち・基礎ブリッジ 8 単元パックを追加（全 66 → 74 単元）**:
+    - 高校数学 4 単元：`sets_logic`（集合と命題・必要十分条件）、`deriv_origin`（微分係数と導関数の成り立ち：割線→接線）、`integ_origin`（定積分と面積の成り立ち：微積分学の基本定理）、`counting_pc`（場合の数：順列 P・組合せ C・重複順列 一発比較）。
+    - 高校物理 4 単元：`kinematics_vt`（等加速度運動と v-t グラフの成り立ち）、`force_balance`（力の分解・つり合いと作用反作用）、`work_energy`（仕事・運動エネルギー・位置エネルギーの成り立ち）、`ohm_kirchhoff`（オームの法則・直列並列とキルヒホッフ：電位マップ）。
+  - 全 8 単元へ 2D/3D シミュレーション、超基礎カード (`foundations.js`)、主公式パーツ解剖＆1 行検算 (`formula-guide.js`)、3 ステップ図解証明、実技ミッション・答案の型・1 分ドリル (`missions-templates.js`)、逆引きクイズ各 3 問（計 +24 問 → **全 222 問**）を完全搭載。
+- **Android / PWA 同期**: `sw.js` (`vernier-v1900`, `sim-bridge.js`/`doc-bridge.js` 追加) / `versionCode = 29` / `versionName = "1.9.0"` / `cacheEpoch = 29`
+
 ## v1.8.6 (2027-01-01)
 - **変更ファイル**: `index.html`, `scanner.js`, `app.js`, `vernier.css`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`
 - **変更内容**:

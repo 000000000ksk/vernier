@@ -491,6 +491,45 @@
     EXTRA[k].push(V180_ADD[k]);
   });
 
+  const V190_BRIDGE = {
+    sets_logic: [
+      { cat: '高数I・集合', q: '命題「p ⇒ q」と真偽が常に必ず一致する命題はどれか？', choices: ['逆（q ⇒ p）', '裏（\\bar{p} ⇒ \\bar{q}）', '対偶（\\bar{q} ⇒ \\bar{p}）', '否定（p かつ \\bar{q}）'], ans: 2, exp: 'ベン図で P ⊂ Q と補集合 \\bar{Q} ⊂ \\bar{P} は完全に同値なため、元の命題と対偶は常に真偽が一致する。', payload: { moduleId: 'sets_logic', params: { mode: 0, rP: 1.0, shift: 0.3 } } },
+      { cat: '高数I・集合', q: '実数 x について、「x^{2} = 9」は「x = 3」であるための何条件か？', choices: ['十分条件だが必要条件でない', '必要条件だが十分条件でない', '必要十分条件', 'どちらでもない'], ans: 1, exp: '{−3, 3} ⊃ {3}（大きい集合 → 必要条件）。x = 3 なら x^{2} = 9 は真だが、逆は x = −3 が反例。', payload: { moduleId: 'sets_logic', params: { mode: 1, rP: 1.5, shift: 0.3 } } }
+    ],
+    deriv_origin: [
+      { cat: '高数II・微分', q: 'f(x) = kx^{2} 上の 2 点 x = a, a+h を結ぶ割線の傾き（平均変化率）はどれか？', choices: ['2ka', 'k(2a + h)', 'kh', 'ka^{2}'], ans: 1, exp: '\\frac{k(a+h)^{2}−ka^{2}}{h} = k(2a + h)。ここで h → 0 とすると接線の傾き 2ka になる。', payload: { moduleId: 'deriv_origin', params: { x0: 1.0, h: 1.0, k: 1.0 } } },
+      { cat: '高数II・微分', q: '曲線 y = f(x) 上の点 (a, f(a)) における接線が x 軸と平行（水平）になるときの条件は？', choices: ['f(a) = 0', 'f′(a) = 0', 'f′(a) = 1', 'a = 0'], ans: 1, exp: '接線の傾きが f′(a) なので、水平（傾き 0）になる条件は f′(a) = 0。これが極値候補の出発点。', payload: { moduleId: 'deriv_origin', params: { x0: 0, h: 0.02, k: 1.0 } } }
+    ],
+    integ_origin: [
+      { cat: '高数II・積分', q: '曲線 y = f(t)（f(t) ≥ 0）の下の面積関数 S(x) について、微小区間 Δx で増える面積 ΔS の近似式は？', choices: ['ΔS ≈ f′(x)·Δx', 'ΔS ≈ f(x)·Δx', 'ΔS ≈ f(x)/Δx', 'ΔS ≈ (Δx)^{2}'], ans: 1, exp: '幅 Δx × 高さ f(x) の極細長方形の面積になるため、ΔS/Δx → f(x) すなわち S′(x) = f(x)。', payload: { moduleId: 'integ_origin', params: { x: 2.0, dx: 0.1, p: 2 } } },
+      { cat: '高数II・積分', q: 'x 軸より下側にある曲線 y = f(x)（a ≤ x ≤ b で f(x) ≤ 0）と x 軸が囲む図形の面積 S の式は？', choices: ['\\int_{a}^{b} f(x)\\,dx', '-\\int_{a}^{b} f(x)\\,dx', '\\int_{a}^{b} {f(x)}^{2}\\,dx', '0'], ans: 1, exp: 'f(x) ≤ 0 の区間では定積分が負の値になるため、図形の面積はマイナスを付けて正にする。', payload: { moduleId: 'integ_origin', params: { x: 2.0, dx: 0.2, p: 1 } } }
+    ],
+    counting_pc: [
+      { cat: '高数A・場合の数', q: '0〜9 の数字を重複を許して 4 桁の暗証番号（先頭 0 も可）を作るとき、総数はどの公式で求まるか？', choices: ['_{10}P_{4}', '_{10}C_{4}', '10^{4}', '4^{10}'], ans: 2, exp: '各桁で毎回 10 通りすべて選べる（重複あり・順序あり）ため重複順列 10^{4} = 10000 通り。', payload: { moduleId: 'counting_pc', params: { n: 4, r: 2, mode: 2 } } },
+      { cat: '高数A・場合の数', q: 'n 個から r 個を選ぶ組合せ _{n}C_{r} と常に等しい値はどれか？', choices: ['_{n}C_{n-r}', '_{r}C_{n}', '_{n}P_{n-r}', 'n − r'], ans: 0, exp: '「選ぶ r 個を決めること」と「残す n−r 個を決めること」は 1 対 1 対応するため _{n}C_{r} = _{n}C_{n-r}。', payload: { moduleId: 'counting_pc', params: { n: 5, r: 3, mode: 1 } } }
+    ],
+    kinematics_vt: [
+      { cat: '高物・力学', q: '初速度 v_{0}、加速度 a で時間 t 進んだときの変位 x = v_{0}t + \\frac{1}{2}at^{2} の第 2 項 \\frac{1}{2}at^{2} は v-t グラフのどの図形の面積か？', choices: ['下の長方形', '上の直角三角形', 'グラフ全体の外接長方形', '円弧'], ans: 1, exp: '底辺 t・高さ (v − v_{0}) = at の直角三角形の面積 \\frac{1}{2}·t·(at) = \\frac{1}{2}at^{2} に対応する。', payload: { moduleId: 'kinematics_vt', params: { v0: 2, a: 2, t: 3 } } },
+      { cat: '高物・力学', q: '等加速度運動で時間 t を含まない関係式（第 3 公式）はどれか？', choices: ['v = v_{0} + at', 'x = v_{0}t + \\frac{1}{2}at^{2}', 'v^{2} - v_{0}^{2} = 2ax', 'v - v_{0} = 2ax'], ans: 2, exp: 'v = v_{0} + at と x = \\frac{v_{0}+v}{2}t から t を消去すると v^{2} − v_{0}^{2} = 2ax が得られる。', payload: { moduleId: 'kinematics_vt', params: { v0: 4, a: -2, t: 2 } } }
+    ],
+    force_balance: [
+      { cat: '高物・力学', q: '床の上の物体に働く「重力（地球が物体を引く力）」の反作用はどれか？', choices: ['床が物体を押す垂直抗力', '物体が床を押す力', '物体が地球を引く万有引力', '摩擦力'], ans: 2, exp: '作用・反作用は主語と目的語を入れ替えたペア。「地球が物体を引く」の反作用は「物体が地球を引く」。', payload: { moduleId: 'force_balance', params: { F: 12, deg: 35, m: 2 } } },
+      { cat: '高物・力学', q: '床の物体を斜め上向き（角 θ）に力 F で引き、F\\sin θ が重力 mg に等しくなった瞬間の垂直抗力 N は？', choices: ['mg', '2mg', '0（床から離れる臨界）', 'mg\\cos θ'], ans: 2, exp: 'N = mg − F\\sin θ = 0 となり、物体が床から浮き上がる直前の臨界状態になる。', payload: { moduleId: 'force_balance', params: { F: 24, deg: 60, m: 2 } } }
+    ],
+    work_energy: [
+      { cat: '高物・力学', q: '質量 m の物体の速さ v を 2 倍にすると、運動エネルギー K = \\frac{1}{2}mv^{2} は何倍になるか？', choices: ['2 倍', '4 倍', '\\sqrt{2} 倍', '半分'], ans: 1, exp: '運動エネルギーは速さの 2 乗に比例するため、速さ 2 倍で 4 倍（ブレーキ距離も 4 倍）になる。', payload: { moduleId: 'work_energy', params: { F: 6, x: 4, deg: 0 } } },
+      { cat: '高物・力学', q: '物体が右へ距離 x だけ滑るとき、左向きに働く一定の動摩擦力 f′ が物体にする仕事は？', choices: ['+f′x', '−f′x', '0', '\\frac{1}{2}f′x'], ans: 1, exp: '移動方向と 180° 逆向き（cos 180° = −1）なので負の仕事 −f′x をし、運動エネルギーを熱へ変える。', payload: { moduleId: 'work_energy', params: { F: 6, x: 3, deg: 30 } } }
+    ],
+    ohm_kirchhoff: [
+      { cat: '高物・電磁気', q: '抵抗 R_{1}, R_{2} を並列接続したとき、各抵抗に流れる電流の比 I_{1} : I_{2} はどうなるか？', choices: ['R_{1} : R_{2}', 'R_{2} : R_{1}（逆比）', '常に 1 : 1', 'R_{1}^{2} : R_{2}^{2}'], ans: 1, exp: '並列では電圧 E が共通なので I = E/R。抵抗が小さい枝ほど電流が多く流れる（逆比 R_{2} : R_{1}）。', payload: { moduleId: 'ohm_kirchhoff', params: { E: 12, R1: 2, R2: 4, mode: 1 } } },
+      { cat: '高物・電磁気', q: 'キルヒホッフの第 2 法則が表している物理的な意味はどれか？', choices: ['分岐点で電流の総和が保存される', '閉回路を 1 周すると電位の上昇と降下の和が釣り合い元の電位に戻る', '電力は電圧の 2 乗に反比例する', '抵抗は温度で変わらない'], ans: 1, exp: '電位（高さ）の保存則。電池で上がった電位の和と抵抗で下がった電位の和は 1 周で必ず等しい。', payload: { moduleId: 'ohm_kirchhoff', params: { E: 12, R1: 2, R2: 4, mode: 0 } } }
+    ]
+  };
+  Object.keys(V190_BRIDGE).forEach(function (k) {
+    if (!EXTRA[k]) EXTRA[k] = [];
+    V190_BRIDGE[k].forEach(function (it) { EXTRA[k].push(it); });
+  });
+
   Object.keys(EXTRA).forEach(function (modId) {
     const items = EXTRA[modId].map(function (it, idx) {
       return Object.assign({}, it, { qid: modId + '_ex_' + idx });
