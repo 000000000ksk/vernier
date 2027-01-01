@@ -1,5 +1,14 @@
 # VERNIER Changelog
 
+## v1.7.2 (2027-01-01)
+- **Android**: `versionCode = 25` / `versionName = "1.7.2"` / `cacheEpoch = 25`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1702'`)
+- **変更ファイル**: `doc-math-ia.js`, `doc-math-iib.js`, `doc-math-iiic.js`, `doc-phys-mech.js`, `doc-phys-wave-thermo.js`, `doc-phys-em-atom.js`, `quiz-bank-extra.js`, `math-ui.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **単一バックスラッシュ起因の数式崩れ（全54箇所）を一括修正**: JS 文字列リテラル内で単一バックスラッシュ記述になっていた `\frac`・`\vec`・`\sqrt`・`\log` が制御文字や文字欠け（`rac{π}{ω}`, `ec{a}`, `sqrt{LC}` 等）になっていた 7 ファイル 54 箇所をすべて正規の二重バックスラッシュへ修正。
+  - **上付き表記のカバレッジ拡張 (`math-ui.js`)**: `|\vec{OC}|^2` や `PV^γ` のような絶対値記号直後およびギリシャ文字の上付き変換に対応。
+  - **全件ランタイム再監査**: 全66単元・168クイズ・148用語・66超基礎・66ミッション・66ドリルで制御文字・壊れたLaTeX・未変換コマンド・意図しない生ハット記号がすべて 0 件であることを確認。
+
 ## v1.7.1 (2027-01-01)
 - **Android**: `versionCode = 24` / `versionName = "1.7.1"` / `cacheEpoch = 24`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1701'`)

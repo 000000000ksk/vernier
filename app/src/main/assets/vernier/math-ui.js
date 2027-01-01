@@ -49,7 +49,7 @@
       s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
       s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
       if (pass === 0) {
-        s = s.replace(/([a-zA-Z0-9\)\u0370-\u03FF])\^([a-zA-Z0-9])(?![a-zA-Z0-9])/g, '$1<sup>$2</sup>');
+        s = s.replace(/([a-zA-Z0-9\)\|\u0370-\u03FF])\^([a-zA-Z0-9\u0370-\u03FF])(?![a-zA-Z0-9])/g, '$1<sup>$2</sup>');
         s = s.replace(/([a-zA-Z\u0370-\u03FF])_([a-zA-Z0-9])(?![a-zA-Z0-9_])/g, '$1<sub>$2</sub>');
       }
 

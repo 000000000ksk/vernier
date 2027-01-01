@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vernier-v1701';
+const CACHE_NAME = 'vernier-v1702';
 const ASSETS = [
   "./",
   "./index.html",

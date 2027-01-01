@@ -113,10 +113,10 @@
   R.registerQuiz('lorentz_mag', [
     {
       cat: '高物・電磁',
-      q: '一様磁場 B 中を円運動する荷電粒子 (m, q) の周期 T = \frac{2πm}{qB} について正しいものは？',
+      q: '一様磁場 B 中を円運動する荷電粒子 (m, q) の周期 T = \\frac{2πm}{qB} について正しいものは？',
       choices: ['速さ v に比例する', '速さ v に反比例する', '速さ v に依らず一定', '磁場 B に比例する'],
       ans: 2,
-      exp: '速さ v が2倍になると半径 r = \frac{mv}{qB} も2倍になるため、1周の周期 T は速さに依らず一定。',
+      exp: '速さ v が2倍になると半径 r = \\frac{mv}{qB} も2倍になるため、1周の周期 T は速さに依らず一定。',
       payload: { moduleId: 'lorentz_mag', params: { v: 1.8, B: 1, vz: 0.6 } }
     }
   ]);
@@ -124,9 +124,9 @@
     {
       cat: '高物・電磁',
       q: 'RLC直列交流回路で電流が最大となる[[共振周波数]] f_{0} の公式は？',
-      choices: ['\frac{1}{2π\sqrt{LC}}', '2π\sqrt{LC}', '\frac{R}{2πL}', '\frac{1}{RC}'],
+      choices: ['\\frac{1}{2π\\sqrt{LC}}', '2π\\sqrt{LC}', '\\frac{R}{2πL}', '\\frac{1}{RC}'],
       ans: 0,
-      exp: 'X_{L} = ωL と X_{C} = \frac{1}{ωC} が等しくなる ω = \frac{1}{\sqrt{LC}} より f_{0} = \frac{1}{2π\sqrt{LC}}。',
+      exp: 'X_{L} = ωL と X_{C} = \\frac{1}{ωC} が等しくなる ω = \\frac{1}{\\sqrt{LC}} より f_{0} = \\frac{1}{2π\\sqrt{LC}}。',
       payload: { moduleId: 'rlc_ac', params: { f: 50, R: 15, f0: 50 } }
     }
   ]);

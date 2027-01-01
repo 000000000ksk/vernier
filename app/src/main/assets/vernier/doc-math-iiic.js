@@ -118,10 +118,10 @@
   R.registerQuiz('vector_dot', [
     {
       cat: '高数C',
-      q: '零でない2つのベクトル \vec{a}, \vec{b} が直交する（θ = 90°）ことと同値な[[内積]]の条件は？',
-      choices: ['\vec{a}·\vec{b} = 1', '\vec{a}·\vec{b} = 0', '\vec{a}·\vec{b} = −1', '|\vec{a}| = |\vec{b}|'],
+      q: '零でない2つのベクトル \\vec{a}, \\vec{b} が直交する（θ = 90°）ことと同値な[[内積]]の条件は？',
+      choices: ['\\vec{a}·\\vec{b} = 1', '\\vec{a}·\\vec{b} = 0', '\\vec{a}·\\vec{b} = −1', '|\\vec{a}| = |\\vec{b}|'],
       ans: 1,
-      exp: 'cos 90° = 0 により[[正射影]]の長さが 0 になるため、直交と \vec{a}·\vec{b} = 0 は同値。',
+      exp: 'cos 90° = 0 により[[正射影]]の長さが 0 になるため、直交と \\vec{a}·\\vec{b} = 0 は同値。',
       payload: { moduleId: 'vector_dot', params: { ax: 2.5, blen: 2.2, deg: 90 } }
     }
   ]);

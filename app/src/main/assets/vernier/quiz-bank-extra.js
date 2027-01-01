@@ -140,7 +140,7 @@
       { cat: '高物・原子', q: '[[光電効果]]が起きているとき（ν > ν₀）、光の強さ I を2倍にすると何が2倍になる？', choices: ['光電子の最大運動エネルギー', '阻止電圧', '単位時間あたりの放出電子数（光電流）', '仕事関数'], ans: 2, exp: '光の強さは光子1個のエネルギーではなく「光子の個数」に対応する。', payload: { moduleId: 'photoelectric_bohr', params: { nu: 8.5, W: 2.3, I: 2.5 } } }
     ],
     matrix: [
-      { cat: '大1線形', q: '2×2 行列 A の[[固有ベクトル]] \vec{v} が満たす定義式は？（λ は[[固有値]]）', choices: ['A\vec{v} = λ\vec{v}', 'A\vec{v} = \vec{0}', 'A\vec{v} = \frac{1}{λ}\vec{v}', 'A + λ\vec{v} = \vec{0}'], ans: 0, exp: '変換 A を掛けても向きが変わらず定数 λ 倍の伸縮だけになる非零ベクトルが固有ベクトル。', payload: { moduleId: 'matrix', params: { a: 2, b: 1, c: 1, d: 2 } } },
+      { cat: '大1線形', q: '2×2 行列 A の[[固有ベクトル]] \\vec{v} が満たす定義式は？（λ は[[固有値]]）', choices: ['A\\vec{v} = λ\\vec{v}', 'A\\vec{v} = \\vec{0}', 'A\\vec{v} = \\frac{1}{λ}\\vec{v}', 'A + λ\\vec{v} = \\vec{0}'], ans: 0, exp: '変換 A を掛けても向きが変わらず定数 λ 倍の伸縮だけになる非零ベクトルが固有ベクトル。', payload: { moduleId: 'matrix', params: { a: 2, b: 1, c: 1, d: 2 } } },
       { cat: '大1線形', q: '2×2 行列 A の[[行列式]] det A = −1 のとき、線形変換は図形に何をするか？', choices: ['面積を保存して向き（裏表）を反転', '面積を 0 に潰す', '面積を2倍にする', '何もしない'], ans: 0, exp: '|det A| = 1 で面積保存、符号が負なので鏡映を含む反転変換。', payload: { moduleId: 'matrix', params: { a: 1, b: 0, c: 0, d: -1 } } }
     ],
     custom_plot: [
