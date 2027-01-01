@@ -39,11 +39,19 @@
       .replace(/\\bar\{([^{}]+)\}/g, '<span style="text-decoration:overline">$1</span>')
       .replace(/\\ /g, '&nbsp;');
 
+    // 0b. Normalize ASCII prime/double-prime on function symbols (f'(x) -> f′(x), f"(x) -> f″(x))
+    s = s.replace(/([fygF])"(?=\(|\s|>|<|=|$)/g, '$1″');
+    s = s.replace(/([fygF])'(?=\(|\s|>|<|=|$)/g, '$1′');
+
     // Run 2 passes to support nested \sqrt{\frac{...}{...}} and \frac{...}{\sqrt{...}}
     for (let pass = 0; pass < 2; pass++) {
-      // 1. Superscripts & Subscripts: ^{...} / _{...}
+      // 1. Superscripts & Subscripts: ^{...} / _{...} and clean single-char ^x / _n (before tags)
       s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
       s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+      if (pass === 0) {
+        s = s.replace(/([a-zA-Z0-9\)\u0370-\u03FF])\^([a-zA-Z0-9])(?![a-zA-Z0-9])/g, '$1<sup>$2</sup>');
+        s = s.replace(/([a-zA-Z\u0370-\u03FF])_([a-zA-Z0-9])(?![a-zA-Z0-9_])/g, '$1<sub>$2</sub>');
+      }
 
       // 2. Vectors: \vec{x}
       s = s.replace(/\\vec\{([^{}]+)\}/g, function (_, body) {

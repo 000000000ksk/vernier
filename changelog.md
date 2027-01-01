@@ -1,5 +1,14 @@
 # VERNIER Changelog
 
+## v1.7.1 (2027-01-01)
+- **Android**: `versionCode = 24` / `versionName = "1.7.1"` / `cacheEpoch = 24`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1701'`)
+- **変更ファイル**: `vernier.css`, `math-ui.js`, `doc-math-iib.js`, `doc-math-iiic.js`, `sim-math-iiic.js`, `foundations.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **単元タイトル＆定石見出しの書体統一 (`vernier.css`)**: `.lesson-title` と `.guide-pattern` のみ明朝体 (`--font-serif`) になっていた箇所を他のUIと同じゴシック体 (`--font-sans`) へ統一。
+  - **分数・根号の字形とベースライン揃え改善 (`vernier.css`)**: `.m-frac` / `.m-sqrt` のフォントを `inherit` へ変更して分数内外での `φ`・`ω` 等の字形ズレを解消し、`vertical-align: -0.38em` と `sup`/`sub` 行間補正で分数バーと `=`・`−` の高さズレを修正。
+  - **数式表記の自動正規化 (`math-ui.js`, `doc-*.js`, `foundations.js`)**: `e^x`・`log_a`・`Q_1` など単一文字の上付き／下付き、および `f'(x)` / `f"(x)` のプライム記号を自動で整形し、`π/2` と縦組み分数の混在を解消。
+
 ## v1.7.0 (2027-01-01)
 - **Android**: `versionCode = 23` / `versionName = "1.7.0"` / `cacheEpoch = 23`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1700'`, `foundations.js` 追加)
