@@ -133,6 +133,13 @@
     let quizFilter = 'all';
     let quizIdx = 0;
     let quizAnswered = false;
+    const ALL_SET_SIZE = 10;
+    let roundLog = [];
+    let roundCustomPool = null;
+    let roundPoolSnapshot = [];
+    let roundCursor = 0;
+    let roundSetStart = 0;
+    let roundTotalAvailable = 0;
     let stats = loadQuizStats();
     const SRS_DAYS = [0, 1, 3, 7];
     const SESSION_KEY = 'vernier-quiz-session-v1';
@@ -354,7 +361,7 @@
         const sum = computeProgressSummary(stats);
         const carts = (global.VERNIER_REGISTRY && global.VERNIER_REGISTRY.buildCartridges) ? global.VERNIER_REGISTRY.buildCartridges() : [];
         let mCleared = {};
-        try { mCleared = JSON.parse(localStorage.getItem('vernier_missions_v1') || '{}'); } catch (e) {}
+        try { mCleared = JSON.parse(localStorage.getItem('vernier-mission-cleared') || '{}'); } catch (e) {}
         let mDoneCount = 0;
         carts.forEach(function (c) { if (mCleared[c.id]) mDoneCount++; });
         const mRemain = Math.max(0, carts.length - mDoneCount);
@@ -391,23 +398,61 @@
         $('quizChoices').innerHTML = '<div class="qov-list">' + rowsHtml + '</div>';
         return;
       }
-      const pool = getOrderedPool(Boolean(forceReset));
       quizAnswered = false;
       $('quizFeedback').style.display = 'none';
       $('quizFeedback').innerHTML = '';
 
-      if (!pool.length) {
+      if (Boolean(forceReset) || !roundPoolSnapshot.length) {
+        roundLog = [];
+        if (roundCustomPool && roundCustomPool.length) {
+          roundPoolSnapshot = roundCustomPool.slice();
+          roundTotalAvailable = roundPoolSnapshot.length;
+          roundSetStart = 0;
+          roundCursor = 0;
+        } else {
+          const fullPool = getOrderedPool(Boolean(forceReset));
+          roundTotalAvailable = fullPool.length;
+          if (!fullPool.length) {
+            roundPoolSnapshot = [];
+            roundCursor = 0;
+          } else if (quizFilter === 'all') {
+            if (Boolean(forceReset)) roundSetStart = 0;
+            if (roundSetStart >= fullPool.length) roundSetStart = 0;
+            roundPoolSnapshot = fullPool.slice(roundSetStart, roundSetStart + ALL_SET_SIZE);
+            roundCursor = 0;
+          } else {
+            roundPoolSnapshot = fullPool.slice();
+            roundSetStart = 0;
+            roundCursor = (Boolean(forceReset) ? 0 : Math.min(quizIdx, Math.max(0, roundPoolSnapshot.length - 1)));
+          }
+        }
+      }
+
+      if (!roundPoolSnapshot.length) {
         $('quizMeta').textContent = '累計正解 ' + stats.totalCorrect + '　連続 ' + stats.streak + '（最高 ' + stats.bestStreak + '）';
-        $('quizQuestion').innerHTML = '<div class="cat-empty">この条件の問題はありません。別の分野タブを選択してください。</div>';
+        const emptyMsg =
+          quizFilter === 'wrong' ? '苦手な問題はありません。すべて正解できています！' :
+          quizFilter === 'unsolved' ? '未挑戦の問題はありません。全問に挑戦済みです！' :
+          quizFilter === 'review' ? '今日復習する問題はありません。すばらしいペースです！' :
+          'この条件の問題はありません。別の分野タブを選択してください。';
+        $('quizQuestion').innerHTML = '<div class="cat-empty">' + emptyMsg + '</div>';
         $('quizChoices').innerHTML = '';
         return;
       }
 
-      if (quizIdx >= pool.length) quizIdx = 0;
-      const q = pool[quizIdx];
-      const resumed = quizIdx > 0 ? '・続き' : '';
+      if (roundCursor >= roundPoolSnapshot.length) {
+        renderRoundResult();
+        return;
+      }
+
+      const q = roundPoolSnapshot[roundCursor];
+      const setTag = (roundCustomPool && roundCustomPool.length)
+        ? '・復習セット'
+        : (quizFilter === 'all' && roundTotalAvailable > ALL_SET_SIZE)
+          ? '（10問セット）'
+          : '';
       $('quizMeta').textContent =
-        'Q' + (quizIdx + 1) + ' / ' + pool.length + resumed +
+        'Q' + (roundCursor + 1) + ' / ' + roundPoolSnapshot.length + setTag +
         '　[' + q.cat + ']　連続 ' + stats.streak + '（累計 ' + stats.totalCorrect + '）';
       $('quizQuestion').innerHTML = M.render(q.q);
       const order = q.choices.map(function (_, i) { return i; });
@@ -420,15 +465,74 @@
       }).join('');
     }
 
+    function renderRoundResult() {
+      quizAnswered = false;
+      $('quizFeedback').style.display = 'none';
+      $('quizFeedback').innerHTML = '';
+      const total = roundLog.length || roundPoolSnapshot.length;
+      const okCount = roundLog.filter(function (r) { return r.ok; }).length;
+      const missed = roundLog.filter(function (r) { return !r.ok; });
+      const pct = total > 0 ? Math.round((okCount / total) * 100) : 0;
+      const isPerfect = total > 0 && okCount === total;
+      const isCurrentMod = (quizFilter === 'current' && !roundCustomPool);
+      const hasNextAllSet = (quizFilter === 'all' && !roundCustomPool && (roundSetStart + roundPoolSnapshot.length) < roundTotalAvailable);
+
+      $('quizMeta').textContent = 'ラウンド完了　' + okCount + ' / ' + total + ' 問正解（' + pct + '%）';
+      const titleText = isCurrentMod ? '単元クイズ 1周完了' : (roundCustomPool ? '間違い復習セット 完了' : 'ラウンド完了');
+      const badgeHtml = isPerfect
+        ? '<span class="quiz-res-badge">' + (isCurrentMod ? '★ 単元マスター!' : '★ 全問正解!') + '</span>'
+        : '';
+      const dotsHtml = roundLog.map(function (r, i) {
+        return '<span class="quiz-res-dot ' + (r.ok ? 'is-ok' : 'is-ng') + '" title="Q' + (i + 1) + '">' + (r.ok ? '○' : '×') + '</span>';
+      }).join('');
+      const missedHtml = missed.length
+        ? '<div class="quiz-res-missed"><div class="quiz-res-missed-label">間違えた問題（' + missed.length + '問）</div>' +
+          missed.map(function (m) { return '<div>・' + M.render(m.q.q) + '</div>'; }).join('') +
+          '</div>'
+        : '';
+
+      $('quizQuestion').innerHTML =
+        '<div class="quiz-result-card">' +
+        '<div class="quiz-res-head"><span class="quiz-res-title">' + titleText + '</span>' + badgeHtml + '</div>' +
+        '<div class="quiz-res-score">' + okCount + ' / ' + total + '<small>問正解（' + pct + '%）</small></div>' +
+        '<div class="qov-bar-track"><div class="qov-bar-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="quiz-res-dots">' + dotsHtml + '</div>' +
+        missedHtml +
+        '</div>';
+
+      const btns = [];
+      if (missed.length > 0) {
+        btns.push('<button type="button" class="apply-action" data-qres-act="retry-missed">間違えた ' + missed.length + ' 問だけ解き直す</button>');
+      }
+      if (hasNextAllSet) {
+        btns.push('<button type="button" class="apply-action" data-qres-act="next-set">次の ' + ALL_SET_SIZE + ' 問へ進む →</button>');
+      }
+      if (isCurrentMod) {
+        btns.push('<button type="button" class="open-lesson-btn" data-qres-act="next-mod">次の単元へ進む →</button>');
+      }
+      btns.push('<button type="button" class="open-lesson-btn" data-qres-act="restart">もう一度 1周する</button>');
+      btns.push('<button type="button" class="open-lesson-btn" data-qres-act="close">単元ページへ戻る</button>');
+      $('quizChoices').innerHTML = '<div class="quiz-res-actions">' + btns.join('') + '</div>';
+    }
+
     function openQuiz(opts) {
       stats = loadQuizStats();
       quizSession = loadQuizSession();
+      roundCustomPool = null;
+      const forceFresh = Boolean(opts && opts.fresh);
       if (opts && opts.filter) {
+        if (opts.filter !== quizFilter || forceFresh) {
+          roundPoolSnapshot = [];
+          roundLog = [];
+          roundSetStart = 0;
+        }
         quizFilter = opts.filter;
       } else if (quizSession.lastFilter) {
         quizFilter = quizSession.lastFilter;
+        roundPoolSnapshot = [];
+        roundLog = [];
       }
-      renderQuiz(false);
+      renderQuiz(forceFresh);
       quizModal.classList.add('is-open');
     }
     function closeQuiz() { quizModal.classList.remove('is-open'); }
@@ -436,6 +540,10 @@
     if ($('btnOpenQuiz')) $('btnOpenQuiz').addEventListener('click', function () { openQuiz(); });
     if ($('btnQuizShuffle')) {
       $('btnQuizShuffle').addEventListener('click', function () {
+        roundCustomPool = null;
+        roundPoolSnapshot = [];
+        roundLog = [];
+        roundSetStart = 0;
         renderQuiz(true);
       });
     }
@@ -447,7 +555,11 @@
         quizFilter = btn.getAttribute('data-qfilter') || 'all';
         quizSession.lastFilter = quizFilter;
         saveQuizSession(quizSession);
-        renderQuiz(false);
+        roundCustomPool = null;
+        roundPoolSnapshot = [];
+        roundLog = [];
+        roundSetStart = 0;
+        renderQuiz(true);
       });
     });
 
@@ -457,10 +569,45 @@
       quizFilter = chip.getAttribute('data-qov-jump') || 'unsolved';
       quizSession.lastFilter = quizFilter;
       saveQuizSession(quizSession);
+      roundCustomPool = null;
+      roundPoolSnapshot = [];
+      roundLog = [];
+      roundSetStart = 0;
       renderQuiz(true);
     });
 
     $('quizChoices').addEventListener('click', function (e) {
+      const resBtn = e.target.closest('[data-qres-act]');
+      if (resBtn) {
+        const act = resBtn.getAttribute('data-qres-act');
+        if (act === 'retry-missed') {
+          roundCustomPool = roundLog.filter(function (r) { return !r.ok; }).map(function (r) { return r.q; });
+          roundPoolSnapshot = [];
+          roundLog = [];
+          renderQuiz(true);
+        } else if (act === 'next-set') {
+          roundCustomPool = null;
+          roundSetStart += ALL_SET_SIZE;
+          roundPoolSnapshot = [];
+          roundLog = [];
+          renderQuiz(false);
+        } else if (act === 'next-mod') {
+          if (global.VERNIER_API && global.VERNIER_API.selectNextModule) {
+            global.VERNIER_API.selectNextModule();
+          }
+          closeQuiz();
+        } else if (act === 'restart') {
+          roundCustomPool = null;
+          roundPoolSnapshot = [];
+          roundLog = [];
+          roundSetStart = 0;
+          renderQuiz(true);
+        } else if (act === 'close') {
+          closeQuiz();
+        }
+        return;
+      }
+
       const modRow = e.target.closest('[data-qov-mod]');
       if (modRow) {
         const mid = modRow.getAttribute('data-qov-mod');
@@ -468,17 +615,21 @@
         quizFilter = 'current';
         quizSession.lastFilter = 'current';
         saveQuizSession(quizSession);
+        roundCustomPool = null;
+        roundPoolSnapshot = [];
+        roundLog = [];
+        roundSetStart = 0;
         renderQuiz(true);
         return;
       }
       const btn = e.target.closest('.quiz-choice-btn');
       if (!btn || quizAnswered) return;
-      const pool = getOrderedPool(false);
-      if (!pool.length) return;
+      if (!roundPoolSnapshot.length || roundCursor >= roundPoolSnapshot.length) return;
       quizAnswered = true;
       const picked = Number(btn.getAttribute('data-qopt'));
-      const q = pool[quizIdx % pool.length];
+      const q = roundPoolSnapshot[roundCursor];
       const ok = picked === q.ans;
+      roundLog.push({ qid: q.qid, ok: ok, q: q });
 
       const nowTs = Date.now();
       if (!stats.history) stats.history = {};
@@ -513,6 +664,9 @@
       }
       saveQuizStats(stats);
       updateFilterTabs();
+      if (global.VERNIER_API && global.VERNIER_API.refreshProgressUI) {
+        global.VERNIER_API.refreshProgressUI();
+      }
 
       $('quizChoices').querySelectorAll('.quiz-choice-btn').forEach(function (b) {
         const optIdx = Number(b.getAttribute('data-qopt'));
@@ -520,6 +674,7 @@
         else if (optIdx === picked && !ok) b.classList.add('is-wrong');
       });
 
+      const isLastInRound = (roundCursor + 1) >= roundPoolSnapshot.length;
       const fb = $('quizFeedback');
       fb.style.display = 'flex';
       fb.innerHTML =
@@ -527,7 +682,7 @@
         '<div class="quiz-fb-exp">' + M.render(q.exp) + '</div>' +
         '<div class="quiz-fb-actions">' +
         '<button type="button" class="apply-action" id="btnQuizDemo">盤面で実演する</button>' +
-        '<button type="button" class="open-lesson-btn" id="btnQuizNext">次の問題へ</button>' +
+        '<button type="button" class="open-lesson-btn" id="btnQuizNext">' + (isLastInRound ? '結果を見る' : '次の問題へ') + '</button>' +
         '</div>';
 
       $('btnQuizDemo').addEventListener('click', function () {
@@ -535,12 +690,14 @@
         closeQuiz();
       });
       $('btnQuizNext').addEventListener('click', function () {
-        const nextPool = getOrderedPool(false);
-        if (nextPool.length > 0) {
-          quizIdx = (quizIdx + 1) % nextPool.length;
-          persistCursor(quizIdx);
+        roundCursor += 1;
+        if (roundCursor >= roundPoolSnapshot.length) {
+          persistCursor(0);
+          renderRoundResult();
+        } else {
+          persistCursor(roundCursor);
+          renderQuiz(false);
         }
-        renderQuiz(false);
       });
     });
 

@@ -86,6 +86,94 @@
       } catch (e) {}
     }
 
+    let missionToastTimer = null;
+    let missionFlashTimer = null;
+
+    function playClearChime() {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate([18, 30, 28]);
+        }
+      } catch (e) {}
+      if (!state.soundOn) return;
+      try {
+        if (!state.audioCtx) {
+          const AC = global.AudioContext || global.webkitAudioContext;
+          if (!AC) return;
+          state.audioCtx = new AC();
+        }
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+        const ctx = state.audioCtx;
+        const t0 = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach(function (freq, i) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = t0 + i * 0.075;
+          osc.type = i === 2 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function triggerMissionClearFx(goalText) {
+      const toast = $('missionToast');
+      if (toast) {
+        toast.innerHTML =
+          '<div class="mission-toast-title">✓ MISSION CLEAR</div>' +
+          '<div class="mission-toast-sub">' + M.render(goalText || '') + '</div>';
+        toast.classList.add('is-show');
+        if (missionToastTimer) clearTimeout(missionToastTimer);
+        missionToastTimer = setTimeout(function () {
+          toast.classList.remove('is-show');
+        }, 2600);
+      }
+      const stagePane = document.querySelector('.stage-pane');
+      if (stagePane) {
+        stagePane.classList.remove('is-mission-flash');
+        void stagePane.offsetWidth;
+        stagePane.classList.add('is-mission-flash');
+        if (missionFlashTimer) clearTimeout(missionFlashTimer);
+        missionFlashTimer = setTimeout(function () {
+          stagePane.classList.remove('is-mission-flash');
+        }, 1150);
+      }
+    }
+
+    function getModQuizCounts(modId) {
+      const sum = (global.VernierStepD && global.VernierStepD.getProgressSummary)
+        ? global.VernierStepD.getProgressSummary()
+        : null;
+      const mp = (sum && sum.byMod && sum.byMod[modId]) || null;
+      return mp ? { cleared: mp.cleared || 0, total: mp.total || 0 } : { cleared: 0, total: 3 };
+    }
+
+    function updateModQuizButtons() {
+      const mod = currentMod();
+      if (!mod) return;
+      const qc = getModQuizCounts(mod.id);
+      const isMaster = qc.total > 0 && qc.cleared >= qc.total;
+      const labelRatio = qc.cleared + '/' + qc.total;
+      const stageBtn = $('btnStageModQuiz');
+      const stageBadge = $('stageQuizBadge');
+      if (stageBadge) stageBadge.textContent = labelRatio;
+      if (stageBtn) stageBtn.classList.toggle('is-master', isMaster);
+      const guideBtn = $('btnGuideModQuiz');
+      if (guideBtn) {
+        guideBtn.textContent = (isMaster ? '✓ ' : '') + 'この単元のクイズを解く (' + labelRatio + ') →';
+      }
+      document.querySelectorAll('.mod-quiz-cta[data-lesson-quiz-cta]').forEach(function (b) {
+        b.textContent = (isMaster ? '✓ ' : '') + 'この単元のクイズを解く (' + labelRatio + ') →';
+      });
+    }
+
     function getTrackBounds(meta) {
       if (state.order === 0.1) {
         const span = (meta.max - meta.min) * 0.15;
@@ -202,19 +290,24 @@
       if (hit && !wasCleared) {
         missionCleared[mod.id] = true;
         saveMissionCleared();
-        playTick(true);
+        playClearChime();
+        triggerMissionClearFx(m.goal);
       }
       const cleared = Boolean(missionCleared[mod.id]);
       const clearedCount = Object.keys(missionCleared).filter(function (k) { return missionCleared[k]; }).length;
+      const qc = getModQuizCounts(mod.id);
+      const qRatio = qc.cleared + '/' + qc.total;
       strip.className = 'mission-strip' + (hit ? ' is-hit' : '') + (cleared ? ' is-cleared' : '');
       strip.innerHTML =
         '<div class="mission-top">' +
-        '<span class="mission-badge">' + (hit ? 'CLEAR!' : (cleared ? 'CLEARED' : 'MISSION')) + '</span>' +
+        '<span class="mission-badge">' + (hit ? '✓ CLEAR!' : (cleared ? '✓ クリア済' : 'MISSION')) + '</span>' +
         '<span class="mission-prog">' + clearedCount + '/' + CARTRIDGES.length + '</span>' +
         '<button type="button" class="mission-hint-btn" data-toggle-mhint="1">' + (missionHintOpen ? 'ヒントを閉じる' : 'ヒント') + '</button>' +
+        '<button type="button" class="mission-quiz-btn" data-open-mod-quiz="1">' + (cleared ? '単元クイズへ (' + qRatio + ') →' : 'クイズ (' + qRatio + ')') + '</button>' +
         '</div>' +
         '<div class="mission-goal">' + M.render(m.goal) + '</div>' +
         (missionHintOpen ? '<div class="mission-hint">' + M.render(m.hint) + '</div>' : '');
+      updateModQuizButtons();
     }
 
     function updateParamChips() {
@@ -408,7 +501,8 @@
               pack.template.map(function (ln) { return '<div class="template-line">' + M.render(ln) + '</div>'; }).join('') +
               '</div></div>'
             : '';
-          const quizBtn = '<button type="button" class="mod-quiz-cta" data-open-mod-quiz="1">この単元のクイズを解く →</button>';
+          const qcBtn = getModQuizCounts(mod.id);
+          const quizBtn = '<button type="button" class="mod-quiz-cta" data-open-mod-quiz="1" data-lesson-quiz-cta="1">' + (qcBtn.total > 0 && qcBtn.cleared >= qcBtn.total ? '✓ ' : '') + 'この単元のクイズを解く (' + qcBtn.cleared + '/' + qcBtn.total + ') →</button>';
           return tplHtml + quizBtn;
         })();
     }
@@ -558,24 +652,38 @@
       }
 
       let clearedMissions = 0;
-      const heatCells = CARTRIDGES.map(function (c) {
+      let subTotalQ = 0;
+      let subClearedQ = 0;
+      let subWrongQ = 0;
+      let subUnsolvedQ = 0;
+      const scopeMods = (state.catalogSubj === 'all') ? CARTRIDGES : filtered;
+      const heatCells = scopeMods.map(function (c) {
         const st = getModStatus(c.id);
         if (st.mDone) clearedMissions++;
+        const mp = byModProg[c.id] || { total: 0, cleared: 0, wrong: 0, unsolved: 0 };
+        subTotalQ += mp.total || 0;
+        subClearedQ += mp.cleared || 0;
+        subWrongQ += mp.wrong || 0;
+        subUnsolvedQ += mp.unsolved || 0;
         return '<button type="button" class="heat-cell ' + st.cls + '" data-mod-id="' + c.id + '" title="' + c.title + (st.label ? ' (' + st.label + ')' : ' (未挑戦)') + '"></button>';
       }).join('');
-      const mRemain = Math.max(0, CARTRIDGES.length - clearedMissions);
-      const qRemain = qProg.unsolvedQ + qProg.wrongQ;
+      const mRemain = Math.max(0, scopeMods.length - clearedMissions);
+      const qRemain = subUnsolvedQ + subWrongQ;
+      const subPct = subTotalQ > 0 ? Math.round((subClearedQ / subTotalQ) * 100) : 0;
+      const scopeTitle = (state.catalogSubj === 'all')
+        ? 'クイズ完全制覇'
+        : ((scopeMods[0] && scopeMods[0].subjectLabel) ? scopeMods[0].subjectLabel + ' 達成率' : '教科達成率');
 
-      const masteryBanner = (!q && state.catalogSubj === 'all')
+      const masteryBanner = (!q)
         ? '<div class="mastery-panel">' +
-          '<div class="qov-bar-head"><span>クイズ完全制覇 <b>' + qProg.pct + '%</b>（' + qProg.clearedQ + '/' + qProg.totalQ + '問）</span><span>残 ' + qRemain + '問</span></div>' +
-          '<div class="qov-bar-track"><div class="qov-bar-fill" style="width:' + qProg.pct + '%"></div></div>' +
+          '<div class="qov-bar-head"><span>' + scopeTitle + ' <b>' + subPct + '%</b>（' + subClearedQ + '/' + subTotalQ + '問）</span><span>残 ' + qRemain + '問</span></div>' +
+          '<div class="qov-bar-track"><div class="qov-bar-fill" style="width:' + subPct + '%"></div></div>' +
           '<div class="qov-chips">' +
-          '<button type="button" class="qov-chip is-unsolved" data-cat-quiz-jump="unsolved">未挑戦 ' + qProg.unsolvedQ + '問 →</button>' +
-          '<button type="button" class="qov-chip is-wrong" data-cat-quiz-jump="wrong">苦手 ' + qProg.wrongQ + '問 →</button>' +
-          '<button type="button" class="qov-chip is-mission" data-cat-quiz-jump="overview">実技残 ' + mRemain + '単元・一覧 →</button>' +
+          '<button type="button" class="qov-chip is-unsolved" data-cat-quiz-jump="unsolved">未挑戦 ' + subUnsolvedQ + '問 →</button>' +
+          '<button type="button" class="qov-chip is-wrong" data-cat-quiz-jump="wrong">苦手 ' + subWrongQ + '問 →</button>' +
+          '<button type="button" class="qov-chip is-mission" data-cat-quiz-jump="overview">実技残 ' + mRemain + '/' + scopeMods.length + '・一覧 →</button>' +
           '</div>' +
-          '<div class="heat-grid" aria-label="全' + CARTRIDGES.length + '単元 習熟ヒートマップ（タップで移動）">' + heatCells + '</div>' +
+          '<div class="heat-grid" aria-label="' + scopeTitle + ' ' + scopeMods.length + '単元 習熟ヒートマップ（タップで移動）">' + heatCells + '</div>' +
           '<div class="heat-legend"><span class="hl-dot is-weak"></span>苦手あり <span class="hl-dot is-mid"></span>途中 <span class="hl-dot is-master"></span>全問クリア <span class="hl-dot is-new"></span>未挑戦（マスをタップで移動）</div>' +
           '</div>'
         : '';
@@ -1047,7 +1155,7 @@
       if (modQuizBtn) {
         closeLessonModal();
         if (global.VernierStepD && typeof global.VernierStepD.openQuiz === 'function') {
-          global.VernierStepD.openQuiz({ filter: 'current' });
+          global.VernierStepD.openQuiz({ filter: 'current', fresh: true });
         }
         return;
       }
@@ -1142,6 +1250,15 @@
     global.VERNIER_API = {
       getCurrentModuleId: function () { return currentMod().id; },
       selectModule: selectModule,
+      selectNextModule: function () {
+        const nextIdx = (state.modIdx + 1) % CARTRIDGES.length;
+        selectModule(nextIdx);
+        return CARTRIDGES[nextIdx] ? CARTRIDGES[nextIdx].id : '';
+      },
+      refreshProgressUI: function () {
+        updateMissionUI();
+        updateModQuizButtons();
+      },
       setParams: applyPreset,
       openGlossaryTerm: openTermPopover,
       loadPayload: function (payload) {

@@ -77,9 +77,12 @@
         <div id="criticalBadge" class="critical-badge" aria-live="polite"></div>
       </div>
 
+      <div id="missionToast" class="mission-toast" aria-live="polite"></div>
+
       <div class="stage-footer">
         <div id="dragHint" class="drag-hint"></div>
         <div class="stage-right-tools">
+          <button type="button" id="btnStageModQuiz" class="stage-quiz-btn" data-open-mod-quiz="1" title="この単元のクイズへ">単元クイズ <span id="stageQuizBadge">0/3</span></button>
           <div class="view-switch" role="group" aria-label="空間視点切替">
             <button type="button" id="btnView2D" class="view-btn is-active">2D</button>
             <button type="button" id="btnView3D" class="view-btn">3D</button>
