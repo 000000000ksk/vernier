@@ -594,9 +594,10 @@
         title: '図解証明：状態遷移図から等比数列への帰着',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="tr"><circle cx="84" cy="64" r="24" fill="rgba(214,69,39,0.16)" stroke="#D64527" stroke-width="1.8"/><text x="84" y="68" text-anchor="middle" font-family="monospace" font-size="11" fill="#D64527" font-weight="700">A (P_n)</text><circle cx="236" cy="64" r="24" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.8"/><text x="236" y="68" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">B (1−P_n)</text><path d="M 108 54 Q 160 22 212 54" fill="none" stroke="#D64527" stroke-width="1.8"/><text x="160" y="30" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">p</text><path d="M 212 74 Q 160 106 108 74" fill="none" stroke="#0B7A9E" stroke-width="1.8"/><text x="160" y="102" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">q</text></g><g data-hl="eq"><text x="160" y="128" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">平衡点 pα = q(1−α) ⇒ α = q/(p+q)</text></g></svg>',
         steps: [
-          { label: '1. 遷移図から立式', hl: 'tr', math: 'P_{n+1} = (1-p)P_{n} + q(1-P_{n}) = (1-p-q)P_{n} + q', note: 'A に留まる確率 (1−p) と B から移る確率 q を足し合わせる。' },
-          { label: '2. 特性解で等比化', hl: 'eq', math: 'P_{n+1} - α = (1-p-q)(P_{n} - α), \\quad α = \\frac{q}{p+q}', note: '平衡点 α を引くと公比 1−p−q の等比数列になり一般項が即座に出る。' }
-        ]
+            { label: '1. 1 ステップ先の遷移を立式', hl: 'tr', math: 'P_{n+1} = (1-p)P_{n} + q(1-P_{n})', note: 'n 回目に A に居て留まる確率 (1−p)P_{n} と、B に居て A へ移る確率 q(1−P_{n}) を排反和として足す。' },
+            { label: '2. P_{n} で整理して 2 項間漸化式へ', hl: 'tr', math: 'P_{n+1} = (1-p-q)P_{n} + q', note: '右辺を P_{n} の 1 次式にまとめると、公比 r = 1−p−q のおなじみ隣接 2 項間漸化式 a_{n+1} = ra_{n} + q になる。' },
+            { label: '3. 特性解 α で等比数列化', hl: 'eq', math: 'P_{n+1} - α = (1-p-q)(P_{n} - α), \\quad α = \\frac{q}{p+q}', note: '特性方程式 α = (1−p−q)α + q を解くと α = q/(p+q)。|1−p−q| < 1 なら n → ∞ で必ず定常分布 α へ収束する。' }
+          ]
       },
       pitfalls: [
         { ng: '× 初期条件 P_{0} = 1 と P_{1} の添字が 1 つズレて指数を間違える', ok: '○ n = 1 を具体的に代入して初項 P_{1} = 1 − p が一致するかを必ず検算する。' },

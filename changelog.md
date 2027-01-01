@@ -1,5 +1,13 @@
 # VERNIER Changelog
 
+## v1.8.5 (2027-01-01)
+- **変更ファイル**: `formula-guide.js` (新規), `index.html`, `app.js`, `vernier.css`, `math-ui.js`, `doc-math-ia.js`, `doc-math-iib.js`, `doc-phys-mech.js`, `doc-phys-wave-thermo.js`, `doc-phys-em-atom.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`
+- **変更内容**:
+  - **主公式のパーツ解剖＆1行数値検算カード (`formula-guide.js`, `app.js`, `vernier.css`)**: 全 66 単元へ「主公式 1 本＋各記号の意味・増減の効き方（3〜4 項目）＋暗算できる 1 行検算例」を独立ファイルで追加し、`02` と `03` の間へ琥珀アクセントのカードとして統合表示。
+  - **図解証明の式変形ブリッジ強化 (`doc-*.js`)**: 2 ステップのみだった 13 単元（`prob_bayes`, `prob_markov`, `collision_e`, `moving_wedge`, `two_body_spring`, `shm_three_types`, `heat_engine`, `standing_wave`, `refraction_prism`, `coulomb_field`, `capacitor_dc`, `photoelectric_bohr`, `cap_switch`）をすべて 3 ステップへ拡充し、式変形の理由とつなぎを明記。全 66 単元で最小 3 ステップ以上を達成。
+  - **`math-ui.js` 記号拡張**: `\left|`, `\right|`, `\sim`, `\neq`, `\ge`, `\gcd`, `\infty`, `\hat{}`, `\,` を追加対応。
+- **Android / PWA 同期**: `sw.js` (`vernier-v1850`, `./formula-guide.js` 追加) / `versionCode = 27` / `versionName = "1.8.5"` / `cacheEpoch = 27`
+
 ## v1.8.0 (2027-01-01)
 - **変更ファイル**: `scanner.js`, `quiz-bank-extra.js`, `index.html`, `doc-math-ia.js`, `doc-math-iib.js`, `doc-math-iiic.js`, `doc-phys-mech.js`, `doc-phys-wave-thermo.js`, `doc-phys-em-atom.js`, `plotter.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`
 - **変更内容**:

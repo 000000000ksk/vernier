@@ -348,9 +348,10 @@
         title: '図解証明：P-V ループ面積と熱効率 e',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="42" y1="118" x2="292" y2="118" stroke="#808B99" stroke-width="1.2"/><line x1="42" y1="16" x2="42" y2="118" stroke="#808B99" stroke-width="1.2"/><text x="284" y="132" font-family="monospace" font-size="10" fill="#5A6370">V</text><text x="28" y="24" font-family="monospace" font-size="10" fill="#5A6370">P</text><g data-hl="w"><rect x="86" y="36" width="114" height="58" fill="rgba(214,69,39,0.20)" stroke="#D64527" stroke-width="2"/><polygon points="148,36 140,32 140,40" fill="#D64527"/><polygon points="200,68 196,60 204,60" fill="#D64527"/><polygon points="138,94 146,90 146,98" fill="#0B7A9E"/><polygon points="86,62 82,70 90,70" fill="#D64527"/><text x="143" y="69" text-anchor="middle" font-family="monospace" font-size="11" fill="#D64527" font-weight="700">仕事 W</text></g><g data-hl="eff"><text x="212" y="42" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">吸熱 Q_in</text><text x="212" y="56" font-family="monospace" font-size="9" fill="#5A6370">(昇温＋膨張)</text><text x="212" y="82" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">放熱 Q_out</text><text x="212" y="102" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">e = W / Q_in &lt; 1</text></g></svg>',
         steps: [
-          { label: '1. ループ面積＝正味の仕事', hl: 'w', math: 'W = (P_{2} - P_{1})(V_{2} - V_{1})', note: 'P-V 図の時計回り矩形の内部面積が正味の仕事。' },
-          { label: '2. 熱効率 e = W/Q_in < 1', hl: 'eff', math: 'e = \\frac{W}{Q_{in}} < 1', note: '熱効率が 100% に達することは熱力学第二法則により不可能。' }
-        ]
+            { label: '1. ループ面積から正味の仕事 W を求める', hl: 'w', math: 'W = W_{膨張} - |W_{圧縮}| = (P_{2} - P_{1})(V_{2} - V_{1})', note: 'P-V 図の上側（膨張）の面積から下側（圧縮）の面積を引いた、時計回り閉ループの内部面積が 1 サイクルの正味の仕事になる。' },
+            { label: '2. 1 周で ΔU = 0 より Q_{in} − Q_{out} = W', hl: 'w', math: 'ΔU_{1周} = 0 \\Rightarrow Q_{in} - Q_{out} = W', note: '内部エネルギー U は温度だけの状態量なので、元の点へ戻れば ΔU = 0。熱力学第一法則から吸熱と排熱の差が仕事 W に一致する。' },
+            { label: '3. 吸熱過程のみで割り熱効率 e を計算', hl: 'eff', math: 'e = \\frac{W}{Q_{in}} = 1 - \\frac{Q_{out}}{Q_{in}} < 1', note: '分母は「Q > 0 の吸熱過程の和 Q_{in}」だけをとる（正味の熱 Q_{in}−Q_{out} で割らない）。排熱 Q_{out} > 0 のため必ず e < 1。' }
+          ]
       },
       pitfalls: [
         { ng: '× 熱効率の分母 Q_in に「1周の正味の吸熱 Q_in − Q_out」を入れて e = 1 にしてしまう', ok: '○ 分母 Q_in は「気体が熱を吸収した過程（Q > 0）だけの和」。放熱過程は絶対に含めない。' },
@@ -397,9 +398,10 @@
         title: '図解証明：境界条件と固有振動数 f_m',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="34" y1="70" x2="286" y2="70" stroke="#808B99" stroke-width="1.1" stroke-dasharray="4 3"/><line x1="34" y1="30" x2="34" y2="110" stroke="#1B1F24" stroke-width="2.4"/><line x1="286" y1="30" x2="286" y2="110" stroke="#1B1F24" stroke-width="2.4"/><g data-hl="sw"><path d="M 34 70 Q 76 22 118 70 T 202 70 T 286 70" fill="none" stroke="#D64527" stroke-width="2.2"/><path d="M 34 70 Q 76 118 118 70 T 202 70 T 286 70" fill="none" stroke="#D64527" stroke-width="1.4" stroke-dasharray="4 3"/><circle cx="34" cy="70" r="3.5" fill="#1B1F24"/><circle cx="118" cy="70" r="3.5" fill="#1B1F24"/><circle cx="202" cy="70" r="3.5" fill="#1B1F24"/><circle cx="286" cy="70" r="3.5" fill="#1B1F24"/><text x="76" y="18" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">腹</text><text x="118" y="88" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#1B1F24">節</text></g><g data-hl="fm"><line x1="34" y1="122" x2="118" y2="122" stroke="#0B7A9E" stroke-width="1.6"/><text x="76" y="135" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">λ/2</text><text x="202" y="135" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">L = m·(λ/2) ⇒ f_m = mv/(2L)</text></g></svg>',
         steps: [
-          { label: '1. 管長 L と半波長 λ/2', hl: 'sw', math: 'L = m\\frac{λ}{2} \\quad (m = 1, 2, 3, \…)', note: '両端が節（または両端が腹）のときの定常波条件。' },
-          { label: '2. 固有振動数 f_m を導出', hl: 'fm', math: 'f_{m} = m\\frac{v}{2L}', note: '基本振動数の整数倍で共鳴する。' }
-        ]
+            { label: '1. 境界条件から管長 L と波長 λ の関係を決める', hl: 'sw', math: 'L = m\\frac{λ}{2} \\quad (m = 1, 2, 3, …)', note: '弦（両端が節）と開管（両端が腹）では、隣り合う同じ端の間隔が半波長 λ/2 なので L にちょうど整数個 m 個の腹が収まる。' },
+            { label: '2. 波長 λ_{m} について解く', hl: 'sw', math: 'λ_{m} = \\frac{2L}{m}', note: '上の条件式を λ について解くと、倍振動の次数 m が増えるほど波長は 1/m 倍へ細かく刻まれることが分かる。' },
+            { label: '3. 波の基本式 v = fλ に代入して固有振動数 f_{m} を導出', hl: 'fm', math: 'f_{m} = \\frac{v}{λ_{m}} = m\\frac{v}{2L}', note: '媒質の波速 v は一定なので f = v/λ に代入すれば、基本振動数 f_{1} = v/(2L) の整数倍で共鳴することが導ける。' }
+          ]
       },
       pitfalls: [
         { ng: '× 閉管でも開管と同じく 2 倍・4 倍の偶数倍振動が起きるとしてしまう', ok: '○ 閉管は片側節・片側腹なので L = (2k−1)·\\frac{λ}{4} となり、奇数倍（1, 3, 5…倍）しか共鳴しない。' },
@@ -446,9 +448,10 @@
         title: '図解証明：スネルの法則と全反射の臨界角',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="72" width="272" height="58" fill="rgba(11,122,158,0.12)"/><line x1="24" y1="72" x2="296" y2="72" stroke="#1B1F24" stroke-width="1.8"/><line x1="160" y1="14" x2="160" y2="130" stroke="#808B99" stroke-width="1.1" stroke-dasharray="4 3"/><text x="34" y="28" font-family="monospace" font-size="9.5" fill="#5A6370">媒質2 (n₂ 低屈折率)</text><text x="34" y="122" font-family="monospace" font-size="9.5" fill="#0B7A9E">媒質1 (n₁ 高屈折率)</text><g data-hl="inc"><line x1="92" y1="126" x2="160" y2="72" stroke="#D64527" stroke-width="2.2"/><polygon points="132,94 123,96 128,102" fill="#D64527"/><text x="142" y="106" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">θ₁</text></g><g data-hl="ref"><line x1="160" y1="72" x2="274" y2="48" stroke="#0B7A9E" stroke-width="2" stroke-dasharray="4 2"/><line x1="160" y1="72" x2="228" y2="126" stroke="#B87B18" stroke-width="2.2"/><text x="176" y="54" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">θ₂ → 90°</text><text x="224" y="114" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">全反射</text></g></svg>',
         steps: [
-          { label: '1. スネルの法則 n₁sinθ₁', hl: 'inc', math: 'n_{1}\\sin θ_{1} = n_{2}\\sin θ_{2}', note: 'スネルの法則（両側で積 n sinθ が保存）。' },
-          { label: '2. 屈折角 90° で臨界角 θ_c', hl: 'ref', math: 'θ_{2} = 90° \\Rightarrow \\sin θ_{c} = \\frac{n_{2}}{n_{1}}', note: 'θ₁ ≥ θ_c では透過光が消え全反射になる。' }
-        ]
+            { label: '1. 境界面でスネルの法則を立式', hl: 'inc', math: 'n_{1}\\sin θ_{1} = n_{2}\\sin θ_{2}', note: '波面の連続性（境界面に沿った波の速さが一致）から、屈折率と角度の正弦の積 n sin θ が両側で常に保存される。' },
+            { label: '2. 屈折角 θ_{2} について解く', hl: 'ref', math: '\\sin θ_{2} = \\frac{n_{1}}{n_{2}}\\sin θ_{1}', note: 'n_{1} > n_{2}（密 → 疎）のとき右辺の係数が 1 より大きくなるため、θ_{1} を増やすと θ_{2} が先に 90° へ到達する。' },
+            { label: '3. θ_{2} = 90° を代入して臨界角 θ_{c} を確定', hl: ['inc', 'ref'], math: 'θ_{2} = 90° \\Rightarrow \\sin θ_{c} = \\frac{n_{2}}{n_{1}}', note: 'sin θ_{2} = 1 となる入射角が臨界角 θ_{c}。これを超える θ_{1} > θ_{c} では sin θ_{2} > 1 となり屈折光が存在できず全反射する。' }
+          ]
       },
       pitfalls: [
         { ng: '× 空気（n = 1）からガラス（n = 1.5）へ入るときにも全反射が起きると考える', ok: '○ 全反射は必ず「屈折率が大きい媒質 → 小さい媒質（n₁ > n₂）」の向きでしか起きない。' },

@@ -266,9 +266,10 @@
         title: '図解証明：面積図で見る条件付き確率とベイズ更新',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="24" width="210" height="92" fill="rgba(90,99,112,0.05)" stroke="#1B1F24" stroke-width="1.5"/><line x1="88" y1="24" x2="88" y2="116" stroke="#808B99" stroke-width="1.1" stroke-dasharray="3 2"/><text x="61" y="16" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">P(A)</text><text x="166" y="16" text-anchor="middle" font-family="monospace" font-size="10" fill="#5A6370">P(Ā) = 1−P(A)</text><g data-hl="tp"><rect x="34" y="24" width="54" height="80" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="1.8"/><text x="61" y="62" text-anchor="middle" font-family="monospace" font-size="11" fill="#D64527" font-weight="700">TP</text><text x="61" y="76" text-anchor="middle" font-family="monospace" font-size="9" fill="#D64527">A∩B</text></g><g data-hl="fp"><rect x="88" y="88" width="156" height="28" fill="rgba(184,123,24,0.22)" stroke="#B87B18" stroke-width="1.6"/><text x="166" y="106" text-anchor="middle" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">FP（偽陽性 Ā∩B）</text><text x="252" y="70" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">P(A|B)=</text><text x="252" y="84" font-family="monospace" font-size="9.5" fill="#0B7A9E">TP/(TP+FP)</text></g></svg>',
         steps: [
-          { label: '1. 真陽性 A∩B の面積', hl: 'tp', math: 'P(A\\cap B) = P(A)\\cdot P(B|A)', note: '真陽性（朱色の面積）。' },
-          { label: '2. 陽性全体 B の面積', hl: 'fp', math: 'P(B) = P(A\\cap B) + P(\\bar{A}\\cap B)', note: '陽性全体の面積＝真陽性＋偽陽性（黄色の面積）。' }
-        ]
+            { label: '1. 真陽性 A∩B の面積', hl: 'tp', math: 'P(A\\cap B) = P(A)\\cdot P(B|A)', note: '乗法定理より、本当に陽性（A）かつ検査も陽性（B）になる割合は「事前確率×感度」の積で求まる。' },
+            { label: '2. 陽性全体 B を分母に集める', hl: 'fp', math: 'P(B) = P(A)\\cdot P(B|A) + P(\\bar{A})\\cdot P(B|\\bar{A})', note: '検査陽性 B は「真陽性」と「健常者からの偽陽性」の排反な 2 経路の和（全確率の公式）で計算する。' },
+            { label: '3. 比率をとって事後確率へ更新', hl: ['tp', 'fp'], math: 'P(A|B) = \\frac{P(A\\cap B)}{P(B)} = \\frac{P(A)P(B|A)}{P(A)P(B|A) + P(\\bar{A})P(B|\\bar{A})}', note: '「陽性が出た世界 B」を新たな全体（分母）に絞り込み、その中で真陽性（分子）が占める割合へ更新する。' }
+          ]
       },
       pitfalls: [
         { ng: '× P(B|A) = 95% を見て「陽性なら 95% 病気だ」と逆条件を混同する', ok: '○ 事前確率 P(A) が低いと母数の大きい健常者からの偽陽性 FP が TP を上回り、P(A|B) は大幅に下がる。' },

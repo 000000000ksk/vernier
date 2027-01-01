@@ -346,9 +346,10 @@
         title: '図解証明：運動量保存則と跳ね返りの式',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="70" x2="300" y2="70" stroke="#808B99" stroke-width="1" stroke-dasharray="4 3"/><text x="24" y="24" font-family="monospace" font-size="9.5" fill="#5A6370">衝突前 BEFORE</text><text x="24" y="88" font-family="monospace" font-size="9.5" fill="#5A6370">衝突後 AFTER</text><g data-hl="m1"><circle cx="90" cy="46" r="16" fill="rgba(214,69,39,0.20)" stroke="#D64527" stroke-width="1.8"/><text x="90" y="50" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">m₁</text><circle cx="210" cy="46" r="16" fill="rgba(11,122,158,0.18)" stroke="#0B7A9E" stroke-width="1.8"/><text x="210" y="50" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">m₂</text><line x1="108" y1="46" x2="152" y2="46" stroke="#D64527" stroke-width="2"/><polygon points="156,46 148,42 148,50" fill="#D64527"/><text x="130" y="38" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527">v₁</text></g><g data-hl="v1"><circle cx="118" cy="110" r="16" fill="rgba(214,69,39,0.14)" stroke="#D64527" stroke-width="1.6"/><text x="118" y="114" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527">m₁</text><circle cx="236" cy="110" r="16" fill="rgba(11,122,158,0.24)" stroke="#0B7A9E" stroke-width="1.8"/><text x="236" y="114" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">m₂</text><line x1="254" y1="110" x2="294" y2="110" stroke="#0B7A9E" stroke-width="2.2"/><polygon points="298,110 290,106 290,114" fill="#0B7A9E"/><text x="274" y="102" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">v₂′</text><text x="178" y="132" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">v₂′−v₁′ = e(v₁−v₂)</text></g></svg>',
         steps: [
-          { label: '1. 運動量保存則（1本目）', hl: 'm1', math: 'm_{1}v_{1} + m_{2}v_{2} = m_{1}v_{1}′ + m_{2}v_{2}′', note: '運動量保存則（1本目）。' },
-          { label: '2. 跳ね返りの式（2本目）', hl: 'v1', math: 'v_{2}′ - v_{1}′ = e(v_{1} - v_{2})', note: '跳ね返りの式（2本目）。マイナス符号に注意。' }
-        ]
+            { label: '1. 運動量保存則（1 本目）', hl: 'm1', math: 'm_{1}v_{1} + m_{2}v_{2} = m_{1}v_{1}′ + m_{2}v_{2}′', note: '衝突中に働く力積は作用・反作用（内力）のみなので、反発係数 e によらず系全体の運動量合計が保存される。' },
+            { label: '2. 反発係数の式（2 本目）', hl: 'v1', math: 'v_{2}′ - v_{1}′ = e(v_{1} - v_{2})', note: '衝突後の相対速度（離れる速さ）は衝突前の e 倍。向きが反転するため右辺と左辺の引き算順を逆にするのが鉄則。' },
+            { label: '3. 連立して衝突後の 2 速度を確定', hl: ['m1', 'v1'], math: 'v_{1}′ = \\frac{(m_{1}-em_{2})v_{1} + (1+e)m_{2}v_{2}}{m_{1}+m_{2}}', note: '未知数は v_{1}′, v_{2}′ の 2 つ。上の 2 式を連立すれば一意に解け、特に e = 1・m_{1} = m_{2} で完全な速度交換になる。' }
+          ]
       },
       pitfalls: [
         { ng: '× e < 1 の非弾性衝突でも力学的エネルギー保存則を立ててしまう', ok: '○ 衝突で常に保存するのは運動量だけ。エネルギー保存が使えるのは e = 1（弾性衝突）のときだけ。' },
@@ -536,9 +537,10 @@
         title: '図解証明：最高点の同速度条件とエネルギー分配',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="112" x2="300" y2="112" stroke="#5A6370" stroke-width="1.8"/><g data-hl="vc"><path d="M 100 112 Q 170 112 214 34 L 214 112 Z" fill="rgba(11,122,158,0.16)" stroke="#0B7A9E" stroke-width="1.8"/><circle cx="198" cy="54" r="7" fill="#D64527"/><line x1="206" y1="54" x2="246" y2="54" stroke="#D64527" stroke-width="2"/><line x1="216" y1="90" x2="256" y2="90" stroke="#0B7A9E" stroke-width="2"/><text x="250" y="58" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">V_c</text><text x="260" y="94" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">V_c</text></g><g data-hl="h"><line x1="198" y1="54" x2="198" y2="112" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="3 2"/><text x="160" y="86" font-family="monospace" font-size="10" fill="#B87B18" font-weight="700">h_max</text></g></svg>',
         steps: [
-          { label: '1. 最高点で水平速度一致', hl: 'vc', math: 'mv_{0} = (m+M)V_{c} \\Rightarrow V_{c} = \\frac{m}{m+M}v_{0}', note: '台に対して登り切る瞬間は2体が同じ速度 V_c で右へ動く。' },
-          { label: '2. 残余エネルギーが高さ h', hl: 'h', math: 'h_{max} = \\frac{M}{m+M}\\cdot\\frac{v_{0}^{2}}{2g}', note: 'M → ∞（固定台）の極限で馴染みの v₀²/(2g) に一致する。' }
-        ]
+            { label: '1. 最高点で水平速度が一致', hl: 'vc', math: 'mv_{0} = (m+M)V_{c} \\Rightarrow V_{c} = \\frac{m}{m+M}v_{0}', note: '小物体が台に対して最高点へ達した瞬間は相対速度 0（2 体が同じ水平速度 V_{c}）。水平運動量保存から V_{c} が即決する。' },
+            { label: '2. 2 体のエネルギー保存則を立式', hl: 'h', math: '\\frac{1}{2}mv_{0}^{2} = \\frac{1}{2}(m+M)V_{c}^{2} + mgh_{max}', note: '摩擦がないため、最初の運動エネルギーが「最高点での 2 体の並進エネルギー」と「位置エネルギー mgh」へ分配される。' },
+            { label: '3. V_{c} を代入して最高点 h_{max} を導出', hl: ['vc', 'h'], math: 'h_{max} = \\frac{M}{m+M}\\cdot\\frac{v_{0}^{2}}{2g}', note: 'ステップ 1 の V_{c} を代入して整理すると係数 M/(m+M) が前に出る。M → ∞（固定台）で馴染みの v_{0}^{2}/(2g) に一致する。' }
+          ]
       },
       pitfalls: [
         { ng: '× 最高点で小物体の速度を 0 と置いて \\frac{1}{2}mv_{0}^{2} = mgh にしてしまう', ok: '○ 台が動くため最高点でも小物体は速度 V_{c} ≠ 0 を持つ。固定台と動く台を厳密に区別する。' },
@@ -575,9 +577,10 @@
         title: '図解証明：相対運動方程式と換算質量 μ',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="176" y1="18" x2="176" y2="122" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="4 3"/><text x="176" y="13" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">重心 G</text><g data-hl="sp"><path d="M 80 68 L 96 58 L 112 78 L 128 58 L 144 78 L 160 58 L 176 78 L 192 58 L 208 78 L 224 68" fill="none" stroke="#5A6370" stroke-width="1.8"/></g><g data-hl="amp"><circle cx="80" cy="68" r="13" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="2"/><text x="80" y="72" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">m₁</text><circle cx="224" cy="68" r="18" fill="rgba(11,122,158,0.22)" stroke="#0B7A9E" stroke-width="2"/><text x="224" y="72" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">m₂</text><text x="128" y="106" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">A₁ ∝ m₂</text><text x="200" y="106" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">A₂ ∝ m₁</text></g></svg>',
         steps: [
-          { label: '1. 相対加速度で μ 導出', hl: 'sp', math: 'a_{2}-a_{1} = -k\\left(\\frac{1}{m_{1}}+\\frac{1}{m_{2}}\\right)x = -\\frac{k}{μ}x', note: '2本の運動方程式を質量で割って引き算するだけで換算質量 μ が現れる。' },
-          { label: '2. 振幅は質量の逆比', hl: 'amp', math: 'T = 2π\\sqrt{\\frac{μ}{k}}, \\quad \\frac{A_{1}}{A_{2}} = \\frac{m_{2}}{m_{1}}', note: '重心 G からの距離の比が常に m₂ : m₁ で逆位相に単振動する。' }
-        ]
+            { label: '1. 2 球それぞれの運動方程式を立てる', hl: 'sp', math: 'm_{1}a_{1} = +kx, \\quad m_{2}a_{2} = -kx', note: 'ばねの伸びを x = x_{2} − x_{1} − l_{0} とおくと、弾性力は作用・反作用で大きさ等しく逆向きに働く。' },
+            { label: '2. 質量で割って引き算し換算質量 μ を導出', hl: 'sp', math: 'a_{2}-a_{1} = -k\\left(\\frac{1}{m_{1}}+\\frac{1}{m_{2}}\\right)x = -\\frac{k}{μ}x', note: '2 式をそれぞれ m_{1}, m_{2} で割ってから引き算すると、相対変位 x の単振動方程式に縮約され換算質量 μ = m_{1}m_{2}/(m_{1}+m_{2}) が現れる。' },
+            { label: '3. 周期 T と重心からの振幅比を確定', hl: 'amp', math: 'T = 2π\\sqrt{\\frac{μ}{k}}, \\quad \\frac{A_{1}}{A_{2}} = \\frac{m_{2}}{m_{1}}', note: '単振動の公式へ μ を当てはめて周期 T を得る。外力 0 で重心位置不変のため、振幅は質量の逆比 m_{2} : m_{1} になる。' }
+          ]
       },
       pitfalls: [
         { ng: '× 2物体の周期を T = 2π\\sqrt{(m₁+m₂)/k} と足し算で誤記してしまう', ok: '○ 和ではなく調和平均の半分 μ = \\frac{m₁m₂}{m₁+m₂}。等質量 m, m なら μ = \\frac{m}{2} となり周期は 1/√2 倍に短くなる。' },
@@ -668,9 +671,10 @@ R.registerDoc('vert_circle', {
         title: '図解証明：重力が消える鉛直ばね vs 質量が消える単振り子',
         svg: '<svg viewBox="0 0 320 115" class="proof-svg"><rect x="16" y="18" width="134" height="78" rx="6" fill="#D6452712" stroke="#D64527" data-hl="spr"/><text x="26" y="42" font-size="11" fill="#D64527" font-weight="700">水平・鉛直ばね</text><text x="26" y="64" font-size="11" fill="#181A1F">ma = −kx (g消滅)</text><text x="26" y="84" font-size="10" fill="#666">T = 2π√(m/k)</text><rect x="168" y="18" width="136" height="78" rx="6" fill="#B87B1812" stroke="#B87B18" data-hl="pen"/><text x="178" y="42" font-size="11" fill="#B87B18" font-weight="700">単振り子</text><text x="178" y="64" font-size="11" fill="#181A1F">ma = −(mg/l)x</text><text x="178" y="84" font-size="10" fill="#666">m約分 → T = 2π√(l/g)</text></svg>',
         steps: [
-          { label: '1. 鉛直ばねは重力が相殺', hl: 'spr', math: 'mg - k(x_0 + x) = -kx', note: 'mg = kx₀ が消えるため月面でも周期は一切変わらない。' },
-          { label: '2. 単振り子は質量 m が約分', hl: 'pen', math: 'ma = -mg\\frac{x}{l} \\Rightarrow a = -\\frac{g}{l}x', note: 'おもりを重くしても周期は 1 ミリも変わらない。' }
-        ]
+            { label: '1. 水平ばねは復元力がそのまま −kx', hl: 'spr', math: 'ma = -kx \\Rightarrow ω = \\sqrt{\\frac{k}{m}}, \\quad T = 2π\\sqrt{\\frac{m}{k}}', note: '自然長を原点にとると運動方程式がそのまま a = −ω^{2}x の標準形になり、周期 T = 2π/ω が即座に決まる。' },
+            { label: '2. 鉛直ばねはつり合い位置で重力が相殺', hl: 'spr', math: 'mg - k(x_{0} + x) = -kx \\quad (mg = kx_{0})', note: 'つり合い位置の伸び x_{0} では mg = kx_{0} が成立するため、そこを原点に測り直すと重力が完全に消え、水平ばねと同一周期になる。' },
+            { label: '3. 単振り子は質量 m が両辺で約分される', hl: 'pen', math: 'ma = -mg\\frac{x}{l} \\Rightarrow a = -\\frac{g}{l}x \\Rightarrow T = 2π\\sqrt{\\frac{l}{g}}', note: '微小角近似 sin θ ≈ x/l を入れて両辺の m を約分すると ω^{2} = g/l。質量 m によらず長さと重力だけで周期が決まる。' }
+          ]
       },
       pitfalls: [
         { ng: '× 鉛直ばねを月面（g が 1/6）へ持って行くと周期も遅くなると思う', ok: '○ ばねの自然長からの伸び x₀ = mg/k が 1/6 になるだけで、周期 T = 2π√(m/k) は完全に不変。' },

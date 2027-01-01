@@ -1045,3 +1045,84 @@ sub { bottom: -0.22em; }
   font-size: 11.5px;
   line-height: 1.5;
 }
+
+
+/* ===== Formula Anatomy Card (v1.8.5) ===== */
+.formula-card {
+  margin: 12px 0 14px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 123, 24, 0.30);
+  border-left: 3.5px solid var(--amber);
+  background: rgba(184, 123, 24, 0.055);
+}
+.formula-card .lesson-block-title {
+  margin-top: 0;
+  color: var(--amber);
+}
+.formula-main {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink);
+  padding: 8px 10px;
+  margin: 6px 0 9px;
+  border-radius: 6px;
+  background: var(--surface, rgba(128,128,128,0.06));
+  border: 1px solid var(--line);
+  text-align: center;
+  overflow-x: auto;
+}
+.formula-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.formula-part-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.formula-part-sym {
+  flex: 0 0 auto;
+  min-width: 58px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11.5px;
+  color: var(--amber);
+  background: rgba(184, 123, 24, 0.10);
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-align: center;
+}
+.formula-part-desc {
+  color: var(--ink);
+  flex: 1 1 auto;
+}
+.formula-example {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(184, 123, 24, 0.28);
+  font-size: 11.8px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+.formula-ex-lbl {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  border: 1px solid rgba(184, 123, 24, 0.45);
+  border-radius: 4px;
+  padding: 0 5px;
+}
+.formula-ex-body {
+  color: var(--ink);
+}

@@ -163,9 +163,10 @@
         title: '図解証明：電位の重ね合わせと勾配 E = −dV/dx',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="q1"><circle cx="96" cy="70" r="14" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="2"/><text x="96" y="75" text-anchor="middle" font-family="monospace" font-size="13" fill="#D64527" font-weight="700">+</text><circle cx="96" cy="70" r="28" fill="none" stroke="#D64527" stroke-width="1" stroke-dasharray="3 2"/><circle cx="96" cy="70" r="44" fill="none" stroke="#D64527" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="224" cy="70" r="14" fill="rgba(11,122,158,0.22)" stroke="#0B7A9E" stroke-width="2"/><text x="224" y="75" text-anchor="middle" font-family="monospace" font-size="13" fill="#0B7A9E" font-weight="700">−</text><circle cx="224" cy="70" r="28" fill="none" stroke="#0B7A9E" stroke-width="1" stroke-dasharray="3 2"/><text x="96" y="130" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D64527">V &gt; 0（山）</text><text x="224" y="130" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0B7A9E">V &lt; 0（谷）</text></g><g data-hl="e"><line x1="112" y1="70" x2="206" y2="70" stroke="#B87B18" stroke-width="2"/><polygon points="164,70 156,66 156,74" fill="#B87B18"/><path d="M 106 58 Q 160 22 214 58" fill="none" stroke="#B87B18" stroke-width="1.6"/><path d="M 106 82 Q 160 118 214 82" fill="none" stroke="#B87B18" stroke-width="1.6"/><text x="160" y="24" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">電気力線 E = −dV/dx（等電位面と直交）</text></g></svg>',
         steps: [
-          { label: '1. スカラー和で電位 V', hl: 'q1', math: 'V = \\sum k\\frac{q_{i}}{r_{i}}', note: '電位はスカラー量なので正負を含めて単純に足し算できる。' },
-          { label: '2. 電位勾配から電場 E', hl: 'e', math: 'E = -\\frac{dV}{dx}', note: '電位が極値・鞍点になる場所で電場は 0 になる。' }
-        ]
+            { label: '1. 各点電荷の電位 V をスカラー和で重ね合わせる', hl: 'q1', math: 'V = \\sum k\\frac{q_{i}}{r_{i}}', note: '電位 V は向きをもたないスカラー量なので、各電荷がつくる kq/r を正負の符号ごと単純に足し合わせるだけで全空間の電位が決まる。' },
+            { label: '2. 等電位面（V = 一定）の等高線を描く', hl: 'q1', math: 'V(x, y) = C \\quad (等電位面)', note: '正電荷の周囲は高い山、負電荷の周囲は深い谷になり、同じ高さの点を結ぶと地形図のような等電位面が現れる。' },
+            { label: '3. 電位の傾き（負の勾配）から電場 E を導出', hl: 'e', math: 'E = -\\frac{dV}{dx}', note: '電場は電位の「下り坂の急さ」を表すため、等電位面が密なほど電場が強く、必ず等電位面と垂直に高電位から低電位へ向かう。' }
+          ]
       },
       pitfalls: [
         { ng: '× 電位 V = 0 の点では電場 E も必ず 0 になると思い込む', ok: '○ 双極子の中点は V = 0 だが電位の傾きは急なので E ≠ 0。逆に同符号電荷の中点は V ≠ 0 だが傾き 0 で E = 0。' },
@@ -212,9 +213,10 @@
         title: '図解証明：RC 充電曲線と時定数 τ = RC',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="116" x2="292" y2="116" stroke="#808B99" stroke-width="1.2"/><line x1="36" y1="16" x2="36" y2="116" stroke="#808B99" stroke-width="1.2"/><line x1="36" y1="28" x2="286" y2="28" stroke="#5A6370" stroke-width="1.2" stroke-dasharray="4 3"/><text x="24" y="32" font-family="monospace" font-size="10" fill="#5A6370">E</text><text x="284" y="130" font-family="monospace" font-size="10" fill="#5A6370">t</text><g data-hl="vc"><path d="M 36 116 C 64 56 122 32 284 29" fill="none" stroke="#D64527" stroke-width="2.4"/><text x="192" y="22" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">V_C(t) = E(1 − e^(−t/τ))</text></g><g data-hl="tau"><line x1="94" y1="116" x2="94" y2="60" stroke="#0B7A9E" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="36" y1="60" x2="94" y2="60" stroke="#0B7A9E" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="94" cy="60" r="4.5" fill="#0B7A9E"/><text x="94" y="131" text-anchor="middle" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">τ = RC</text><text x="104" y="64" font-family="monospace" font-size="9.5" fill="#0B7A9E" font-weight="700">0.632 E</text></g></svg>',
         steps: [
-          { label: '1. 指数関数的な充電曲線', hl: 'vc', math: 'V_{C}(t) = E(1 - e^{-t/τ})', note: '充電開始直後ほど電流が大きく急激に電圧が上がる。' },
-          { label: '2. t = τ で 63.2% 到達', hl: 'tau', math: 'τ = RC \\Rightarrow V_{C}(τ) ≈ 0.632E', note: '5τ 経つと約 99.3% 充電され事実上定常状態になる。' }
-        ]
+            { label: '1. キルヒホッフ第 2 法則で回路方程式を立てる', hl: 'vc', math: 'E = RI + V_{C} = RC\\frac{dV_{C}}{dt} + V_{C}', note: '電源電圧 E が抵抗の電圧降下 RI とコンデンサー電圧 V_{C} に分配され、I = dQ/dt = C(dV_{C}/dt) を代入すると微分方程式になる。' },
+            { label: '2. 初期条件 V_{C}(0) = 0 で解き充電曲線を得る', hl: 'vc', math: 'V_{C}(t) = E(1 - e^{-t/τ}), \\quad τ = RC', note: '充電が進んで V_{C} が増えるほど残り電圧 (E − V_{C}) が減り電流も弱まるため、電圧は指数関数的に E へ漸近する。' },
+            { label: '3. 時定数 τ = RC で到達度を見積もる', hl: 'tau', math: 'V_{C}(τ) = E(1 - e^{-1}) ≈ 0.632E', note: 't = τ で 63.2%、t = 5τ で 99.3% 充電される。R や C が大きいほど充電完了までの時間スケールが比例して伸びる。' }
+          ]
       },
       pitfalls: [
         { ng: '× スイッチを閉じた直後（t = 0）のコンデンサーを「電流が流れない断線」と誤認する', ok: '○ 電荷 0 の直後は V_C = 0 なので導線と同じ（最大電流 I₀ = E/R）。十分時間が経った t → ∞ で断線になる。' },
@@ -311,9 +313,10 @@
         title: '図解証明：アインシュタインの光電方程式',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="90" x2="294" y2="90" stroke="#808B99" stroke-width="1.2"/><line x1="56" y1="14" x2="56" y2="132" stroke="#808B99" stroke-width="1.2"/><text x="284" y="104" font-family="monospace" font-size="10" fill="#5A6370">ν</text><text x="16" y="24" font-family="monospace" font-size="9.5" fill="#5A6370">K_max</text><g data-hl="w"><line x1="56" y1="126" x2="128" y2="90" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="128" cy="90" r="4.5" fill="#B87B18"/><circle cx="56" cy="126" r="3.5" fill="#B87B18"/><text x="122" y="106" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">限界振動数 ν₀</text><text x="64" y="129" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">−W</text></g><g data-hl="k"><line x1="128" y1="90" x2="268" y2="20" stroke="#D64527" stroke-width="2.4"/><text x="196" y="34" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">傾き = プランク定数 h</text><text x="184" y="64" font-family="monospace" font-size="9.5" fill="#0B7A9E">K_max = hν − W = eV₀</text></g></svg>',
         steps: [
-          { label: '1. 仕事関数 W = hν₀', hl: 'w', math: 'W = hν_{0}', note: 'x 切片 ν₀ が限界振動数、y 切片 −W が仕事関数。' },
-          { label: '2. 傾き h の直線 K_max', hl: 'k', math: 'K_{max} = hν - W = eV_{0}', note: '直線グラフの傾きからプランク定数 h が直接測れる。' }
-        ]
+            { label: '1. 光子 1 個のエネルギー保存則を立てる', hl: 'k', math: 'hν = W + K_{max}', note: '金属中の電子 1 個が光子 1 個のエネルギー hν を丸ごと吸収し、脱出コスト（仕事関数 W）を払った残りが最大運動エネルギーになる。' },
+            { label: '2. K_{max} = 0 となる境界から限界振動数 ν_{0} を導出', hl: 'w', math: '0 = hν_{0} - W \\Rightarrow W = hν_{0}', note: 'グラフの横軸切片 ν_{0} 未満では光子エネルギーが仕事関数に届かず、光をいくら強くしても電子は 1 個も飛び出さない。' },
+            { label: '3. 阻止電圧 V_{0} と結びつけ傾き h を読む', hl: ['w', 'k'], math: 'K_{max} = hν - W = eV_{0}', note: '逆電圧 V_{0} で電子を止める仕事 eV_{0} が K_{max} に一致。K_{max}−ν 直線の傾きは金属の種類によらず常にプランク定数 h になる。' }
+          ]
       },
       pitfalls: [
         { ng: '× 光を強く（I を大きく）すれば飛び出す電子の最大運動エネルギー K_max も増えると考える', ok: '○ 光の強さ I が増やすのは光子数＝光電流だけ。電子 1 個の最大エネルギー K_max は振動数 ν のみで決まる。' },
@@ -361,9 +364,10 @@
         title: '図解証明：孤立島の電荷保存とエネルギー収支',
         svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><g data-hl="iso"><rect x="62" y="20" width="196" height="44" rx="6" fill="rgba(184,123,24,0.12)" stroke="#B87B18" stroke-width="1.6" stroke-dasharray="4 3"/><text x="160" y="36" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">孤立導体（電荷和 Q₁+Q₂ = Q₀）</text><line x1="96" y1="54" x2="224" y2="54" stroke="#1B1F24" stroke-width="1.8"/><line x1="78" y1="54" x2="114" y2="54" stroke="#D64527" stroke-width="3"/><line x1="206" y1="54" x2="242" y2="54" stroke="#0B7A9E" stroke-width="3"/></g><g data-hl="heat"><line x1="78" y1="70" x2="114" y2="70" stroke="#D64527" stroke-width="3"/><line x1="206" y1="70" x2="242" y2="70" stroke="#0B7A9E" stroke-width="3"/><line x1="96" y1="70" x2="96" y2="96" stroke="#1B1F24" stroke-width="1.8"/><line x1="224" y1="70" x2="224" y2="96" stroke="#1B1F24" stroke-width="1.8"/><line x1="96" y1="96" x2="224" y2="96" stroke="#1B1F24" stroke-width="1.8"/><text x="160" y="122" text-anchor="middle" font-family="monospace" font-size="10" fill="#D64527" font-weight="700">U_f = C₁/(C₁+C₂)·U₀  ⇒  発熱 Q_J = U₀ − U_f</text></g></svg>',
         steps: [
-          { label: '1. 孤立島の電荷保存', hl: 'iso', math: 'C_{1}V_{f} + C_{2}V_{f} = C_{1}V_{0} \\Rightarrow V_{f} = \\frac{C_{1}}{C_{1}+C_{2}}V_{0}', note: '上側極板の総電荷が保存することから共通電圧 V_f が一意に決まる。' },
-          { label: '2. 減少分がジュール熱', hl: 'heat', math: 'Q_{J} = U_{0} - U_{f} = \\frac{C_{2}}{C_{1}+C_{2}}U_{0} > 0', note: '抵抗 R の値によらず、C₂ の割合だけ必ず熱が発生する。' }
-        ]
+            { label: '1. 孤立島の電荷保存則から共通電圧 V_{f} を求める', hl: 'iso', math: 'C_{1}V_{0} = (C_{1} + C_{2})V_{f} \\Rightarrow V_{f} = \\frac{C_{1}}{C_{1}+C_{2}}V_{0}', note: 'スイッチ切替後にどこへも逃げ場のない極板グループ（孤立島）の総電荷が保存することから、並列接続後の電圧 V_{f} が一意に決まる。' },
+            { label: '2. 接続前後の静電エネルギー U_{0}, U_{f} を比較する', hl: 'heat', math: 'U_{0} = \\frac{1}{2}C_{1}V_{0}^{2}, \\quad U_{f} = \\frac{1}{2}(C_{1}+C_{2})V_{f}^{2} = \\frac{C_{1}}{C_{1}+C_{2}}U_{0}', note: 'ステップ 1 の V_{f} を代入すると、最終エネルギー U_{f} は元の U_{0} より必ず係数 C_{1}/(C_{1}+C_{2}) 倍だけ小さくなる。' },
+            { label: '3. エネルギー差がジュール熱 Q_{J} として散逸する', hl: ['iso', 'heat'], math: 'Q_{J} = U_{0} - U_{f} = \\frac{C_{2}}{C_{1}+C_{2}}U_{0} > 0', note: '電池の外部仕事がないため、減少した静電エネルギーは抵抗 R の大小にかかわらずすべてジュール熱（と電磁波）に変わる。' }
+          ]
       },
       pitfalls: [
         { ng: '× スイッチ切替前後で静電エネルギー U が保存すると誤認してしまう', ok: '○ 保存するのは「電荷」であって「エネルギー」ではない。必ず Q_J = U_0 − U_f の熱損失が生じる。' },

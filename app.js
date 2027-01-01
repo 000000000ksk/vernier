@@ -365,6 +365,22 @@
       return headRow + fndHtml +
         '<div><div class="lesson-block-title">01 / 基礎チェック（記号と前提）</div><div class="basics-list">' + basicsHtml + '</div></div>' +
         (L.essence ? '<div><div class="lesson-block-title">02 / 概念の本質（なぜ成り立つか）</div><div class="guide-intuition">' + M.render(L.essence) + '</div></div>' : '') +
+        (function () {
+          const fg = (global.VERNIER_FORMULA_GUIDE || {})[mod.id];
+          if (!fg) return '';
+          const partsHtml = (fg.parts || []).map(function (pt) {
+            return '<div class="formula-part-row">' +
+              '<span class="formula-part-sym">' + M.render(pt.sym) + '</span>' +
+              '<span class="formula-part-desc">' + M.render(pt.desc) + '</span>' +
+              '</div>';
+          }).join('');
+          return '<div class="formula-card">' +
+            '<div class="lesson-block-title">主公式の読み方（パーツ解剖＆1行検算）</div>' +
+            '<div class="formula-main">' + M.render(fg.main) + '</div>' +
+            '<div class="formula-parts">' + partsHtml + '</div>' +
+            (fg.example ? '<div class="formula-example"><span class="formula-ex-lbl">1行検算</span><span class="formula-ex-body">' + M.render(fg.example) + '</span></div>' : '') +
+            '</div>';
+        })() +
         (L.proof ? '<div><div class="lesson-block-title">03 / ' + M.render(L.proof.title || '図解証明') + '</div>' + renderProofHtml(L.proof, isModal ? 'modal' : 'inline') + '</div>' : '') +
         '<div><div class="lesson-block-title">04 / よくある落とし穴</div><div class="pitfall-list">' + pitfallsHtml + '</div></div>' +
         '<div><div class="lesson-block-title">05 / 応用の仕方・盤面実験</div><div class="apply-list">' + applyHtml +
