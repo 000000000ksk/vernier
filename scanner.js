@@ -247,11 +247,44 @@
       return shuffleArr(t0).concat(shuffleArr(t1)).concat(t2.map(function (x) { return x.q; })).map(function (q) { return q.qid; });
     }
 
+
+    function computeProgressSummary(stObj) {
+      const st = stObj || loadQuizStats();
+      const all = getAllQuizzes();
+      const hist = st.history || {};
+      const wrongSet = {};
+      (st.wrongIds || []).forEach(function (id) { wrongSet[id] = true; });
+      const byMod = {};
+      let clearedQ = 0, wrongQ = 0, unsolvedQ = 0;
+      all.forEach(function (q) {
+        const mid = (q.payload && q.payload.moduleId) || '_other';
+        if (!byMod[mid]) byMod[mid] = { total: 0, cleared: 0, wrong: 0, unsolved: 0 };
+        byMod[mid].total += 1;
+        const h = hist[q.qid];
+        const isWrong = Boolean(wrongSet[q.qid]);
+        const isCleared = Boolean(h && h.ok > 0) && !isWrong;
+        if (isCleared) {
+          clearedQ += 1;
+          byMod[mid].cleared += 1;
+        } else if (isWrong) {
+          wrongQ += 1;
+          byMod[mid].wrong += 1;
+        } else {
+          unsolvedQ += 1;
+          byMod[mid].unsolved += 1;
+        }
+      });
+      const totalQ = all.length;
+      const pct = totalQ ? Math.round((clearedQ / totalQ) * 100) : 0;
+      return { totalQ: totalQ, clearedQ: clearedQ, wrongQ: wrongQ, unsolvedQ: unsolvedQ, pct: pct, byMod: byMod };
+    }
+
     function getBasePoolFor(filter) {
       const all = getAllQuizzes();
       if (filter === 'current') return getCurrentModPool();
       if (filter === 'review') return getDailyReviewPool();
       if (filter === 'wrong') return all.filter(function (q) { return stats.wrongIds.indexOf(q.qid) !== -1; });
+      if (filter === 'unsolved') return all.filter(function (q) { const h = stats.history && stats.history[q.qid]; return !(h && h.ok > 0) || stats.wrongIds.indexOf(q.qid) !== -1; });
       return filter === 'all' ? all : all.filter(function (q) { return q.subject === filter; });
     }
 
@@ -301,12 +334,63 @@
           btn.textContent = '苦手 (' + stats.wrongIds.length + ')';
         } else if (f === 'review') {
           btn.textContent = '今日の復習 (' + (dueN > 0 ? dueN : 10) + ')';
+        } else if (f === 'unsolved') {
+          const sum = computeProgressSummary(stats);
+          btn.textContent = '未挑戦 (' + (sum.unsolvedQ + sum.wrongQ) + ')';
+        } else if (f === 'overview') {
+          btn.textContent = '単元一覧';
         }
       });
     }
 
     function renderQuiz(forceReset) {
       updateFilterTabs();
+      const shufBtn = $('btnQuizShuffle');
+      if (shufBtn) shufBtn.style.display = (quizFilter === 'overview') ? 'none' : '';
+      if (quizFilter === 'overview') {
+        quizAnswered = false;
+        $('quizFeedback').style.display = 'none';
+        $('quizFeedback').innerHTML = '';
+        const sum = computeProgressSummary(stats);
+        const carts = (global.VERNIER_REGISTRY && global.VERNIER_REGISTRY.buildCartridges) ? global.VERNIER_REGISTRY.buildCartridges() : [];
+        let mCleared = {};
+        try { mCleared = JSON.parse(localStorage.getItem('vernier_missions_v1') || '{}'); } catch (e) {}
+        let mDoneCount = 0;
+        carts.forEach(function (c) { if (mCleared[c.id]) mDoneCount++; });
+        const mRemain = Math.max(0, carts.length - mDoneCount);
+        const curModId = (global.VERNIER_API && global.VERNIER_API.getCurrentModuleId) ? global.VERNIER_API.getCurrentModuleId() : '';
+
+        $('quizMeta').textContent = '完全制覇 ' + sum.pct + '%（' + sum.clearedQ + ' / ' + sum.totalQ + '問クリア）';
+        const remainTotal = sum.unsolvedQ + sum.wrongQ;
+        const barHtml =
+          '<div class="qov-panel">' +
+          '<div class="qov-bar-head"><span>100% まであと <b>' + remainTotal + '問</b></span><span>' + sum.pct + '%</span></div>' +
+          '<div class="qov-bar-track"><div class="qov-bar-fill" style="width:' + sum.pct + '%"></div></div>' +
+          '<div class="qov-chips">' +
+          '<button type="button" class="qov-chip is-unsolved" data-qov-jump="unsolved">未挑戦 ' + sum.unsolvedQ + '問 →</button>' +
+          '<button type="button" class="qov-chip is-wrong" data-qov-jump="wrong">苦手 ' + sum.wrongQ + '問 →</button>' +
+          '<span class="qov-chip is-mission">実技残 ' + mRemain + '/' + carts.length + '単元</span>' +
+          '</div>' +
+          '</div>';
+        $('quizQuestion').innerHTML = barHtml;
+
+        const rowsHtml = carts.map(function (c) {
+          const m = sum.byMod[c.id] || { total: 0, cleared: 0, wrong: 0, unsolved: 0 };
+          const rem = m.total - m.cleared;
+          const mDone = Boolean(mCleared[c.id]);
+          let badgeCls = 'is-new', badgeTxt = '未挑戦 0/' + m.total;
+          if (m.wrong > 0) { badgeCls = 'is-wrong'; badgeTxt = m.cleared + '/' + m.total + '・苦手' + m.wrong; }
+          else if (m.total > 0 && rem === 0) { badgeCls = 'is-done'; badgeTxt = m.total + '/' + m.total + ' 完'; }
+          else if (m.cleared > 0) { badgeCls = 'is-mid'; badgeTxt = m.cleared + '/' + m.total + '・残' + rem; }
+          const mTag = mDone ? '<span class="qov-m is-ok">実技済</span>' : '<span class="qov-m">実技未</span>';
+          return '<button type="button" class="qov-row' + (c.id === curModId ? ' is-cur' : '') + '" data-qov-mod="' + c.id + '">' +
+            '<span class="qov-row-left"><span class="qov-tag">' + c.tag + '</span><span class="qov-name">' + c.title + '</span></span>' +
+            '<span class="qov-row-right">' + mTag + '<span class="qov-badge ' + badgeCls + '">' + badgeTxt + '</span></span>' +
+            '</button>';
+        }).join('');
+        $('quizChoices').innerHTML = '<div class="qov-list">' + rowsHtml + '</div>';
+        return;
+      }
       const pool = getOrderedPool(Boolean(forceReset));
       quizAnswered = false;
       $('quizFeedback').style.display = 'none';
@@ -367,7 +451,26 @@
       });
     });
 
+    $('quizQuestion').addEventListener('click', function (e) {
+      const chip = e.target.closest('[data-qov-jump]');
+      if (!chip) return;
+      quizFilter = chip.getAttribute('data-qov-jump') || 'unsolved';
+      quizSession.lastFilter = quizFilter;
+      saveQuizSession(quizSession);
+      renderQuiz(true);
+    });
+
     $('quizChoices').addEventListener('click', function (e) {
+      const modRow = e.target.closest('[data-qov-mod]');
+      if (modRow) {
+        const mid = modRow.getAttribute('data-qov-mod');
+        if (global.VERNIER_API && mid) global.VERNIER_API.selectModule(mid);
+        quizFilter = 'current';
+        quizSession.lastFilter = 'current';
+        saveQuizSession(quizSession);
+        renderQuiz(true);
+        return;
+      }
       const btn = e.target.closest('.quiz-choice-btn');
       if (!btn || quizAnswered) return;
       const pool = getOrderedPool(false);
@@ -442,6 +545,7 @@
     });
 
     global.VernierStepD.openQuiz = openQuiz;
+    global.VernierStepD.getProgressSummary = function () { return computeProgressSummary(loadQuizStats()); };
   }
 
   global.VernierStepD = {

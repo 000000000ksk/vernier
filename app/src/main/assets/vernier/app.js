@@ -429,6 +429,27 @@
       bindProofHighlight(inlineCard, mod.lesson.proof);
     }
 
+    const LAST_STATE_KEY = 'vernier_last_state_v1';
+    let bootReady = false;
+    function loadLastState() {
+      try {
+        const raw = localStorage.getItem(LAST_STATE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    function saveLastState() {
+      if (!bootReady) return;
+      try {
+        const cur = CARTRIDGES[state.modIdx];
+        localStorage.setItem(LAST_STATE_KEY, JSON.stringify({
+          moduleId: cur ? cur.id : null,
+          mobileTab: state.mobileTab || 'dial',
+          desktopDoc: state.desktopDoc || 'guide',
+          viewMode: (S && S.cam && S.cam.mode) || '2d'
+        }));
+      } catch (e) {}
+    }
+
     function selectModule(idxOrId) {
       let idx = typeof idxOrId === 'number' ? idxOrId : CARTRIDGES.findIndex(function (c) { return c.id === idxOrId; });
       if (idx < 0 || idx >= CARTRIDGES.length) idx = 0;
@@ -449,6 +470,7 @@
       updateVernierUI();
       updateGuideAndLesson();
       scheduleRender();
+      saveLastState();
     }
 
     function openCatalogModal(initialSubj) {
@@ -514,39 +536,47 @@
         return;
       }
 
-      const qStats = (global.VernierStepD && global.VernierStepD.getStats) ? global.VernierStepD.getStats() : { totalCorrect: 0, byMod: {}, wrongIds: [] };
-      const byMod = qStats.byMod || {};
+      const qProg = (global.VernierStepD && global.VernierStepD.getProgressSummary)
+        ? global.VernierStepD.getProgressSummary()
+        : { totalQ: 0, clearedQ: 0, wrongQ: 0, unsolvedQ: 0, pct: 0, byMod: {} };
+      const byModProg = qProg.byMod || {};
       function getModStatus(cid) {
-        const st = byMod[cid];
+        const mp = byModProg[cid] || { total: 0, cleared: 0, wrong: 0, unsolved: 0 };
         const mDone = Boolean(missionCleared[cid]);
-        if (st && (st.ok + st.ng) > 0) {
-          const acc = Math.round((st.ok / (st.ok + st.ng)) * 100);
-          if (acc < 60) return { cls: 'is-weak', label: '弱点 ' + acc + '%', acc: acc, mDone: mDone };
-          if (acc >= 80) return { cls: 'is-master', label: '習得 ' + acc + '%', acc: acc, mDone: mDone };
-          return { cls: 'is-mid', label: '学習中 ' + acc + '%', acc: acc, mDone: mDone };
+        const rem = Math.max(0, mp.total - mp.cleared);
+        if (mp.wrong > 0) {
+          return { cls: 'is-weak', label: mp.cleared + '/' + mp.total + '・苦手' + mp.wrong, mDone: mDone };
         }
-        if (mDone) return { cls: 'is-master', label: '実技済', acc: null, mDone: true };
-        return { cls: 'is-new', label: '', acc: null, mDone: false };
+        if (mp.total > 0 && rem === 0) {
+          return { cls: 'is-master', label: mDone ? '100% 完' : mp.total + '/' + mp.total + '・実技未', mDone: mDone };
+        }
+        if (mp.cleared > 0) {
+          return { cls: 'is-mid', label: mp.cleared + '/' + mp.total + '・残' + rem, mDone: mDone };
+        }
+        if (mDone) return { cls: 'is-mid', label: '実技済・0/' + mp.total, mDone: true };
+        return { cls: 'is-new', label: '', mDone: false };
       }
 
-      let weakCount = 0;
       let clearedMissions = 0;
       const heatCells = CARTRIDGES.map(function (c) {
         const st = getModStatus(c.id);
-        if (st.cls === 'is-weak') weakCount++;
         if (st.mDone) clearedMissions++;
-        return '<button type="button" class="heat-cell ' + st.cls + '" data-mod-id="' + c.id + '" title="' + c.title + (st.label ? ' (' + st.label + ')' : '') + '"></button>';
+        return '<button type="button" class="heat-cell ' + st.cls + '" data-mod-id="' + c.id + '" title="' + c.title + (st.label ? ' (' + st.label + ')' : ' (未挑戦)') + '"></button>';
       }).join('');
+      const mRemain = Math.max(0, CARTRIDGES.length - clearedMissions);
+      const qRemain = qProg.unsolvedQ + qProg.wrongQ;
 
       const masteryBanner = (!q && state.catalogSubj === 'all')
         ? '<div class="mastery-panel">' +
-          '<div class="mastery-head">' +
-          '<span>実技 <b>' + clearedMissions + '/' + CARTRIDGES.length + '</b></span>' +
-          '<span>クイズ正解 <b>' + (qStats.totalCorrect || 0) + '</b></span>' +
-          '<span>要復習 <b>' + weakCount + '</b></span>' +
+          '<div class="qov-bar-head"><span>クイズ完全制覇 <b>' + qProg.pct + '%</b>（' + qProg.clearedQ + '/' + qProg.totalQ + '問）</span><span>残 ' + qRemain + '問</span></div>' +
+          '<div class="qov-bar-track"><div class="qov-bar-fill" style="width:' + qProg.pct + '%"></div></div>' +
+          '<div class="qov-chips">' +
+          '<button type="button" class="qov-chip is-unsolved" data-cat-quiz-jump="unsolved">未挑戦 ' + qProg.unsolvedQ + '問 →</button>' +
+          '<button type="button" class="qov-chip is-wrong" data-cat-quiz-jump="wrong">苦手 ' + qProg.wrongQ + '問 →</button>' +
+          '<button type="button" class="qov-chip is-mission" data-cat-quiz-jump="overview">実技残 ' + mRemain + '単元・一覧 →</button>' +
           '</div>' +
-          '<div class="heat-grid" aria-label="全' + CARTRIDGES.length + '単元 習熟ヒートマップ">' + heatCells + '</div>' +
-          '<div class="heat-legend"><span class="hl-dot is-weak"></span>弱点 <span class="hl-dot is-mid"></span>学習中 <span class="hl-dot is-master"></span>習得/実技済 <span class="hl-dot is-new"></span>未挑戦</div>' +
+          '<div class="heat-grid" aria-label="全' + CARTRIDGES.length + '単元 習熟ヒートマップ（タップで移動）">' + heatCells + '</div>' +
+          '<div class="heat-legend"><span class="hl-dot is-weak"></span>苦手あり <span class="hl-dot is-mid"></span>途中 <span class="hl-dot is-master"></span>全問クリア <span class="hl-dot is-new"></span>未挑戦（マスをタップで移動）</div>' +
           '</div>'
         : '';
 
@@ -628,6 +658,7 @@
       $('secDial').classList.toggle('is-hidden-mobile', tab !== 'dial');
       $('secGuide').classList.toggle('is-hidden-mobile', tab !== 'guide');
       $('secLesson').classList.toggle('is-hidden-mobile', tab !== 'lesson');
+      saveLastState();
     }
 
     function setDesktopDoc(doc) {
@@ -639,6 +670,7 @@
       $('secGuide').classList.toggle('is-hidden-desktop', doc !== 'guide');
       $('secLesson').classList.toggle('is-shown-desktop', doc === 'lesson');
       $('secLesson').classList.toggle('is-hidden-desktop', doc !== 'lesson');
+      saveLastState();
     }
 
     function setViewMode(mode) {
@@ -651,6 +683,7 @@
         S.animateCamera({ yaw: 0, pitch: 0, panX: 0, panY: 0, zoom: 1 });
       }
       scheduleRender();
+      saveLastState();
     }
 
     function resizeCanvas() {
@@ -925,7 +958,17 @@
     });
 
     $('catalogBody').addEventListener('click', function (e) {
-      const btn = e.target.closest('.cat-item-btn');
+      const qJump = e.target.closest('[data-cat-quiz-jump]');
+      if (qJump) {
+        const flt = qJump.getAttribute('data-cat-quiz-jump') || 'overview';
+        closeCatalogModal();
+        if (global.VernierStepD && global.VernierStepD.openQuiz) {
+          global.VernierStepD.openQuiz({ filter: flt });
+        }
+        playTick(true);
+        return;
+      }
+      const btn = e.target.closest('.cat-item-btn, .heat-cell');
       if (!btn) return;
       selectModule(btn.getAttribute('data-mod-id'));
       closeCatalogModal();
@@ -1126,8 +1169,22 @@
         }
       });
     }
-    selectModule(0);
     if (global.VernierStepD) global.VernierStepD.init();
+    const savedView = loadLastState();
+    const initMod = (savedView && savedView.moduleId && CARTRIDGES.some(function (c) { return c.id === savedView.moduleId; }))
+      ? savedView.moduleId : 0;
+    selectModule(initMod);
+    if (savedView && (savedView.mobileTab === 'dial' || savedView.mobileTab === 'guide' || savedView.mobileTab === 'lesson')) {
+      setMobileTab(savedView.mobileTab);
+    }
+    if (savedView && (savedView.desktopDoc === 'guide' || savedView.desktopDoc === 'lesson')) {
+      setDesktopDoc(savedView.desktopDoc);
+    }
+    if (savedView && (savedView.viewMode === '2d' || savedView.viewMode === '3d')) {
+      setViewMode(savedView.viewMode);
+    }
+    bootReady = true;
+    saveLastState();
     resizeCanvas();
     global.addEventListener('resize', resizeCanvas);
   }

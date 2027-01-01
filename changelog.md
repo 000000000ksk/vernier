@@ -1,5 +1,13 @@
 # VERNIER Changelog
 
+## v1.8.6 (2027-01-01)
+- **変更ファイル**: `index.html`, `scanner.js`, `app.js`, `vernier.css`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`
+- **変更内容**:
+  - **ヒートマップ＆クイズ単元一覧からのワンタップジャンプ (`app.js`, `scanner.js`, `index.html`)**: カタログ内ヒートマップのマス（`.heat-cell`）タップで即座に対象単元へ移動できるよう修正。さらにクイズモーダル内に「未挑戦」「単元一覧」タブを新設し、単元行タップでその単元の未回答・苦手問題から直接開始できる動線を実装。
+  - **100% までの不足分をユニーク制覇ベースで明示 (`scanner.js`, `app.js`, `vernier.css`)**: クイズ完全制覇プログレスバー（`Y/198問`）とタップ可能な不足チップ（`未挑戦 A問` / `苦手 B問` / `実技残 C単元`）をクイズ一覧・カタログ双方へ搭載し、各単元も `2/3・残1`・`苦手1`・`実技未` で不足要素を可視化。
+  - **起動時の前回画面自動復元 (`app.js`)**: 単元・タブ（副尺/定石/基礎〜応用）・2D/3D 表示状態を `localStorage`（`vernier_last_state_v1`）へ自動保存し、次回起動時に 2 次関数へリセットせず前回の続きから開くよう修正。
+- **Android / PWA 同期**: `sw.js` (`vernier-v1860`) / `versionCode = 28` / `versionName = "1.8.6"` / `cacheEpoch = 28`
+
 ## v1.8.5 (2027-01-01)
 - **変更ファイル**: `formula-guide.js` (新規), `index.html`, `app.js`, `vernier.css`, `math-ui.js`, `doc-math-ia.js`, `doc-math-iib.js`, `doc-phys-mech.js`, `doc-phys-wave-thermo.js`, `doc-phys-em-atom.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`
 - **変更内容**:
