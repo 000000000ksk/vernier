@@ -134,108 +134,70 @@
     let quizIdx = 0;
     let quizAnswered = false;
     let stats = loadQuizStats();
-
-    function openScan() {
-      try {
-        const k = localStorage.getItem('vernier-gemini-key') || '';
-        if ($('scanApiKey')) $('scanApiKey').value = k;
-      } catch (e) {}
-      if ($('scanExprInput') && global.VernierExpr) {
-        $('scanExprInput').value = global.VernierExpr.getCustomExpr();
-      }
-      scanModal.classList.add('is-open');
-    }
-    function closeScan() { scanModal.classList.remove('is-open'); }
-
-    if ($('btnOpenScan')) $('btnOpenScan').addEventListener('click', openScan);
-    if ($('btnCloseScan')) $('btnCloseScan').addEventListener('click', closeScan);
-    scanModal.addEventListener('click', function (e) { if (e.target === scanModal) closeScan(); });
-
-    document.querySelectorAll('.expr-preset-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const expr = btn.getAttribute('data-expr');
-        if ($('scanExprInput')) $('scanExprInput').value = expr;
-      });
-    });
-
-    if ($('btnApplyExpr')) {
-      $('btnApplyExpr').addEventListener('click', function () {
-        const raw = $('scanExprInput') ? $('scanExprInput').value : '';
-        const routed = routeOfflineFormula(raw);
-        if (!routed) {
-          if ($('scanStatus')) $('scanStatus').textContent = '数式を入力してください（例：a*sin(b*x)+c）';
-          return;
-        }
-        if (global.VERNIER_API) global.VERNIER_API.loadPayload(routed);
-        if ($('scanStatus')) $('scanStatus').textContent = routed.msg;
-        closeScan();
-      });
-    }
-
-    if ($('scanFileInput')) {
-      $('scanFileInput').addEventListener('change', function (e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        fileToResizedBase64(file).then(function (out) {
-          currentImgBase64 = out.base64;
-          const prev = $('scanImgPreview');
-          if (prev) { prev.src = out.dataUrl; prev.style.display = 'block'; }
-          if ($('scanStatus')) $('scanStatus').textContent = '画像を読み込みました。「AIで数式解析」を押してください。';
-        }).catch(function (err) {
-          if ($('scanStatus')) $('scanStatus').textContent = err.message;
-        });
-      });
-    }
-
-    if ($('btnSaveApiKey')) {
-      $('btnSaveApiKey').addEventListener('click', function () {
-        const k = $('scanApiKey') ? $('scanApiKey').value.trim() : '';
-        try { localStorage.setItem('vernier-gemini-key', k); } catch (e) {}
-        if ($('scanStatus')) $('scanStatus').textContent = k ? 'APIキーを端末内へ保存しました。' : 'APIキーを削除しました。';
-      });
-    }
-
-    if ($('btnRunOcr')) {
-      $('btnRunOcr').addEventListener('click', function () {
-        const key = $('scanApiKey') ? $('scanApiKey').value.trim() : '';
-        if (!currentImgBase64) {
-          if ($('scanStatus')) $('scanStatus').textContent = '先にカメラ撮影または写真を選択してください。';
-          return;
-        }
-        if (!key) {
-          if ($('scanStatus')) $('scanStatus').textContent = '写真OCRには Gemini API キー（端末内保存）が必要です。上の式入力欄はキー不要で使えます。';
-          return;
-        }
-        if ($('scanStatus')) $('scanStatus').textContent = '数式を解析中...';
-        scanImageWithGemini(currentImgBase64, key).then(function (res) {
-          if (res.expr && global.VernierExpr) global.VernierExpr.setCustomExpr(res.expr);
-          if (global.VERNIER_API) global.VERNIER_API.loadPayload({ moduleId: res.moduleId || 'custom_plot', params: res.params || {} });
-          if ($('scanStatus')) $('scanStatus').textContent = res.summary || '盤面へ反映しました。';
-          closeScan();
-        }).catch(function (err) {
-          if ($('scanStatus')) $('scanStatus').textContent = '解析に失敗しました：' + err.message;
-        });
-      });
-    }
-
-    // --- Distributed Reverse Quiz Controller ---
-    let shuffledOrder = null;
     const SRS_DAYS = [0, 1, 3, 7];
+    const SESSION_KEY = 'vernier-quiz-session-v1';
+
+    function loadQuizSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              lastFilter: typeof parsed.lastFilter === 'string' ? parsed.lastFilter : 'all',
+              queues: (parsed.queues && typeof parsed.queues === 'object') ? parsed.queues : {}
+            };
+          }
+        }
+      } catch (e) {}
+      return { lastFilter: 'all', queues: {} };
+    }
+
+    function saveQuizSession(sess) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      } catch (e) {}
+    }
+
+    let quizSession = loadQuizSession();
+    if (quizSession.lastFilter && quizSession.lastFilter !== 'wrong') {
+      quizFilter = quizSession.lastFilter;
+    }
+
+    function getCurrentModId() {
+      if (global.VERNIER_API && typeof global.VERNIER_API.getCurrentModuleId === 'function') {
+        return global.VERNIER_API.getCurrentModuleId();
+      }
+      return '';
+    }
+
+    function getSessionKeyFor(filter) {
+      if (filter === 'current') return 'current:' + getCurrentModId();
+      return filter;
+    }
 
     function getDueCount() {
-      const now = Date.now();
       const all = getAllQuizzes();
-      let due = 0;
+      const now = Date.now();
+      let cnt = 0;
       all.forEach(function (q) {
         const h = stats.history && stats.history[q.qid];
-        if (stats.wrongIds.indexOf(q.qid) !== -1 || (h && h.dueAt <= now)) due++;
+        if (stats.wrongIds.indexOf(q.qid) !== -1 || (h && h.dueAt <= now)) cnt++;
       });
-      return due;
+      return cnt;
+    }
+
+    function getCurrentModPool() {
+      const cid = getCurrentModId();
+      if (!cid) return [];
+      return getAllQuizzes().filter(function (q) {
+        return (q.payload && q.payload.moduleId === cid) || q.moduleId === cid;
+      });
     }
 
     function getDailyReviewPool() {
-      const now = Date.now();
       const all = getAllQuizzes();
+      const now = Date.now();
       const scored = all.map(function (q, idx) {
         const h = (stats.history && stats.history[q.qid]) || null;
         const isWrong = stats.wrongIds.indexOf(q.qid) !== -1;
@@ -262,29 +224,80 @@
       return scored.slice(0, 10).map(function (x) { return x.q; });
     }
 
-    function getFilteredPool() {
-      const all = getAllQuizzes();
-      if (quizFilter === 'review') {
-        return getDailyReviewPool();
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
       }
-      if (quizFilter === 'wrong') {
-        return all.filter(function (q) { return stats.wrongIds.indexOf(q.qid) !== -1; });
-      }
-      const base = quizFilter === 'all' ? all : all.filter(function (q) { return q.subject === quizFilter; });
-      if (!shuffledOrder) return base;
-      const rank = {};
-      shuffledOrder.forEach(function (id, idx) { rank[id] = idx; });
-      return base.slice().sort(function (a, b) {
-        return (rank[a.qid] !== undefined ? rank[a.qid] : 9999) - (rank[b.qid] !== undefined ? rank[b.qid] : 9999);
+      return a;
+    }
+
+    function buildSmartOrder(pool) {
+      // Priority: 0 = unanswered, 1 = wrong / box 0, 2 = answered (oldest dueAt first)
+      const t0 = [], t1 = [], t2 = [];
+      pool.forEach(function (q) {
+        const h = stats.history && stats.history[q.qid];
+        const isWrong = stats.wrongIds.indexOf(q.qid) !== -1;
+        if (!h && !isWrong) t0.push(q);
+        else if (isWrong || (h && h.box === 0)) t1.push(q);
+        else t2.push({ q: q, due: (h && h.dueAt) || 0 });
       });
+      t2.sort(function (a, b) { return a.due - b.due; });
+      return shuffleArr(t0).concat(shuffleArr(t1)).concat(t2.map(function (x) { return x.q; })).map(function (q) { return q.qid; });
+    }
+
+    function getBasePoolFor(filter) {
+      const all = getAllQuizzes();
+      if (filter === 'current') return getCurrentModPool();
+      if (filter === 'review') return getDailyReviewPool();
+      if (filter === 'wrong') return all.filter(function (q) { return stats.wrongIds.indexOf(q.qid) !== -1; });
+      return filter === 'all' ? all : all.filter(function (q) { return q.subject === filter; });
+    }
+
+    function getOrderedPool(forceReset) {
+      const base = getBasePoolFor(quizFilter);
+      if (!base.length) return [];
+      const sk = getSessionKeyFor(quizFilter);
+      const byId = {};
+      base.forEach(function (q) { byId[q.qid] = q; });
+
+      let entry = quizSession.queues[sk];
+      if (forceReset || !entry || !Array.isArray(entry.ids) || !entry.ids.length) {
+        const ids = (quizFilter === 'review') ? base.map(function (q) { return q.qid; }) : buildSmartOrder(base);
+        entry = { ids: ids, idx: 0 };
+        quizSession.queues[sk] = entry;
+        saveQuizSession(quizSession);
+      } else {
+        // Sync any newly added questions or removed ones
+        const valid = entry.ids.filter(function (id) { return Boolean(byId[id]); });
+        const seen = {};
+        valid.forEach(function (id) { seen[id] = true; });
+        base.forEach(function (q) { if (!seen[q.qid]) valid.push(q.qid); });
+        entry.ids = valid;
+        if (entry.idx >= valid.length || entry.idx < 0) entry.idx = 0;
+      }
+      quizIdx = entry.idx;
+      return entry.ids.map(function (id) { return byId[id]; }).filter(Boolean);
+    }
+
+    function persistCursor(newIdx) {
+      const sk = getSessionKeyFor(quizFilter);
+      if (!quizSession.queues[sk]) quizSession.queues[sk] = { ids: [], idx: 0 };
+      quizSession.queues[sk].idx = newIdx;
+      quizSession.lastFilter = quizFilter;
+      saveQuizSession(quizSession);
     }
 
     function updateFilterTabs() {
       const dueN = getDueCount();
+      const curN = getCurrentModPool().length;
       document.querySelectorAll('.quiz-filter-btn').forEach(function (btn) {
         const f = btn.getAttribute('data-qfilter');
         btn.classList.toggle('is-active', f === quizFilter);
-        if (f === 'wrong') {
+        if (f === 'current') {
+          btn.textContent = 'この単元 (' + curN + ')';
+        } else if (f === 'wrong') {
           btn.textContent = '苦手 (' + stats.wrongIds.length + ')';
         } else if (f === 'review') {
           btn.textContent = '今日の復習 (' + (dueN > 0 ? dueN : 10) + ')';
@@ -292,9 +305,9 @@
       });
     }
 
-    function renderQuiz() {
+    function renderQuiz(forceReset) {
       updateFilterTabs();
-      const pool = getFilteredPool();
+      const pool = getOrderedPool(Boolean(forceReset));
       quizAnswered = false;
       $('quizFeedback').style.display = 'none';
       $('quizFeedback').innerHTML = '';
@@ -308,8 +321,9 @@
 
       if (quizIdx >= pool.length) quizIdx = 0;
       const q = pool[quizIdx];
+      const resumed = quizIdx > 0 ? '・続き' : '';
       $('quizMeta').textContent =
-        'Q' + (quizIdx + 1) + ' / ' + pool.length +
+        'Q' + (quizIdx + 1) + ' / ' + pool.length + resumed +
         '　[' + q.cat + ']　連続 ' + stats.streak + '（累計 ' + stats.totalCorrect + '）';
       $('quizQuestion').innerHTML = M.render(q.q);
       $('quizChoices').innerHTML = q.choices.map(function (c, i) {
@@ -317,24 +331,23 @@
       }).join('');
     }
 
-    function openQuiz() {
+    function openQuiz(opts) {
       stats = loadQuizStats();
-      renderQuiz();
+      quizSession = loadQuizSession();
+      if (opts && opts.filter) {
+        quizFilter = opts.filter;
+      } else if (quizSession.lastFilter) {
+        quizFilter = quizSession.lastFilter;
+      }
+      renderQuiz(false);
       quizModal.classList.add('is-open');
     }
     function closeQuiz() { quizModal.classList.remove('is-open'); }
 
-    if ($('btnOpenQuiz')) $('btnOpenQuiz').addEventListener('click', openQuiz);
+    if ($('btnOpenQuiz')) $('btnOpenQuiz').addEventListener('click', function () { openQuiz(); });
     if ($('btnQuizShuffle')) {
       $('btnQuizShuffle').addEventListener('click', function () {
-        const ids = getAllQuizzes().map(function (q) { return q.qid; });
-        for (let i = ids.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
-        }
-        shuffledOrder = ids;
-        quizIdx = 0;
-        renderQuiz();
+        renderQuiz(true);
       });
     }
     if ($('btnCloseQuiz')) $('btnCloseQuiz').addEventListener('click', closeQuiz);
@@ -343,15 +356,16 @@
     document.querySelectorAll('.quiz-filter-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         quizFilter = btn.getAttribute('data-qfilter') || 'all';
-        quizIdx = 0;
-        renderQuiz();
+        quizSession.lastFilter = quizFilter;
+        saveQuizSession(quizSession);
+        renderQuiz(false);
       });
     });
 
     $('quizChoices').addEventListener('click', function (e) {
       const btn = e.target.closest('.quiz-choice-btn');
       if (!btn || quizAnswered) return;
-      const pool = getFilteredPool();
+      const pool = getOrderedPool(false);
       if (!pool.length) return;
       quizAnswered = true;
       const picked = Number(btn.getAttribute('data-qopt'));
@@ -412,17 +426,23 @@
         closeQuiz();
       });
       $('btnQuizNext').addEventListener('click', function () {
-        const nextPool = getFilteredPool();
-        if (nextPool.length > 0) quizIdx = (quizIdx + 1) % nextPool.length;
-        renderQuiz();
+        const nextPool = getOrderedPool(false);
+        if (nextPool.length > 0) {
+          quizIdx = (quizIdx + 1) % nextPool.length;
+          persistCursor(quizIdx);
+        }
+        renderQuiz(false);
       });
     });
+
+    global.VernierStepD.openQuiz = openQuiz;
   }
 
   global.VernierStepD = {
     init: initStepD,
     routeOfflineFormula: routeOfflineFormula,
     getQuizzes: getAllQuizzes,
-    getStats: loadQuizStats
+    getStats: loadQuizStats,
+    openQuiz: function () {}
   };
 })(window);

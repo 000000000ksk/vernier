@@ -1,5 +1,14 @@
 # VERNIER Changelog
 
+## v1.6.0 (2026-12-31)
+- **Android**: `versionCode = 22` / `versionName = "1.6.0"` / `cacheEpoch = 22`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1600'`)
+- **変更ファイル**: `index.html`, `vernier.css`, `app.js`, `scanner.js`, `missions-templates.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **上下・左右ペイン境界のドラッグ調整 (`#paneSplitter`)**: 盤面と操作パネルの境界を 25%〜75% の範囲で自由にドラッグ移動可能にし、ダブルタップで標準比率へ復帰、`localStorage` (`vernier-split-m` / `vernier-split-d`) へ永続化、リサイズに連動して Canvas を即時再描画。
+  - **単元別クイズ＆続きから再開・未解答優先 (`scanner.js`, `index.html`, `app.js`)**: クイズモーダルに「この単元 (n)」フィルタを新設し、定石タブ・解説タブから 1 タップで開ける「この単元のクイズを解く →」導線を追加。フィルタ/単元ごとの進捗を `vernier-quiz-session-v1` に保存して「・続き」から再開でき、出題順は「未解答 → 誤答/Box0 → 解答済み（古い順）」の優先順で自動整列、「シャッフル / 最初から」ボタンで任意のやり直しに対応。
+  - **1分実践ミニ演習 (`VERNIER_DRILLS`, 全60単元)**: 各単元の「05 / 応用の仕方・盤面実験」直下に、きれいな数値で即暗算・即確認できる実践問題60問を内蔵。インラインの答え・解説トグルと、問題の条件を盤面へそのまま再現する「盤面で再現」ボタンを実装。
+
 ## v1.5.2 (2026-12-31)
 - **Android**: `versionCode = 21` / `versionName = "1.5.2"` / `cacheEpoch = 21`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1502'`)

@@ -852,3 +852,151 @@ body {
     font-size: 10.5px;
   }
 }
+
+/* v1.6.0 Pane Splitter, 1-Min Practical Drill & Module Quiz CTA */
+.pane-splitter {
+  flex: 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--line-strong);
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  transition: background-color 0.12s ease;
+  z-index: 4;
+}
+.pane-splitter:hover,
+.pane-splitter.is-dragging {
+  background: var(--accent-vermilion-soft);
+}
+.splitter-grip {
+  width: 44px;
+  height: 4px;
+  border-radius: 99px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink-muted) 0 10px,
+    transparent 10px 15px
+  );
+  opacity: 0.7;
+}
+.pane-splitter.is-dragging .splitter-grip {
+  background: var(--accent-vermilion);
+  opacity: 1;
+}
+@media (min-width: 900px) {
+  .pane-splitter {
+    flex: 0 0 10px;
+    border-bottom: none;
+    border-right: 1px solid var(--line-strong);
+    cursor: col-resize;
+  }
+  .splitter-grip {
+    width: 4px;
+    height: 44px;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--ink-muted) 0 10px,
+      transparent 10px 15px
+    );
+  }
+}
+
+.drill-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent-amber);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drill-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drill-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--accent-amber);
+  color: #FFFFFF;
+}
+.drill-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.drill-q {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.drill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.drill-toggle-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--accent-cyan);
+  border-radius: 4px;
+  background: var(--accent-cyan-soft);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.drill-toggle-btn:hover {
+  background: var(--accent-cyan);
+  color: #FFFFFF;
+}
+.drill-answer {
+  display: none;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.drill-card.is-revealed .drill-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.drill-ans-val {
+  font-weight: 700;
+  color: var(--accent-vermilion);
+}
+.drill-ans-exp {
+  color: var(--ink-soft);
+}
+
+.mod-quiz-cta {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-vermilion);
+  border-radius: 4px;
+  background: var(--accent-vermilion-soft);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.mod-quiz-cta:hover {
+  background: var(--accent-vermilion);
+  color: #FFFFFF;
+}

@@ -357,14 +357,33 @@
         (L.essence ? '<div><div class="lesson-block-title">02 / 概念の本質（なぜ成り立つか）</div><div class="guide-intuition">' + M.render(L.essence) + '</div></div>' : '') +
         (L.proof ? '<div><div class="lesson-block-title">03 / ' + M.render(L.proof.title || '図解証明') + '</div>' + renderProofHtml(L.proof, isModal ? 'modal' : 'inline') + '</div>' : '') +
         '<div><div class="lesson-block-title">04 / よくある落とし穴</div><div class="pitfall-list">' + pitfallsHtml + '</div></div>' +
-        '<div><div class="lesson-block-title">05 / 応用の仕方・盤面実験</div><div class="apply-list">' + applyHtml + '</div></div>' +
+        '<div><div class="lesson-block-title">05 / 応用の仕方・盤面実験</div><div class="apply-list">' + applyHtml +
+        (function () {
+          const dr = (global.VERNIER_DRILLS || {})[mod.id];
+          if (!dr) return '';
+          return '<div class="drill-card">' +
+            '<div class="drill-head"><span class="drill-badge">1分実戦ドリル</span><span class="drill-sub">きれいな数値で即演習</span></div>' +
+            '<div class="drill-q">' + M.render(dr.q) + '</div>' +
+            '<div class="drill-actions">' +
+            '<button type="button" class="drill-toggle-btn" data-drill-toggle="1">答え・解説を見る</button>' +
+            '<button type="button" class="apply-action drill-apply-btn" data-drill-apply="' + mod.id + '">盤面で再現</button>' +
+            '</div>' +
+            '<div class="drill-answer">' +
+            '<div class="drill-ans-val">答：' + M.render(dr.ans) + '</div>' +
+            '<div class="drill-ans-exp">' + M.render(dr.exp) + '</div>' +
+            '</div>' +
+            '</div>';
+        })() +
+        '</div></div>' +
         (function () {
           const pack = (global.VERNIER_MISSIONS || {})[mod.id];
-          if (!pack || !pack.template || !pack.template.length) return '';
-          const lines = pack.template.map(function (ln) {
-            return '<div class="template-line">' + M.render(ln) + '</div>';
-          }).join('');
-          return '<div><div class="lesson-block-title">06 / 答案の型（入試記述3行テンプレート）</div><div class="template-list">' + lines + '</div></div>';
+          const tplHtml = (pack && pack.template && pack.template.length)
+            ? '<div><div class="lesson-block-title">06 / 答案の型（入試記述3行テンプレート）</div><div class="template-list">' +
+              pack.template.map(function (ln) { return '<div class="template-line">' + M.render(ln) + '</div>'; }).join('') +
+              '</div></div>'
+            : '';
+          const quizBtn = '<button type="button" class="mod-quiz-cta" data-open-mod-quiz="1">この単元のクイズを解く →</button>';
+          return tplHtml + quizBtn;
         })();
     }
 
@@ -935,6 +954,34 @@
         }
         return;
       }
+      const drillToggle = e.target.closest('[data-drill-toggle]');
+      if (drillToggle) {
+        const card = drillToggle.closest('.drill-card');
+        if (card) {
+          const open = card.classList.toggle('is-revealed');
+          drillToggle.textContent = open ? '答えを隠す' : '答え・解説を見る';
+        }
+        return;
+      }
+      const drillApply = e.target.closest('[data-drill-apply]');
+      if (drillApply) {
+        const mid = drillApply.getAttribute('data-drill-apply');
+        const dr = (global.VERNIER_DRILLS || {})[mid];
+        if (dr && dr.params) {
+          applyPreset(dr.params);
+          closeLessonModal();
+          setMobileTab('dial');
+        }
+        return;
+      }
+      const modQuizBtn = e.target.closest('[data-open-mod-quiz]');
+      if (modQuizBtn) {
+        closeLessonModal();
+        if (global.VernierStepD && typeof global.VernierStepD.openQuiz === 'function') {
+          global.VernierStepD.openQuiz({ filter: 'current' });
+        }
+        return;
+      }
       const expandBtn = e.target.closest('[data-open-lesson-modal]');
       if (expandBtn) {
         openLessonModal();
@@ -951,7 +998,80 @@
     } catch (e) {}
 
     // Public API for future Camera/OCR payload injection
+    // Resizable Pane Splitter (Stage vs Control Pane)
+    (function initPaneSplitter() {
+      const splitter = $('paneSplitter');
+      const stagePane = document.querySelector('.stage-pane');
+      const workspace = document.querySelector('.workspace');
+      if (!splitter || !stagePane || !workspace) return;
+
+      const KEY_M = 'vernier-split-m';
+      const KEY_D = 'vernier-split-d';
+      function isDesktop() { return window.innerWidth >= 900; }
+
+      function applySplit(pct) {
+        const clamped = Math.max(25, Math.min(75, pct));
+        stagePane.style.flexBasis = clamped.toFixed(1) + '%';
+        resizeCanvas();
+        return clamped;
+      }
+
+      function restoreSplit() {
+        try {
+          const saved = parseFloat(localStorage.getItem(isDesktop() ? KEY_D : KEY_M));
+          if (Number.isFinite(saved) && saved >= 25 && saved <= 75) {
+            stagePane.style.flexBasis = saved.toFixed(1) + '%';
+          } else {
+            stagePane.style.flexBasis = '';
+          }
+        } catch (e) {}
+      }
+      restoreSplit();
+
+      let dragging = false;
+      let lastTap = 0;
+
+      splitter.addEventListener('pointerdown', function (ev) {
+        const now = Date.now();
+        if (now - lastTap < 320) {
+          // Double-tap resets to default proportion
+          stagePane.style.flexBasis = '';
+          try { localStorage.removeItem(isDesktop() ? KEY_D : KEY_M); } catch (e) {}
+          resizeCanvas();
+          lastTap = 0;
+          return;
+        }
+        lastTap = now;
+        dragging = true;
+        splitter.classList.add('is-dragging');
+        if (splitter.setPointerCapture) splitter.setPointerCapture(ev.pointerId);
+        ev.preventDefault();
+      });
+
+      splitter.addEventListener('pointermove', function (ev) {
+        if (!dragging) return;
+        const rect = workspace.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const pct = isDesktop()
+          ? ((ev.clientX - rect.left) / rect.width) * 100
+          : ((ev.clientY - rect.top) / rect.height) * 100;
+        const applied = applySplit(pct);
+        try { localStorage.setItem(isDesktop() ? KEY_D : KEY_M, applied.toFixed(1)); } catch (e) {}
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        splitter.classList.remove('is-dragging');
+        resizeCanvas();
+      }
+      splitter.addEventListener('pointerup', endDrag);
+      splitter.addEventListener('pointercancel', endDrag);
+      window.addEventListener('resize', restoreSplit);
+    })();
+
     global.VERNIER_API = {
+      getCurrentModuleId: function () { return currentMod().id; },
       selectModule: selectModule,
       setParams: applyPreset,
       openGlossaryTerm: openTermPopover,
