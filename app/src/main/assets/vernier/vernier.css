@@ -158,16 +158,20 @@ body {
 /* Inline Math Typesetting (Fractions, Roots, Vectors, Matrices) */
 .math-expr { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .m-frac, .math-frac {
-  display: inline-flex; flex-direction: column; align-items: center;
-  vertical-align: middle; line-height: 1.05; font-size: 0.88em; margin: 0 2px;
-  font-family: var(--font-mono);
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  vertical-align: -0.38em; line-height: 1.08; font-size: 0.82em; margin: 0 3px;
+  font-family: inherit; font-variant-numeric: tabular-nums; text-align: center;
 }
-.m-frac .num, .math-frac .num { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
-.m-frac .den, .math-frac .den { padding: 1px 3px 0; }
+.m-frac .num, .math-frac .num { display: block; border-bottom: 1px solid currentColor; padding: 0 3px 1px; min-width: 1em; }
+.m-frac .den, .math-frac .den { display: block; padding: 1px 3px 0; min-width: 1em; }
 
-.m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 1px; font-family: var(--font-mono); }
+.m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px; font-family: inherit; font-variant-numeric: tabular-nums; }
 .m-sqrt .rad { font-size: 1.05em; line-height: 1; padding-right: 1px; }
 .m-sqrt .body { border-top: 1px solid currentColor; padding: 0 2px; line-height: 1.15; }
+
+sup, sub { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
+sup { top: -0.45em; }
+sub { bottom: -0.22em; }
 
 .m-vec { position: relative; display: inline-block; font-family: var(--font-mono); font-weight: 700; padding-top: 2px; }
 .m-vec::before { content: "→"; position: absolute; top: -7px; left: 0; right: 0; text-align: center; font-size: 0.65em; line-height: 1; }
@@ -349,7 +353,7 @@ body {
   padding: 12px; display: flex; flex-direction: column; gap: 11px;
 }
 .guide-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-muted); margin-bottom: 3px; }
-.guide-pattern { font-family: var(--font-serif); font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.55; }
+.guide-pattern { font-family: var(--font-sans); font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.6; letter-spacing: -0.01em; }
 .guide-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
 .guide-steps li::marker { font-family: var(--font-mono); color: var(--accent-vermilion); font-weight: 700; }
 .guide-intuition { padding: 8px 10px; background: var(--bg); border-left: 2px solid var(--accent-cyan); font-size: 12.5px; color: var(--ink); line-height: 1.6; }
@@ -362,7 +366,7 @@ body {
 .open-lesson-btn svg { width: 14px; height: 14px; color: var(--accent-cyan); }
 
 .lesson-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-.lesson-title { font-family: var(--font-serif); font-size: 14px; font-weight: 700; color: var(--ink); }
+.lesson-title { font-family: var(--font-sans); font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.4; }
 .lesson-block-title {
   font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
   color: var(--accent-vermilion); margin-bottom: 6px;
@@ -851,4 +855,193 @@ body {
     padding: 0 8px;
     font-size: 10.5px;
   }
+}
+
+/* v1.6.0 Pane Splitter, 1-Min Practical Drill & Module Quiz CTA */
+.pane-splitter {
+  flex: 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--line-strong);
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  transition: background-color 0.12s ease;
+  z-index: 4;
+}
+.pane-splitter:hover,
+.pane-splitter.is-dragging {
+  background: var(--accent-vermilion-soft);
+}
+.splitter-grip {
+  width: 44px;
+  height: 4px;
+  border-radius: 99px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink-muted) 0 10px,
+    transparent 10px 15px
+  );
+  opacity: 0.7;
+}
+.pane-splitter.is-dragging .splitter-grip {
+  background: var(--accent-vermilion);
+  opacity: 1;
+}
+@media (min-width: 900px) {
+  .pane-splitter {
+    flex: 0 0 10px;
+    border-bottom: none;
+    border-right: 1px solid var(--line-strong);
+    cursor: col-resize;
+  }
+  .splitter-grip {
+    width: 4px;
+    height: 44px;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--ink-muted) 0 10px,
+      transparent 10px 15px
+    );
+  }
+}
+
+.drill-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent-amber);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drill-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drill-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--accent-amber);
+  color: #FFFFFF;
+}
+.drill-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.drill-q {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.drill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.drill-toggle-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--accent-cyan);
+  border-radius: 4px;
+  background: var(--accent-cyan-soft);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.drill-toggle-btn:hover {
+  background: var(--accent-cyan);
+  color: #FFFFFF;
+}
+.drill-answer {
+  display: none;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.drill-card.is-revealed .drill-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.drill-ans-val {
+  font-weight: 700;
+  color: var(--accent-vermilion);
+}
+.drill-ans-exp {
+  color: var(--ink-soft);
+}
+
+.mod-quiz-cta {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-vermilion);
+  border-radius: 4px;
+  background: var(--accent-vermilion-soft);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.mod-quiz-cta:hover {
+  background: var(--accent-vermilion);
+  color: #FFFFFF;
+}
+
+/* === v1.7.0: 00 / そもそも何？（超基礎・1行たとえ） === */
+.foundation-card {
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(11, 122, 158, 0.28);
+  border-left: 3.5px solid var(--cyan);
+  background: rgba(11, 122, 158, 0.055);
+}
+.foundation-card .lesson-block-title {
+  margin-top: 0;
+  color: var(--cyan);
+}
+.foundation-oneliner {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 5px 0 7px;
+}
+.foundation-see {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin-bottom: 7px;
+}
+.foundation-see-lbl,
+.foundation-pre-lbl {
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 4px;
+}
+.foundation-prereq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
 }

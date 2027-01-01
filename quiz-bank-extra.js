@@ -20,8 +20,8 @@
       { cat: '高数A', q: '2つの自然数 a, b が「互いに素」であるとは何を意味するか？', choices: ['両方とも素数', 'gcd(a, b) = 1', 'lcm(a, b) = 1', 'a + b が偶数'], ans: 1, exp: '共通の正の約数が 1 のみである状態。このとき ax + by = 1 が必ず整数解をもつ。', payload: { moduleId: 'integer_euclid', params: { a: 18, b: 11, c: 1 } } }
     ],
     normal_dist: [
-      { cat: '高数B', q: '平均 μ、[[標準偏差]] σ の値を確率変数 Z = \\frac{X−μ}{σ} へ変換する操作を何と呼ぶか？', choices: ['微分', '[[標準化]]', '平方完成', '逆変換'], ans: 1, exp: '平均 0・分散 1 の標準正規分布 N(0, 1) へ揃える操作が標準化。', payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, z: 1.5 } } },
-      { cat: '高数B', q: '正規分布で区間 [μ−2σ, μ+2σ] にデータが含まれる割合は約何％か？', choices: ['約 68%', '約 80%', '約 95%', '約 99.7%'], ans: 2, exp: '68-95-99.7 則により ±2σ 区間は全体の約 95.4% を占める。', payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, z: 2 } } }
+      { cat: '高数B', q: '平均 μ、[[標準偏差]] σ の値を確率変数 Z = \\frac{X−μ}{σ} へ変換する操作を何と呼ぶか？', choices: ['微分', '[[標準化]]', '平方完成', '逆変換'], ans: 1, exp: '平均 0・分散 1 の標準正規分布 N(0, 1) へ揃える操作が標準化。', payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, x: 1.5 } } },
+      { cat: '高数B', q: '正規分布で区間 [μ−2σ, μ+2σ] にデータが含まれる割合は約何％か？', choices: ['約 68%', '約 80%', '約 95%', '約 99.7%'], ans: 2, exp: '68-95-99.7 則により ±2σ 区間は全体の約 95.4% を占める。', payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, x: 2 } } }
     ],
     cubic: [
       { cat: '高数II', q: '3次関数の[[導関数]] f′(x) が重解（D = 0）をもつとき、元の3次関数はどうなるか？', choices: ['極大と極小が一致する', '極値をもたず単調増加（または単調減少）', '必ず2つの極値をもつ', '原点対称になる'], ans: 1, exp: '重解の前後で f′(x) の符号が変わらないため極値にはならない（停留点・変曲点）。', payload: { moduleId: 'cubic', params: { a: 1, b: 0, c: 0 } } },
@@ -36,8 +36,8 @@
       { cat: '高数II', q: '半径 r の円と距離 d（d < r）の直線が切り取る弦の長さ L は？', choices: ['\\sqrt{r^{2} - d^{2}}', '2\\sqrt{r^{2} - d^{2}}', '2(r - d)', 'r^{2} - d^{2}'], ans: 1, exp: '三平方の定理で弦の半分が \\sqrt{r^{2} - d^{2}} なので、全長はその2倍。', payload: { moduleId: 'circle_line', params: { r: 2.2, m: 0.5, k: 1.2 } } }
     ],
     exp_log: [
-      { cat: '高数II', q: '底 a が 0 < a < 1 のとき、対数関数 y = \\log_{a} x の増減は？', choices: ['単調増加', '単調減少', '一定', '周期関数'], ans: 1, exp: '底が 1 未満では真数が大きいほど値が小さくなるため、不等式を解く際は向きが逆転する。', payload: { moduleId: 'exp_log', params: { a: 0.5, shift: 0 } } },
-      { cat: '高数II', q: '指数関数 y = a^{x}（a > 0, a ≠ 1）が底の値に関わらず必ず通る定点は？', choices: ['(0, 0)', '(1, 0)', '(0, 1)', '(1, 1)'], ans: 2, exp: 'a^{0} = 1 なので、どんな正の底でも常に y 切片 (0, 1) を通る。', payload: { moduleId: 'exp_log', params: { a: 2, shift: 0 } } }
+      { cat: '高数II', q: '底 a が 0 < a < 1 のとき、対数関数 y = \\log_{a} x の増減は？', choices: ['単調増加', '単調減少', '一定', '周期関数'], ans: 1, exp: '底が 1 未満では真数が大きいほど値が小さくなるため、不等式を解く際は向きが逆転する。', payload: { moduleId: 'exp_log', params: { a: 0.5 } } },
+      { cat: '高数II', q: '指数関数 y = a^{x}（a > 0, a ≠ 1）が底の値に関わらず必ず通る定点は？', choices: ['(0, 0)', '(1, 0)', '(0, 1)', '(1, 1)'], ans: 2, exp: 'a^{0} = 1 なので、どんな正の底でも常に y 切片 (0, 1) を通る。', payload: { moduleId: 'exp_log', params: { a: 2 } } }
     ],
     integral_area: [
       { cat: '高数II', q: '[[1/6公式]] S = \\frac{|a|}{6}(β−α)^{3} で、交点間の幅 (β−α) を2倍にすると面積 S は何倍になるか？', choices: ['2倍', '4倍', '6倍', '8倍'], ans: 3, exp: '幅の3乗に比例するため 2^{3} = 8倍に広がる。', payload: { moduleId: 'integral_area', params: { a: 1, m: 0.5, k: 1.5 } } }
@@ -82,7 +82,7 @@
       { cat: '高物・力学', q: '粗い斜面上で物体が静止しているとき、静止摩擦力 f の大きさは？', choices: ['常に μmg\\cos θ', 'mg\\sin θ（つり合いの値）', 'mg\\cos θ', '0'], ans: 1, exp: '[[最大静止摩擦力]] μmg\\cos θ は「滑り出す直前の限界値」であり、静止中は斜面成分 mg\\sin θ とつり合う。', payload: { moduleId: 'slope_friction', params: { deg: 20, mu: 0.6, m: 2 } } }
     ],
     circular_motion: [
-      { cat: '高物・力学', q: '等速円運動において、速度ベクトルと加速度（[[向心力]]）ベクトルのなす角は？', choices: ['0°（平行）', '45°', '90°（直交）', '180°（逆向き）'], ans: 2, exp: '加速度は常に円の中心向きで、接線方向の速度と常に 90° で直交するため速さが変わらない。', payload: { moduleId: 'circular_motion', params: { r: 2, w: 2, m: 1.5 } } }
+      { cat: '高物・力学', q: '等速円運動において、速度ベクトルと加速度（[[向心力]]）ベクトルのなす角は？', choices: ['0°（平行）', '45°', '90°（直交）', '180°（逆向き）'], ans: 2, exp: '加速度は常に円の中心向きで、接線方向の速度と常に 90° で直交するため速さが変わらない。', payload: { moduleId: 'circular_motion', params: { r: 2, w: 2 } } }
     ],
     damping: [
       { cat: '高物・振動', q: '[[減衰比]] ζ が ζ < 1 のとき、減衰振動はどのような振る舞いをするか？', choices: ['振幅が減りながら振動して収束（不足減衰）', '振動せず最も速く収束', '振動せず遅く収束', '振幅が発散する'], ans: 0, exp: '0 < ζ < 1 が不足減衰、ζ = 1 が[[臨界減衰]]、ζ > 1 が過減衰。', payload: { moduleId: 'damping', params: { zeta: 0.35, w0: 2, x0: 1.5 } } }
@@ -140,7 +140,7 @@
       { cat: '高物・原子', q: '[[光電効果]]が起きているとき（ν > ν₀）、光の強さ I を2倍にすると何が2倍になる？', choices: ['光電子の最大運動エネルギー', '阻止電圧', '単位時間あたりの放出電子数（光電流）', '仕事関数'], ans: 2, exp: '光の強さは光子1個のエネルギーではなく「光子の個数」に対応する。', payload: { moduleId: 'photoelectric_bohr', params: { nu: 8.5, W: 2.3, I: 2.5 } } }
     ],
     matrix: [
-      { cat: '大1線形', q: '2×2 行列 A の[[固有ベクトル]] \vec{v} が満たす定義式は？（λ は[[固有値]]）', choices: ['A\vec{v} = λ\vec{v}', 'A\vec{v} = \vec{0}', 'A\vec{v} = \frac{1}{λ}\vec{v}', 'A + λ\vec{v} = \vec{0}'], ans: 0, exp: '変換 A を掛けても向きが変わらず定数 λ 倍の伸縮だけになる非零ベクトルが固有ベクトル。', payload: { moduleId: 'matrix', params: { a: 2, b: 1, c: 1, d: 2 } } },
+      { cat: '大1線形', q: '2×2 行列 A の[[固有ベクトル]] \\vec{v} が満たす定義式は？（λ は[[固有値]]）', choices: ['A\\vec{v} = λ\\vec{v}', 'A\\vec{v} = \\vec{0}', 'A\\vec{v} = \\frac{1}{λ}\\vec{v}', 'A + λ\\vec{v} = \\vec{0}'], ans: 0, exp: '変換 A を掛けても向きが変わらず定数 λ 倍の伸縮だけになる非零ベクトルが固有ベクトル。', payload: { moduleId: 'matrix', params: { a: 2, b: 1, c: 1, d: 2 } } },
       { cat: '大1線形', q: '2×2 行列 A の[[行列式]] det A = −1 のとき、線形変換は図形に何をするか？', choices: ['面積を保存して向き（裏表）を反転', '面積を 0 に潰す', '面積を2倍にする', '何もしない'], ans: 0, exp: '|det A| = 1 で面積保存、符号が負なので鏡映を含む反転変換。', payload: { moduleId: 'matrix', params: { a: 1, b: 0, c: 0, d: -1 } } }
     ],
     custom_plot: [
@@ -223,7 +223,273 @@
       { cat: '高物・原子', q: '水素原子の基底状態 (n=1, −13.6 eV) の電子を電離 (0 eV) させるのに必要な最小エネルギーは？', choices: ['1.51 eV', '3.40 eV', '10.2 eV', '13.6 eV'], ans: 3, exp: 'E_∞ − E_1 = 0 − (−13.6) = 13.6 eV。', payload: { moduleId: 'bohr_decay', params: { mode: 0, ni: 6, nf: 1 } } }
     ]
 
+    ,tri_five_centers: [
+      { cat: '高数A・図形', q: '三角形の 3 辺すべてから等距離にある点（内接円の中心）はどれか？', choices: ['重心 G', '外心 O', '内心 I', '垂心 H'], ans: 2, exp: '3 辺から等距離（内角二等分線の交点）が内心 I。3 頂点から等距離が外心 O。', payload: { moduleId: 'tri_five_centers', params: { ax: 0.8, ay: 2.8, ex: 0 } } }
+    ],
+    circle_theorems: [
+      { cat: '高数A・図形', q: '円の内部の点 P で 2 本の弦 AB, CD が交わり、PA = 3, PB = 8, PC = 4 のとき PD の長さは？', choices: ['4', '5', '6', '7'], ans: 2, exp: '方べきの定理 PA·PB = PC·PD より 3×8 = 4×PD ⇒ PD = 6。', payload: { moduleId: 'circle_theorems', params: { mode: 2, arc: 45, pos: 0 } } }
+    ],
+    boxplot_stats: [
+      { cat: '高数I・データ', q: '100 人のテスト結果の箱ひげ図で、第1四分位数 Q₁ から第3四分位数 Q₃ の間（箱の中）に含まれる人数はおおよそ何人か？', choices: ['約 25 人', '約 50 人', '約 75 人', '箱の長さによって変わる'], ans: 1, exp: '箱の長さにかかわらず、Q₁〜Q₃ の間には常に中央の約 50%（約 50 人）が含まれる。', payload: { moduleId: 'boxplot_stats', params: { out: 90, spread: 8, skew: 0 } } }
+    ],
+    wave_long_trans: [
+      { cat: '高物・波動', q: '縦波の横波表示 y(x) において、「最も疎（希薄）」になる位置はグラフ上のどの点か？', choices: ['山の頂点 (y = +A)', '谷の底 (y = −A)', '右下がりに x 軸を横切る点', '右上がりに x 軸を横切る点'], ans: 3, exp: '右上がりゼロ点では左側が左向き(−y)、右側が右向き(+y)に離れていくため最も疎になる。', payload: { moduleId: 'wave_long_trans', params: { phase: 0.0, amp: 0.6, k: 1.5 } } }
+    ],
+    pipe_string_res: [
+      { cat: '高物・波動', q: '長さ L の弦・開管・閉管のうち、基本振動の波長が λ₁ = 4L になるのはどれか？', choices: ['弦のみ', '開管のみ', '閉管のみ', '開管と閉管の両方'], ans: 2, exp: '弦と開管は L = λ₁/2（λ₁ = 2L）。閉管だけが L = λ₁/4（λ₁ = 4L）。', payload: { moduleId: 'pipe_string_res', params: { m: 1, L: 1.0, v: 340 } } }
+    ],
+    shm_three_types: [
+      { cat: '高物・力学', q: 'ばね定数 k のばねに質量 m のおもりをつけて単振動させるとき、振幅を 2 倍にすると周期 T は何倍になるか？', choices: ['1/2 倍', '1 倍（変わらない）', '√2 倍', '2 倍'], ans: 1, exp: '単振動の周期 T = 2π√(m/k) は振幅 A に依存しない（単振動の等時性）。', payload: { moduleId: 'shm_three_types', params: { m: 1.0, k: 16, l: 1.0, g: 9.8, t: 0.4 } } }
+    ]
+
   };
+
+  const V180_ADD = {
+    prob_bayes: {
+      cat: '高数A',
+      q: '[[ベイズの定理]]で、検査の感度 P(B|A) を変えずに偽陽性率 P(B|\\bar{A}) を小さくすると、陽性的中率 P(A|B) はどうなるか？',
+      choices: ['高くなる', '低くなる', '変わらない', '必ず 1 になる'],
+      ans: 0,
+      exp: '分母の偽陽性 P(B|\\bar{A})P(\\bar{A}) が減るため、陽性全体の中で真陽性が占める割合 P(A|B) は高くなる。',
+      payload: { moduleId: 'prob_bayes', params: { prior: 0.1, sens: 0.95, fpr: 0.02 } }
+    },
+    integral_area: {
+      cat: '高数II',
+      q: '放物線 y = ax^{2} と直線 y = mx + k の交点の x 座標を α, β とするとき、傾き m を変えても (β − α) が同じなら囲まれる面積 S はどうなるか？',
+      choices: ['傾き m が大きいほど広くなる', '傾き m が大きいほど狭くなる', '変わらない', 'a の符号が反転する'],
+      ans: 2,
+      exp: '[[1/6公式]] S = \\frac{|a|}{6}(β−α)^{3} には傾き m が現れない（せん断変形で面積不変）。',
+      payload: { moduleId: 'integral_area', params: { a: 1, m: 1.0, k: 1.5 } }
+    },
+    sequence_rec: {
+      cat: '高数B',
+      q: '漸化式 a_{n+1} = pa_{n} + q（p ≠ 1）で特性方程式 α = pα + q の解 α を用いると、数列 {a_{n} − α} はどんな数列になるか？',
+      choices: ['公差 p の等差数列', '公比 p の等比数列', '公比 q の等比数列', '常に定数数列'],
+      ans: 1,
+      exp: 'a_{n+1} − α = p(a_{n} − α) と変形できるため、初項 a_{1} − α、公比 p の等比数列になる。',
+      payload: { moduleId: 'sequence_rec', params: { p: 0.6, q: 1, a1: 0.2 } }
+    },
+    linear_prog: {
+      cat: '高数II',
+      q: '[[線形計画法]]で目的関数 k = ax + by の直線群が、実行可能領域の 1 辺と完全に平行になったとき、最大値をとる点はいくつあるか？',
+      choices: ['必ず 1 点のみ', 'その辺上のすべての点（無数）', '最大値は存在しない', '必ず原点'],
+      ans: 1,
+      exp: '直線が領域の辺と重なると、両端点だけでなくその線分上のすべての点で同じ最大値 k をとる。',
+      payload: { moduleId: 'linear_prog', params: { k: 6, m: 1, lim: 6 } }
+    },
+    locus_envelope: {
+      cat: '高数II',
+      q: '直線群 y = 2tx − t^{2}（t は全実数）が通過する領域は、放物線 y = x^{2} に対してどちら側か？',
+      choices: ['上側（y ≥ x^{2}）', '下側（y ≤ x^{2}）', '放物線上のみ（y = x^{2}）', '全平面'],
+      ans: 1,
+      exp: 't^{2} − 2xt + y = 0 が実数解をもつ条件は D/4 = x^{2} − y ≥ 0 ⇔ y ≤ x^{2}（放物線の下側と境界）。',
+      payload: { moduleId: 'locus_envelope', params: { t: 1, a: 0.5, n: 18 } }
+    },
+    cubic_tangents: {
+      cat: '高数II',
+      q: '3次曲線 y = x^{3} − 3x の外側の点 (a, b) から接線を引いたとき、引ける接線の本数として「あり得ない」のはどれか？',
+      choices: ['1 本', '2 本', '3 本', '4 本'],
+      ans: 3,
+      exp: '接点 t の方程式は 3 次方程式になるため、実数解（接線）は最大でも 3 本までしか引けない。',
+      payload: { moduleId: 'cubic_tangents', params: { a: 1.2, b: 0.5, k: 1 } }
+    },
+    complex_rot: {
+      cat: '高数C',
+      q: '複素数平面上で、点 z を原点中心に −90°（時計回りに 90°）回転させる掛け算はどれか？',
+      choices: ['z に i を掛ける', 'z に −i を掛ける', 'z に −1 を掛ける', 'z の共役 \\bar{z} をとる'],
+      ans: 1,
+      exp: '−i = \\cos(−90°) + i\\sin(−90°) なので、−i を掛けると偏角が −90° 回転する。',
+      payload: { moduleId: 'complex_rot', params: { r: 1, deg: -90, n: 4 } }
+    },
+    limit_squeeze: {
+      cat: '高数III',
+      q: '極限 \\lim_{x→0} \\frac{\\sin(3x)}{x} の値はどれか？',
+      choices: ['\\frac{1}{3}', '1', '3', '0'],
+      ans: 2,
+      exp: '\\frac{\\sin(3x)}{3x} × 3 と変形すると、3x → 0 で 1 × 3 = 3 へ収束する。',
+      payload: { moduleId: 'limit_squeeze', params: { x: 0.4, w: 3, mode: 0 } }
+    },
+    param_curve: {
+      cat: '高数III',
+      q: '[[媒介変数]]表示 x = \\cos t, y = \\sin t で t が 0 から π まで動くとき、点 (x, y) が描く図形は？',
+      choices: ['単位円の全周', '単位円の上半円（y ≥ 0）', '単位円の右半円（x ≥ 0）', '放物線の一部'],
+      ans: 1,
+      exp: '0 ≤ t ≤ π で y = \\sin t ≥ 0、x = \\cos t は 1 から −1 へ動くため上半円を描く。',
+      payload: { moduleId: 'param_curve', params: { t: 1.57, r: 1, k: 0 } }
+    },
+    volume_rot: {
+      cat: '高数III',
+      q: '回転体の体積公式 V = π ∫_{a}^{b} {f(x)}^{2} dx の被積分関数 π{f(x)}^{2} は幾何学的に何を表すか？',
+      choices: ['回転軸からの距離', 'x における円盤断面の面積', '曲線の弧長', '側面の円周の長さ'],
+      ans: 1,
+      exp: '半径 f(x) の薄い円盤の断面積 π{f(x)}^{2} を厚さ dx で積み上げたものが[[回転体の体積]]。',
+      payload: { moduleId: 'volume_rot', params: { a: 1.1, b: 3, n: 18 } }
+    },
+    space_vector: {
+      cat: '高数C',
+      q: '空間内の 2 つの平面 ax + by + cz = d_{1} と ax + by + cz = d_{2}（d_{1} ≠ d_{2}）の位置関係は？',
+      choices: ['1 直線で直交する', '平行で交わらない', '1 点のみで交わる', '常に一致する'],
+      ans: 1,
+      exp: '両平面の[[法線ベクトル]] (a, b, c) が一致し定数項が異なるため、互いに平行な 2 平面になる。',
+      payload: { moduleId: 'space_vector', params: { nx: 0.5, ny: 0.4, d: 1.0 } }
+    },
+    riemann_sum: {
+      cat: '高数III',
+      q: '[[区分求積法]] \\lim_{n→∞} \\frac{1}{n}\\sum_{k=1}^{n} f(\\frac{k}{n}) = ∫_{0}^{1} f(x) dx で、\\frac{1}{n} は長方形の何に対応するか？',
+      choices: ['長方形の高さ', '長方形 1 本の横幅 Δx', '長方形の対角線', '積分区間の上端'],
+      ans: 1,
+      exp: '区間 [0, 1] を n 等分した 1 本の短冊の横幅が \\frac{1}{n}（= Δx）、高さが f(\\frac{k}{n})。',
+      payload: { moduleId: 'riemann_sum', params: { n: 20, p: 2, mode: 2 } }
+    },
+    slope_friction: {
+      cat: '高物・力学',
+      q: '静止摩擦係数 μ の粗い斜面上で物体が滑り出す臨界角 θ は、物体の質量 m を 2 倍にするとどうなるか？',
+      choices: ['2 倍になる', '半分になる', '変わらない（tan θ = μ）', '\\sqrt{2} 倍になる'],
+      ans: 2,
+      exp: 'mg\\sin θ = μmg\\cos θ の両辺から質量 m が約分されるため、滑り出す角度は質量に無関係。',
+      payload: { moduleId: 'slope_friction', params: { deg: 31, mu: 0.6, m: 4 } }
+    },
+    circular_motion: {
+      cat: '高物・力学',
+      q: '半径 r の円軌道で等速円運動するとき、角速度 ω を 2 倍にすると[[向心力]]の大きさは何倍になるか？',
+      choices: ['2 倍', '4 倍', '半分', '変わらない'],
+      ans: 1,
+      exp: 'F = mrω^{2} より、向心力は角速度 ω の 2 乗に比例するため 2^{2} = 4 倍になる。',
+      payload: { moduleId: 'circular_motion', params: { r: 1.8, w: 3.0, deg: 45 } }
+    },
+    damping: {
+      cat: '高物・力学',
+      q: '[[減衰比]] ζ が ζ > 1（過減衰）のとき、変位 x(t) は平衡点へどのように戻るか？',
+      choices: ['振動しながら発散する', '振動せずにゆっくり平衡点へ近づく', '一定振幅で単振動し続ける', '臨界減衰より速く収束する'],
+      ans: 1,
+      exp: '抵抗が強すぎる過減衰（ζ > 1）では一度も振動せず、臨界減衰（ζ = 1）より遅く平衡点へ戻る。',
+      payload: { moduleId: 'damping', params: { zeta: 1.6, w0: 2, x0: 1.5 } }
+    },
+    rigid_torque: {
+      cat: '高物・力学',
+      q: '剛体が静止し続けるためのつり合い条件として正しい組み合わせはどれか？',
+      choices: ['力の合力のみが 0', '力のモーメントの和のみが 0', '力の合力が 0 かつ任意の点まわりのモーメントの和が 0', '重心の速さが一定であればよい'],
+      ans: 2,
+      exp: '並進しない条件（合力 = 0）と回転しない条件（モーメントの和 = 0）の両方が必要。',
+      payload: { moduleId: 'rigid_torque', params: { F: 4, h: 2, mu: 0.55 } }
+    },
+    kepler_orbit: {
+      cat: '高物・力学',
+      q: '楕円軌道の離心率 e を 0 に近づけると、惑星の軌道はどんな形に近づくか？',
+      choices: ['放物線', '直線', '真円（等速円運動）', '双曲線'],
+      ans: 2,
+      exp: '離心率 e = 0 のとき焦点が中心と一致し、軌道は真円（公転速度一定の等速円運動）になる。',
+      payload: { moduleId: 'kepler_orbit', params: { e: 0.0, deg: 40, a: 2.2 } }
+    },
+    moving_wedge: {
+      cat: '高物・力学',
+      q: 'なめらかな床の上の動く台へ小物体が登るとき、全過程を通して保存される物理量の組み合わせは？',
+      choices: ['水平方向の運動量と力学的エネルギー', '鉛直方向の運動量のみ', '小物体の運動エネルギーのみ', '台の運動量のみ'],
+      ans: 0,
+      exp: '水平方向に外力がなく摩擦もないため、系全体の水平運動量と力学的エネルギーがともに保存される。',
+      payload: { moduleId: 'moving_wedge', params: { M: 3, v0: 5, prog: 0.5 } }
+    },
+    two_body_spring: {
+      cat: '高物・力学',
+      q: 'なめらかな水平面上で 2 物体をばねで繋いで放したとき、系全体の重心はどのように運動するか？',
+      choices: ['2 物体と同じ周期で単振動する', '初速度のまま等速直線運動（静止なら静止）を続ける', '重い物体の方へ加速する', '軽い物体の方へ加速する'],
+      ans: 1,
+      exp: 'ばねの弾性力は内力のみであり水平方向の外力が 0 のため、重心の速度は変化しない。',
+      payload: { moduleId: 'two_body_spring', params: { m1: 1, m2: 2, t: 1.4 } }
+    },
+    doppler_wave: {
+      cat: '高物・波動',
+      q: '音源が静止した観測者から速さ v_{s} で遠ざかるとき、観測者の手前に届く音波の波長 λ′ は元の波長 λ よりどうなるか？',
+      choices: ['短くなる', '長くなる（\\frac{V+v_{s}}{f_{0}}）', '変わらない', '0 になる'],
+      ans: 1,
+      exp: '音源が後ろへ逃げながら波を出すため、波と波の間隔（波長）が V + v_{s} に引き伸ばされて音が低くなる。',
+      payload: { moduleId: 'doppler_wave', params: { vs: 140, vo: 0, f0: 440 } }
+    },
+    young_slit: {
+      cat: '高物・波動',
+      q: 'ヤングの干渉実験装置全体を屈折率 n の水中に沈めると、スクリーン上の明線間隔 Δx は空気中の何倍になるか？',
+      choices: ['n 倍', '\\frac{1}{n} 倍', '変わらない', 'n^{2} 倍'],
+      ans: 1,
+      exp: '水中では光の波長が \\frac{λ}{n} に縮むため、Δx = \\frac{Lλ}{d} も \\frac{1}{n} 倍に狭くなる。',
+      payload: { moduleId: 'young_slit', params: { lam: 440, d: 0.25, L: 1.2 } }
+    },
+    heat_engine: {
+      cat: '高物・熱',
+      q: '熱機関が 1 サイクル（閉ループ）を一周して元の状態へ戻ったとき、気体の内部エネルギー変化 ΔU はいくらか？',
+      choices: ['正味の仕事 W に等しい', '吸収熱量 Q_{in} に等しい', '0', '常に負'],
+      ans: 2,
+      exp: '内部エネルギーは状態量（温度のみの関数）なので、元の状態へ戻れば ΔU = 0 となり Q_{in} − Q_{out} = W。',
+      payload: { moduleId: 'heat_engine', params: { pr: 2.5, vr: 2.5, cv: 1.5 } }
+    },
+    standing_wave: {
+      cat: '高物・波動',
+      q: '[[定常波]]で「節」の位置にある媒質は、時間が経つとどのように動くか？',
+      choices: ['最大振幅 2A で上下に振動する', '常に変位 0 で動かない', '隣りの腹へ向かって移動する', '元の振幅 A で振動する'],
+      ans: 1,
+      exp: '入射波と反射波が常に逆位相で打ち消し合うため、節ではどの時刻も変位 0 のまま静止する。',
+      payload: { moduleId: 'standing_wave', params: { m: 3, phase: 0.6, open: 0 } }
+    },
+    refraction_prism: {
+      cat: '高物・波動',
+      q: '白色光をガラスプリズムに通したとき、赤色光と紫色光のうち大きく屈折する（屈折率が大きい）のはどちらか？',
+      choices: ['赤色光（長波長）', '紫色光（短波長）', 'どちらも同じ角度で曲がる', 'プリズムの厚さで逆転する'],
+      ans: 1,
+      exp: '光の分散により、波長の短い紫色光ほどガラスに対する屈折率が大きく、より強く曲がる。',
+      payload: { moduleId: 'refraction_prism', params: { th1: 42, n1: 1.6, n2: 1.0 } }
+    },
+    lorentz_mag: {
+      cat: '高物・電磁気',
+      q: '一様磁場 B に垂直に入射した荷電粒子 (m, q) の円軌道半径 r = \\frac{mv}{qB} は、速さ v を 2 倍にするとどうなるか？',
+      choices: ['半分になる', '2 倍になる', '4 倍になる', '変わらない'],
+      ans: 1,
+      exp: 'r = \\frac{mv}{qB} より半径は速さ v に比例して 2 倍になる（一方、周期 T = \\frac{2πm}{qB} は v に無関係）。',
+      payload: { moduleId: 'lorentz_mag', params: { v: 2.6, B: 1.0, vz: 0.4 } }
+    },
+    rlc_ac: {
+      cat: '高物・電磁気',
+      q: 'RLC 直列交流回路の合成インピーダンス Z の正しい式はどれか？',
+      choices: ['R + X_{L} + X_{C}', '\\sqrt{R^{2} + (X_{L} − X_{C})^{2}}', '\\sqrt{R^{2} + X_{L}^{2} + X_{C}^{2}}', 'R + |X_{L} − X_{C}|'],
+      ans: 1,
+      exp: 'X_{L} と X_{C} は互いに 180° 逆位相で打ち消し合い、R とは 90° 直交するため三平方の定理で合成する。',
+      payload: { moduleId: 'rlc_ac', params: { f: 50, R: 15, f0: 50 } }
+    },
+    coulomb_field: {
+      cat: '高物・電磁気',
+      q: '点電荷 q から距離 r だけ離れた点の電場の強さ E と電位 V の距離依存性の組み合わせは？',
+      choices: ['E ∝ \\frac{1}{r}, V ∝ \\frac{1}{r}', 'E ∝ \\frac{1}{r^{2}}, V ∝ \\frac{1}{r}', 'E ∝ \\frac{1}{r}, V ∝ \\frac{1}{r^{2}}', 'E ∝ \\frac{1}{r^{2}}, V ∝ \\frac{1}{r^{2}}'],
+      ans: 1,
+      exp: 'クーロンの法則より電場は逆2乗（E = k\\frac{|q|}{r^{2}}）、それを積分した電位は逆1乗（V = k\\frac{q}{r}）。',
+      payload: { moduleId: 'coulomb_field', params: { q2: -1, d: 2.4, q1: 1 } }
+    },
+    faraday_emi: {
+      cat: '高物・電磁気',
+      q: '導体棒を磁場中で動かすとき、回路に流れる誘導電流の向きを決める「磁束の変化を妨げる向き」の法則を何というか？',
+      choices: ['オームの法則', 'レンツの法則', 'クーロンの法則', 'キルヒホッフの法則'],
+      ans: 1,
+      exp: '貫く磁束が増えれば減らす向き、減れば補う向きに誘導電流が生じるというエネルギー保存の現れがレンツの法則。',
+      payload: { moduleId: 'faraday_emi', params: { B: 1.2, v: 4.0, R: 1.5 } }
+    },
+    photoelectric_bohr: {
+      cat: '高物・原子',
+      q: '[[光電効果]]で飛び出す光電子の最大運動エネルギー K_{max} = hν − W を大きくするために増やすべき量はどれか？',
+      choices: ['光の強さ（明るさ）I', '光の振動数 ν', '照射する時間', '金属板の面積'],
+      ans: 1,
+      exp: '光子 1 個のエネルギーは hν のみで決まるため、K_{max} を上げるには振動数 ν を大きくする（波長を短くする）。',
+      payload: { moduleId: 'photoelectric_bohr', params: { nu: 9.5, W: 2.3, I: 1.5 } }
+    },
+    custom_plot: {
+      cat: '大学・自由',
+      q: '関数 y = a\\sin(bx) + c において、波の振れ幅（振幅）を 2 倍にする操作はどれか？',
+      choices: ['a を 2 倍にする', 'b を 2 倍にする', 'c を 2 倍にする', 'c に +2 を足す'],
+      ans: 0,
+      exp: 'sin の前に掛かる係数 |a| が振幅、b が角周波数（周期の逆数に比例）、c が上下の平行移動を決める。',
+      payload: { moduleId: 'custom_plot', params: { a: 2.4, b: 1.2, c: 0 } }
+    }
+  };
+  Object.keys(V180_ADD).forEach(function (k) {
+    if (!EXTRA[k]) EXTRA[k] = [];
+    EXTRA[k].push(V180_ADD[k]);
+  });
 
   Object.keys(EXTRA).forEach(function (modId) {
     const items = EXTRA[modId].map(function (it, idx) {

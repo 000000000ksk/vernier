@@ -19,9 +19,10 @@
     lesson: {
       basics: [
         { sym: '[[内積]]の符号', text: '鋭角 (θ<90°) で正、直角 (θ=90°) で 0、鈍角 (θ>90°) で負。' },
-        { sym: '[[正射影]]ベクトル', text: '\\vec{h} = \\frac{\\vec{a}·\\vec{b}}{|\\vec{a}|^{2}}\\vec{a}。垂線の足の座標を一発で出せる最強ツール。' }
+        { sym: '[[正射影]]ベクトル', text: '\\vec{h} = \\frac{\\vec{a}·\\vec{b}}{|\\vec{a}|^{2}}\\vec{a}。垂線の足の座標を一発で出せる最強ツール。' },
+          { sym: '成分による内積', text: '\\vec{a}=(a_{1},a_{2}), \\vec{b}=(b_{1},b_{2}) なら \\vec{a}·\\vec{b} = a_{1}b_{1} + a_{2}b_{2}。角度なしで直交判定ができる。' }
       ],
-      essence: '内積は「同じ方向にどれだけ協力し合っているか」の掛け算です。物理の「仕事 W = F·s = |F||s|cos θ」とまったく同じ構造をしています。',
+      essence: '内積は「片方のベクトルへもう片方の影（正射影）を落とし、同じ向きにどれだけ協力し合っているか」を掛け算した量です。物理の仕事 W = F·s = |F||s|cos θ と完全に同じ構造であり、なす角が 90° を超えて逆向きになると負の値になります。',
       proof: {
         title: '図解証明：余弦定理から内積の成分公式を導く',
         svg: '<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg">' +
@@ -31,7 +32,7 @@
           '<text x="155" y="122" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#D64527" font-weight="700">a</text>' +
           '<text x="108" y="60" font-family="monospace" font-size="10.5" fill="#0B7A9E" font-weight="700">b</text>' +
           '</g>' +
-          '<g data-hl="diff">' +
+          '<g data-hl="diff″>' +
           '<line x1="180" y1="30" x2="250" y2="104" stroke="#5A6370" stroke-width="1.8" stroke-dasharray="4 3"/>' +
           '<text x="226" y="62" font-family="monospace" font-size="10" fill="#5A6370" font-weight="700">a − b</text>' +
           '</g>' +
@@ -48,10 +49,12 @@
         ]
       },
       pitfalls: [
-        { ng: '× 内積の結果をベクトル（矢印）だと勘違いする', ok: '○ 内積はただの数値（スカラー）。影のベクトルが欲しいときは正射影ベクトルを使う。' }
+        { ng: '× 内積の結果をベクトル（矢印）だと勘違いする', ok: '○ 内積はただの数値（スカラー）。影のベクトルが欲しいときは正射影ベクトルを使う。' },
+          { ng: '× 2 本のベクトルの始点を揃えずに、矢印の先端同士の角をなす角 θ と読んでしまう', ok: '○ なす角 θ は必ず「始点同士を 1 点に重ねたとき」の角度で測る（ズレると符号が逆転する）。' }
       ],
       apply: [
-        { title: '応用：直交条件 θ = 90° の確認', desc: 'θ = 90° で黄色い影が原点に潰れて内積 0 になる。3D表示では外積ベクトルも同時に立ち上がる。', action: '盤面へ反映 (θ=90°)', params: { ax: 2.5, blen: 2.2, deg: 90 } }
+        { title: '応用：直交条件 θ = 90° の確認', desc: 'θ = 90° で黄色い影が原点に潰れて内積 0 になる。3D表示では外積ベクトルも同時に立ち上がる。', action: '盤面へ反映 (θ=90°)', params: { ax: 2.5, blen: 2.2, deg: 90 } },
+          { title: '応用：鈍角 θ = 135° で内積が負になる確認', desc: 'θ = 135° に広げると影が逆向きに伸び、内積が負（妨げる向き）へ転じる様子が見える。', action: '盤面へ反映 (θ=135°)', params: { ax: 2.5, blen: 2.2, deg: 135 } }
       ]
     }
   });
@@ -74,9 +77,10 @@
     lesson: {
       basics: [
         { sym: '[[極形式]]', text: 'z = r(cos θ + i sin θ)。原点からの距離 r と実軸からの角度 θ で位置を指定する。' },
-        { sym: 'ド・モアブルの定理', text: '(cos θ + i sin θ)^{n} = cos nθ + i sin nθ。三角関数の倍角公式もここから一発で出る。' }
+        { sym: 'ド・モアブルの定理', text: '(cos θ + i sin θ)^{n} = cos nθ + i sin nθ。三角関数の倍角公式もここから一発で出る。' },
+          { sym: '絶対値と偏角', text: 'z = a + bi の原点からの距離が絶対値 r = \\sqrt{a^{2}+b^{2}}、実軸正方向からの回転角が偏角 θ。' }
       ],
-      essence: '複素数の掛け算は「回転と拡大」そのものです。実数の掛け算（数直線上の伸縮）を2次元平面へ拡張したものが複素数平面です。',
+      essence: '複素数の掛け算は「原点まわりの回転と拡大・縮小」そのものです。実数の掛け算（数直線上の伸縮と反転）を 2 次元平面へ拡張したものが複素数平面であり、r = 1 なら純粋な回転、r ≠ 1 なら対数らせんを描きながらべき乗が進みます。',
       proof: {
         title: '図解証明：加法定理から「偏角の足し算」を導く',
         svg: '<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg">' +
@@ -104,10 +108,12 @@
         ]
       },
       pitfalls: [
-        { ng: '× −1 + i のような象限を見ずに tan θ = −1 だけで角度を間違える', ok: '○ 複素数平面上の座標 (実部, 虚部) の象限を必ず確認して偏角 θ を決める。' }
+        { ng: '× −1 + i のような象限を見ずに tan θ = −1 だけで角度を間違える', ok: '○ 複素数平面上の座標 (実部, 虚部) の象限を必ず確認して偏角 θ を決める。' },
+          { ng: '× z^{n} を計算するときに絶対値 r まで n 倍（nr）にしてしまう', ok: '○ 偏角は n 倍（nθ）だが、絶対値は n 乗（r^{n}）。r = 1 以外のらせんでは急激に伸縮する。' }
       ],
       apply: [
-        { title: '応用：1の6乗根（正六角形）', desc: 'r = 1, θ = 60°, n = 6 にすると 6 回目でちょうど実軸の 1 へ戻る。', action: '盤面へ反映 (正六角形)', params: { r: 1, deg: 60, n: 6 } }
+        { title: '応用：1の6乗根（正六角形）', desc: 'r = 1, θ = 60°, n = 6 にすると 6 回目でちょうど実軸の 1 へ戻る。', action: '盤面へ反映 (正六角形)', params: { r: 1, deg: 60, n: 6 } },
+          { title: '応用：r < 1 の縮小らせんで原点へ吸い込まれる軌跡', desc: 'r = 0.88, θ = 45°, n = 10 にすると、回転するたびに原点へ収束する対数らせんが描かれる。', action: '盤面へ反映 (縮小らせん)', params: { r: 0.88, deg: 45, n: 10 } }
       ]
     }
   });
@@ -118,10 +124,10 @@
   R.registerQuiz('vector_dot', [
     {
       cat: '高数C',
-      q: '零でない2つのベクトル \vec{a}, \vec{b} が直交する（θ = 90°）ことと同値な[[内積]]の条件は？',
-      choices: ['\vec{a}·\vec{b} = 1', '\vec{a}·\vec{b} = 0', '\vec{a}·\vec{b} = −1', '|\vec{a}| = |\vec{b}|'],
+      q: '零でない2つのベクトル \\vec{a}, \\vec{b} が直交する（θ = 90°）ことと同値な[[内積]]の条件は？',
+      choices: ['\\vec{a}·\\vec{b} = 1', '\\vec{a}·\\vec{b} = 0', '\\vec{a}·\\vec{b} = −1', '|\\vec{a}| = |\\vec{b}|'],
       ans: 1,
-      exp: 'cos 90° = 0 により[[正射影]]の長さが 0 になるため、直交と \vec{a}·\vec{b} = 0 は同値。',
+      exp: 'cos 90° = 0 により[[正射影]]の長さが 0 になるため、直交と \\vec{a}·\\vec{b} = 0 は同値。',
       payload: { moduleId: 'vector_dot', params: { ax: 2.5, blen: 2.2, deg: 90 } }
     }
   ]);
@@ -260,7 +266,7 @@
       essence: '立体の体積は「切り口の断面積 S(x) × 極小の厚み dx」を区間全体で足し合わせたリーマン和の極限です。x 軸まわりの回転体では各位置 x の断面が必ず半径 y = f(x) の円になるため、S(x) = πy² を積分するだけで任意の回転体の体積が求まります。',
       proof: {
         title: '図解証明：円盤スライス法と体積積分',
-        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="26" y1="74" x2="294" y2="74" stroke="#808B99" stroke-width="1.2" stroke-dasharray="4 3"/><g data-hl="prof"><path d="M 46 74 Q 110 24 236 22" fill="none" stroke="#0B7A9E" stroke-width="2.2"/><path d="M 46 74 Q 110 124 236 126" fill="none" stroke="#0B7A9E" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="154" y1="74" x2="154" y2="30" stroke="#0B7A9E" stroke-width="1.6"/><text x="160" y="54" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">r(x)=y</text></g><g data-hl="disk"><ellipse cx="154" cy="74" rx="14" ry="44" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="1.8"/><ellipse cx="168" cy="74" rx="14" ry="45" fill="rgba(214,69,39,0.10)" stroke="#D64527" stroke-width="1.2" stroke-dasharray="3 2"/><text x="150" y="132" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">dV = πy² dx</text></g><g data-hl="sum"><ellipse cx="236" cy="74" rx="16" ry="52" fill="rgba(184,123,24,0.14)" stroke="#B87B18" stroke-width="1.6"/><text x="260" y="64" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">∫₀ᵇ dV</text><text x="260" y="78" font-family="monospace" font-size="9" fill="#B87B18">全区間和</text></g></svg>',
+        svg: '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><line x1="26" y1="74" x2="294" y2="74" stroke="#808B99" stroke-width="1.2" stroke-dasharray="4 3"/><g data-hl="prof″><path d="M 46 74 Q 110 24 236 22" fill="none" stroke="#0B7A9E" stroke-width="2.2"/><path d="M 46 74 Q 110 124 236 126" fill="none" stroke="#0B7A9E" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="154" y1="74" x2="154" y2="30" stroke="#0B7A9E" stroke-width="1.6"/><text x="160" y="54" font-family="monospace" font-size="10" fill="#0B7A9E" font-weight="700">r(x)=y</text></g><g data-hl="disk"><ellipse cx="154" cy="74" rx="14" ry="44" fill="rgba(214,69,39,0.22)" stroke="#D64527" stroke-width="1.8"/><ellipse cx="168" cy="74" rx="14" ry="45" fill="rgba(214,69,39,0.10)" stroke="#D64527" stroke-width="1.2" stroke-dasharray="3 2"/><text x="150" y="132" font-family="monospace" font-size="9.5" fill="#D64527" font-weight="700">dV = πy² dx</text></g><g data-hl="sum"><ellipse cx="236" cy="74" rx="16" ry="52" fill="rgba(184,123,24,0.14)" stroke="#B87B18" stroke-width="1.6"/><text x="260" y="64" font-family="monospace" font-size="9.5" fill="#B87B18" font-weight="700">∫₀ᵇ dV</text><text x="260" y="78" font-family="monospace" font-size="9" fill="#B87B18">全区間和</text></g></svg>',
         steps: [
           { label: '1. 回転半径 r(x) を読む', hl: 'prof', math: 'r(x) = a\\sqrt{x}', note: 'x における回転半径は曲線高さ y そのもの。' },
           { label: '2. 薄い円盤の体積 dV', hl: 'disk', math: 'dV = π{r(x)}^{2} dx = πa^{2}x dx', note: '厚さ dx の薄い円盤1枚の体積。' },

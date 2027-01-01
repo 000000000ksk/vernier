@@ -1,5 +1,49 @@
 # VERNIER Changelog
 
+## v1.8.0 (2027-01-01)
+- **変更ファイル**: `scanner.js`, `quiz-bank-extra.js`, `index.html`, `doc-math-ia.js`, `doc-math-iib.js`, `doc-math-iiic.js`, `doc-phys-mech.js`, `doc-phys-wave-thermo.js`, `doc-phys-em-atom.js`, `plotter.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`
+- **変更内容**:
+  - 逆引きクイズの選択肢を毎回 Fisher-Yates シャッフルで出題するよう改修 (`scanner.js`)。元インデックスを `data-qopt` に保持し正誤判定・ハイライトを100%整合。
+  - 2問のみだった30単元へ各1問を追加し、全66単元を3問以上・合計198問へ完全化 (`quiz-bank-extra.js`, `index.html`)。あわせて既存クイズの盤面実演パラメータ不整合（`normal_dist`, `exp_log`, `circular_motion`）も修正。
+  - 解説が薄かった初期17単元（`normal_dist`, `trig_circle`, `circle_line`, `exp_log`, `integral_area`, `sequence_rec`, `vector_dot`, `complex_rot`, `projectile`, `slope_friction`, `circular_motion`, `pv_gas`, `doppler_wave`, `young_slit`, `lorentz_mag`, `rlc_ac`, `custom_plot`）を底上げし、全単元で `basics >= 3`・本質解説拡充・`pitfalls >= 2`・`apply >= 2` を達成。
+- **Android / PWA 同期**: `sw.js` (`vernier-v1800`) / `versionCode = 26` / `versionName = "1.8.0"` / `cacheEpoch = 26`
+
+## v1.7.2 (2027-01-01)
+- **Android**: `versionCode = 25` / `versionName = "1.7.2"` / `cacheEpoch = 25`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1702'`)
+- **変更ファイル**: `doc-math-ia.js`, `doc-math-iib.js`, `doc-math-iiic.js`, `doc-phys-mech.js`, `doc-phys-wave-thermo.js`, `doc-phys-em-atom.js`, `quiz-bank-extra.js`, `math-ui.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **単一バックスラッシュ起因の数式崩れ（全54箇所）を一括修正**: JS 文字列リテラル内で単一バックスラッシュ記述になっていた `\frac`・`\vec`・`\sqrt`・`\log` が制御文字や文字欠け（`rac{π}{ω}`, `ec{a}`, `sqrt{LC}` 等）になっていた 7 ファイル 54 箇所をすべて正規の二重バックスラッシュへ修正。
+  - **上付き表記のカバレッジ拡張 (`math-ui.js`)**: `|\vec{OC}|^2` や `PV^γ` のような絶対値記号直後およびギリシャ文字の上付き変換に対応。
+  - **全件ランタイム再監査**: 全66単元・168クイズ・148用語・66超基礎・66ミッション・66ドリルで制御文字・壊れたLaTeX・未変換コマンド・意図しない生ハット記号がすべて 0 件であることを確認。
+
+## v1.7.1 (2027-01-01)
+- **Android**: `versionCode = 24` / `versionName = "1.7.1"` / `cacheEpoch = 24`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1701'`)
+- **変更ファイル**: `vernier.css`, `math-ui.js`, `doc-math-iib.js`, `doc-math-iiic.js`, `sim-math-iiic.js`, `foundations.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **単元タイトル＆定石見出しの書体統一 (`vernier.css`)**: `.lesson-title` と `.guide-pattern` のみ明朝体 (`--font-serif`) になっていた箇所を他のUIと同じゴシック体 (`--font-sans`) へ統一。
+  - **分数・根号の字形とベースライン揃え改善 (`vernier.css`)**: `.m-frac` / `.m-sqrt` のフォントを `inherit` へ変更して分数内外での `φ`・`ω` 等の字形ズレを解消し、`vertical-align: -0.38em` と `sup`/`sub` 行間補正で分数バーと `=`・`−` の高さズレを修正。
+  - **数式表記の自動正規化 (`math-ui.js`, `doc-*.js`, `foundations.js`)**: `e^x`・`log_a`・`Q_1` など単一文字の上付き／下付き、および `f'(x)` / `f"(x)` のプライム記号を自動で整形し、`π/2` と縦組み分数の混在を解消。
+
+## v1.7.0 (2027-01-01)
+- **Android**: `versionCode = 23` / `versionName = "1.7.0"` / `cacheEpoch = 23`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1700'`, `foundations.js` 追加)
+- **変更ファイル**: `foundations.js` (新規), `glossary.js`, `sim-math-ia.js`, `doc-math-ia.js`, `sim-phys-mech.js`, `doc-phys-mech.js`, `sim-phys-wave-thermo.js`, `doc-phys-wave-thermo.js`, `quiz-bank-extra.js`, `missions-templates.js`, `app.js`, `vernier.css`, `index.html`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **超基礎レイヤー「00 / そもそも何？（1行たとえ＆前提ことば）」を全66単元へ実装 (`foundations.js`, `app.js`, `vernier.css`)**: 公式に入る前の直感的な1行たとえ・盤面で見るポイント・タップで開く前提用語リンクを全単元の解説冒頭へ配置。
+  - **基礎用語辞典を 100語 → 148語へ大幅拡充 (`glossary.js`)**: 関数・変数と定数・傾きと切片・値域・因数分解・三角比・単位円・ベクトルとスカラー・極限・微分係数・不定積分と定積分・四分位数・箱ひげ図・五心・オイラー線・接弦定理・方べきの定理・位置/変位/距離・速度と速さ・加速度・運動方程式・垂直抗力・張力・仕事とエネルギー・縦波と横波・密と疎・腹と節・開管と閉管・単振動・復元力・電場と電位・オームの法則など48語を追加（既存重複2語も整理）。
+  - **図解で一発比較できる新6単元を追加（60 → 66単元）**: 数学3単元（三角形の五心とオイラー線・円の定理一発統合［円周角/接弦/方べき］・代表値と箱ひげ図）＋物理3単元（縦波と横波の変換［密・疎］・弦 vs 開管 vs 閉管の気柱共鳴・3種の単振動周期比較［水平/鉛直/単振り子］）。各単元に2D/3D描画・定石・図解証明・落とし穴・盤面ミッション・3行答案の型・1分実戦ドリル・逆引きクイズ3問（計168問）を完全統合。
+
+## v1.6.0 (2026-12-31)
+- **Android**: `versionCode = 22` / `versionName = "1.6.0"` / `cacheEpoch = 22`
+- **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1600'`)
+- **変更ファイル**: `index.html`, `vernier.css`, `app.js`, `scanner.js`, `missions-templates.js`, `sw.js`, `app/build.gradle.kts`, `MainActivity.kt`, `changelog.md`
+- **変更内容**:
+  - **上下・左右ペイン境界のドラッグ調整 (`#paneSplitter`)**: 盤面と操作パネルの境界を 25%〜75% の範囲で自由にドラッグ移動可能にし、ダブルタップで標準比率へ復帰、`localStorage` (`vernier-split-m` / `vernier-split-d`) へ永続化、リサイズに連動して Canvas を即時再描画。
+  - **単元別クイズ＆続きから再開・未解答優先 (`scanner.js`, `index.html`, `app.js`)**: クイズモーダルに「この単元 (n)」フィルタを新設し、定石タブ・解説タブから 1 タップで開ける「この単元のクイズを解く →」導線を追加。フィルタ/単元ごとの進捗を `vernier-quiz-session-v1` に保存して「・続き」から再開でき、出題順は「未解答 → 誤答/Box0 → 解答済み（古い順）」の優先順で自動整列、「シャッフル / 最初から」ボタンで任意のやり直しに対応。
+  - **1分実践ミニ演習 (`VERNIER_DRILLS`, 全60単元)**: 各単元の「05 / 応用の仕方・盤面実験」直下に、きれいな数値で即暗算・即確認できる実践問題60問を内蔵。インラインの答え・解説トグルと、問題の条件を盤面へそのまま再現する「盤面で再現」ボタンを実装。
+
 ## v1.5.2 (2026-12-31)
 - **Android**: `versionCode = 21` / `versionName = "1.5.2"` / `cacheEpoch = 21`
 - **PWA**: `sw.js` (`CACHE_NAME = 'vernier-v1502'`)

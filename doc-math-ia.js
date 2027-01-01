@@ -124,9 +124,10 @@
     lesson: {
       basics: [
         { sym: '[[標準化]] Z', text: 'Z = \\frac{X − μ}{σ}。「平均から標準偏差いくつ分離れているか」を表す共通ものさし。' },
-        { sym: '[[標準偏差]] σ', text: 'σ が小さいほど山は鋭く高くなり、σ が大きいほど平たく横に広がる（全面積は常に 1）。' }
+        { sym: '[[標準偏差]] σ', text: 'σ が小さいほど山は鋭く高くなり、σ が大きいほど平たく横に広がる（全面積は常に 1）。' },
+          { sym: '68-95-99.7 則', text: '平均から ±1σ に約 68.3%、±2σ に約 95.4%、±3σ に約 99.7% のデータが収まる。' }
       ],
-      essence: '正規分布の曲線の下の全面積は常に 1（100%）です。平均 μ を引いて中心を 0 に合わせ、σ で割って横幅を 1 に揃える操作が「標準化」です。',
+      essence: '正規分布の曲線の下の全面積は常に 1（100%）です。平均 μ を引いて中心を 0 に合わせ、σ で割って横幅を 1 に揃える「[[標準化]]」を行うと、どんなテストや測定データもたった 1 枚の標準正規分布表で比較・確率計算できるようになります。',
       proof: {
         title: '図解証明：標準化 Z = (X − μ)/σ の平行移動と伸縮',
         svg: '<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg">' +
@@ -153,10 +154,12 @@
         ]
       },
       pitfalls: [
-        { ng: '× N(μ, σ²) の第2引数を「標準偏差 σ」だと思ってそのまま割ってしまう', ok: '○ N(μ, σ²) の第2引数は「分散 σ²」。標準化で割るのは必ずルートをとった σ。' }
+        { ng: '× N(μ, σ²) の第2引数を「標準偏差 σ」だと思ってそのまま割ってしまう', ok: '○ N(μ, σ²) の第2引数は「分散 σ²」。標準化で割るのは必ずルートをとった σ。' },
+          { ng: '× 標準正規分布表の読み値 P(0 ≤ Z ≤ z) をそのまま「上位確率」と取り違える', ok: '○ 表の値は中央 0 から z までの面積。上位確率（右裾）は必ず 0.5 − p(z) で求める。' }
       ],
       apply: [
-        { title: '応用：偏差値 60 はちょうど +1σ（上位 15.9%）', desc: 'μ=0, σ=1, x=1 にすると累積 84.1%（上位 15.9%）が確認できる。', action: '盤面へ反映 (+1σ)', params: { mu: 0, sig: 1, x: 1 } }
+        { title: '応用：偏差値 60 はちょうど +1σ（上位 15.9%）', desc: 'μ=0, σ=1, x=1 にすると累積 84.1%（上位 15.9%）が確認できる。', action: '盤面へ反映 (+1σ)', params: { mu: 0, sig: 1, x: 1 } },
+          { title: '応用：ばらつき σ が小さいほど山のピークが高くなる', desc: 'σ = 0.6 に縮めると、全面積 1 を保つために中央の高さが急上昇する様子を確認できる。', action: '盤面へ反映 (σ=0.6)', params: { mu: 0, sig: 0.6, x: 0.6 } }
       ]
     }
   });
@@ -170,7 +173,7 @@
       q: '下に凸の2次関数 y = (x−p)^{2} + q が閉区間 [0, 2] で最大値を両端 x=0, 2 で同時にとる軸 p は？',
       choices: ['p = 0', 'p = 1', 'p = 2', 'p = −1'],
       ans: 1,
-      exp: '軸が区間の中央 p = \frac{0+2}{2} = 1 にあるとき、両端からの距離が等しくなり f(0) = f(2) となる。',
+      exp: '軸が区間の中央 p = \\frac{0+2}{2} = 1 にあるとき、両端からの距離が等しくなり f(0) = f(2) となる。',
       payload: { moduleId: 'quadratic', params: { a: 1, p: 1, q: -1 } }
     }
   ]);
@@ -181,7 +184,7 @@
       choices: ['約 50%', '約 68%', '約 95%', '約 99.7%'],
       ans: 1,
       exp: '1σ 区間が約 68.3%、2σ 区間が約 95.4%、3σ 区間が約 99.7%（68-95-99.7 則）。',
-      payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, z: 1 } }
+      payload: { moduleId: 'normal_dist', params: { mu: 0, sig: 1, x: 1 } }
     }
   ]);
 
@@ -437,6 +440,186 @@ R.registerDoc('quad_roots_loc', {
         ans: 1,
         exp: '正の定数倍と平行移動では標準化後の値が不変なので、相関係数 r は一切変化しない。',
         payload: { moduleId: 'data_corr', params: { ox: 5.0, oy: 5.0, noise: 0.7 } }
+      }
+    ]
+  });
+
+  /* 8. 三角形の五心とオイラー線 */
+  R.registerDoc('tri_five_centers', {
+    guide: {
+      pattern: '三角形の[[重心]] G・[[外心]] O・[[内心]] I・[[垂心]] H・[[傍心]] I_A の定義と位置関係（[[オイラー線]] OG:GH=1:2）を一発比較せよ。',
+      triggers: [
+        { label: '鋭角（O・H が内部）', params: { ax: 0.8, ay: 2.8, ex: 1 } },
+        { label: '鈍角（O・H が外部）', params: { ax: 2.8, ay: 1.5, ex: 1 } },
+        { label: '二等辺（I もオイラー線上）', params: { ax: 0.0, ay: 2.8, ex: 0 } }
+      ],
+      steps: [
+        '「3頂点から等距離＝外心 O」「3辺から等距離＝内心 I」「中線を 2:1＝重心 G」「対辺へ垂線＝垂心 H」と定義を一対一で紐づける。',
+        '鋭角・直角・鈍角で O と H の位置が「内部 → 辺上/頂点 → 外部」へ移る一方、G と I は常に内部にある。',
+        'ベクトル問題では外心 O を始点にすると \\vec{OH} = \\vec{OA}+\\vec{OB}+\\vec{OC} = 3\\vec{OG} からオイラー線と OG:GH=1:2 が即座に導ける。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[重心]] G / [[外心]] O', text: 'G は 3 中線の交点（2:1 内分）、O は 3 辺の[[垂直二等分線]]の交点（外接円中心）。' },
+        { sym: '[[内心]] I / [[垂心]] H', text: 'I は 3 内角の二等分線の交点（内接円中心）、H は 3 頂点からの垂線の交点。' },
+        { sym: '[[傍心]] I_A / [[オイラー線]]', text: '傍心は 1 内角と 2 外角の二等分線の交点。O・G・H は常に一直線（オイラー線）に並ぶ。' }
+      ],
+      essence: '外心 O を始点に \\vec{OH} = \\vec{OA}+\\vec{OB}+\\vec{OC} と置くと、内積 (\\vec{OH}-\\vec{OA})\\cdot(\\vec{OC}-\\vec{OB}) = |\\vec{OC}|^2 - |\\vec{OB}|^2 = R^2 - R^2 = 0 となり H が垂心と確定します。同時に \\vec{OG} = \\frac{1}{3}\\vec{OH} なので O・G・H が常に 1:2 の一直線上に並びます。',
+      proof: {
+        title: '図解証明：外心始点ベクトルによるオイラー線 OG:GH = 1:2',
+        svg: '<svg viewBox="0 0 320 130" class="proof-svg"><polygon points="150,18 55,108 255,108" fill="none" stroke="#181A1F" stroke-width="1.6"/><line x1="95" y1="68" x2="235" y2="68" stroke="#D64527" stroke-width="2" stroke-dasharray="5 3" data-hl="euler"/><circle cx="110" cy="68" r="5" fill="#0B7A9E" data-hl="oh"/><circle cx="150" cy="68" r="5" fill="#D64527" data-hl="euler"/><circle cx="230" cy="68" r="5" fill="#2E7D32" data-hl="oh"/><text x="102" y="56" font-size="11" fill="#0B7A9E">O</text><text x="144" y="56" font-size="11" fill="#D64527">G</text><text x="224" y="56" font-size="11" fill="#2E7D32">H</text><text x="124" y="86" font-size="10" fill="#181A1F">1</text><text x="186" y="86" font-size="10" fill="#181A1F">2</text></svg>',
+        steps: [
+          { label: '1. 外心 O を始点に H′ を定義', hl: 'oh', math: '\\vec{OH′} = \\vec{OA} + \\vec{OB} + \\vec{OC}', note: '外接円半径 R より |OA| = |OB| = |OC| = R。' },
+          { label: '2. 内積 0 で垂心一致を示す', hl: 'oh', math: '\\vec{AH′} \\cdot \\vec{BC} = |\\vec{OC}|^2 - |\\vec{OB}|^2 = 0', note: '3辺すべてに垂直なため H′ = 垂心 H。' },
+          { label: '3. オイラー線 1:2 を確定', hl: 'euler', math: '\\vec{OH} = 3\\vec{OG} \\Rightarrow OG : GH = 1 : 2', note: '正三角形では O=G=H=I が1点に重なる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 内心 I もすべての三角形でオイラー線上に乗ると思い込む', ok: '○ 一般の三角形では I はオイラー線上に乗らない（二等辺・正三角形のときだけ一致）。' },
+        { ng: '× 外心 O と内心 I の性質を取り違える', ok: '○ 外心＝3頂点から等距離 R、内心＝3辺から等距離 r。' }
+      ],
+      apply: [
+        { title: '鈍角三角形で O・H が飛び出す瞬間', desc: '頂点 A を右へ寄せると鈍角になり、外心 O と垂心 H が一気に三角形の外へ出る。', action: '鈍角三角形で実験', params: { ax: 2.8, ay: 1.5, ex: 1 } },
+        { title: '正三角形近くで 4 心一致', desc: '頂点 A を中央上 (0, 2.8) へ戻すと O・G・I・H がほぼ 1 点へ重なる。', action: '正三角形付近で実験', params: { ax: 0.0, ay: 2.8, ex: 0 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数A・図形',
+        q: 'すべての三角形で外心 O・重心 G・垂心 H が一直線上に並ぶとき、線分比 OG : GH はいくらか？',
+        choices: ['1 : 1', '1 : 2', '2 : 1', '1 : 3'],
+        ans: 1,
+        exp: '外心 O 始点で OH = 3OG が成り立つため、OG : GH = 1 : 2。',
+        payload: { moduleId: 'tri_five_centers', params: { ax: 1.2, ay: 2.6, ex: 0 } }
+      },
+      {
+        cat: '高数A・図形',
+        q: '鈍角三角形のとき、必ず三角形の「外部」に出る心の組み合わせはどれか？',
+        choices: ['重心 G と内心 I', '外心 O と垂心 H', '重心 G と外心 O', '内心 I と垂心 H'],
+        ans: 1,
+        exp: '重心 G と内心 I は常に内部。外心 O と垂心 H は鈍角三角形で外部へ出る。',
+        payload: { moduleId: 'tri_five_centers', params: { ax: 2.9, ay: 1.4, ex: 0 } }
+      }
+    ]
+  });
+
+  /* 9. 円の定理 一発統合 */
+  R.registerDoc('circle_theorems', {
+    guide: {
+      pattern: '円の図形問題で「角度」が出たら[[円周角の定理]]・[[接弦定理]]、「線分の積」が出たら[[方べきの定理]]へ一発変換せよ。',
+      triggers: [
+        { label: '円周角と中心角 (2θ : θ)', params: { mode: 0, arc: 45, pos: 15 } },
+        { label: '接弦定理 (接線と弦＝内対角)', params: { mode: 1, arc: 55, pos: 10 } },
+        { label: '方べきの定理 (PA·PB = PT²)', params: { mode: 2, arc: 45, pos: 20 } }
+      ],
+      steps: [
+        '円に接する直線があれば、まず接点 T で「接弦定理（角）」か「PT² = PA·PB（長さ）」を疑う。',
+        '同じ弧に対する円周角に同じ印をつけ、隠れた相似三角形を見つける。',
+        '方べきの定理を使うときは、必ず「定点 P から円周上の2点までの距離 PA と PB」の積になっているか確認する。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[円周角の定理]]', text: '同じ弧に対する円周角はすべて等しく、中心角のちょうど半分（直径なら 90°）。' },
+        { sym: '[[接弦定理]]', text: '接線と接点を通る弦がつくる角は、その内部にある弧に対する円周角に等しい。' },
+        { sym: '[[方べきの定理]]', text: '定点 P を通る 2 直線が円と交わるとき PA·PB = PC·PD。一方が接線なら PA·PB = PT²。' }
+      ],
+      essence: '方べきの定理は暗記公式ではなく、円周角の定理や接弦定理から生まれる相似三角形 △ PAT ∽ △ PTB の辺の比 PA : PT = PT : PB を掛け算に直しただけの統一法則です。',
+      proof: {
+        title: '図解証明：接弦定理 → 相似 → 方べきの定理',
+        svg: '<svg viewBox="0 0 320 130" class="proof-svg"><circle cx="205" cy="65" r="44" fill="none" stroke="#181A1F" stroke-width="1.6"/><line x1="35" y1="65" x2="188" y2="24" stroke="#D64527" stroke-width="2" data-hl="tan"/><line x1="35" y1="65" x2="246" y2="79" stroke="#0B7A9E" stroke-width="2" data-hl="sec"/><text x="22" y="70" font-size="11">P</text><text x="188" y="18" font-size="11" fill="#D64527">T</text><text x="155" y="88" font-size="11" fill="#0B7A9E">A</text><text x="252" y="84" font-size="11" fill="#0B7A9E">B</text><text x="46" y="114" font-size="11" fill="#B87B18" data-hl="pow">PA · PB = PT² = d² − R²</text></svg>',
+        steps: [
+          { label: '1. 接弦定理で角が等しい', hl: 'tan', math: '∠ PTA = ∠ PBT', note: '接線 PT と弦 TA のなす角は弧 TA の円周角に等しい。' },
+          { label: '2. 2角相等で相似確定', hl: 'sec', math: '△ PAT ∽ △ PTB', note: '∠P 共通＋接弦定理の角で相似。' },
+          { label: '3. 辺の比から方べきの定理', hl: 'pow', math: 'PA : PT = PT : PB \\iff PA \\cdot PB = PT^2', note: '三平方より PT² = d² − R² とも一致。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× PA · AB = PT² と弦の長さ AB を掛けてしまう', ok: '○ 必ず定点 P からの距離 PA × PB（= PA(PA+AB)）を使う。' },
+        { ng: '× 接弦定理で角の「外側」の弧の円周角と取り違える', ok: '○ 接線と弦が挟み込む「内側」の弧を見込む円周角と等しい。' }
+      ],
+      apply: [
+        { title: '接弦定理を動点で体感', desc: '動点 φ を動かしても内対角が常に接弦角 θ と一致し続けることを確認。', action: '接弦モードで実験', params: { mode: 1, arc: 55, pos: 10 } },
+        { title: '方べきの定理 PA·PB = PT²', desc: '割線の角度 θ を変えても PA×PB が常に PT² とピタッと一致することを数値で確認。', action: '方べきモードで実験', params: { mode: 2, arc: 45, pos: 20 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数A・図形',
+        q: '円の外部の点 P から接線 PT と割線 PAB を引き、PA = 4, AB = 5 のとき、接線の長さ PT はいくらか？',
+        choices: ['2√5', '6', '9', '3'],
+        ans: 1,
+        exp: 'PB = PA + AB = 9。方べきの定理 PT² = PA·PB = 4×9 = 36 より PT = 6。',
+        payload: { moduleId: 'circle_theorems', params: { mode: 2, arc: 45, pos: 0 } }
+      },
+      {
+        cat: '高数A・図形',
+        q: '中心角が 110° の弧 AB に対する円周角 θ と、A における接線と弦 AB のなす角の組は？',
+        choices: ['55° と 55°', '110° と 55°', '55° と 110°', '70° と 70°'],
+        ans: 0,
+        exp: '円周角は中心角の半分で 55°、接弦定理より接線と弦のなす角も同じく 55°。',
+        payload: { moduleId: 'circle_theorems', params: { mode: 1, arc: 55, pos: 0 } }
+      }
+    ]
+  });
+
+  /* 10. 代表値と箱ひげ図 */
+  R.registerDoc('boxplot_stats', {
+    guide: {
+      pattern: 'ヒストグラムと[[箱ひげ図]]の対応や、[[外れ値]]が[[中央値と平均値]]・[[四分位範囲（IQR）]]に与える影響を一発比較せよ。',
+      triggers: [
+        { label: '右端に極端な外れ値（平均だけ動く）', params: { out: 100, spread: 8, skew: 0 } },
+        { label: '外れ値なし（平均≒中央値）', params: { out: 45, spread: 8, skew: 0 } },
+        { label: '散らばり大（箱が長くなる）', params: { out: 50, spread: 16, skew: 0 } }
+      ],
+      steps: [
+        '箱ひげ図の 5 数要約（最小・Q₁・中央値 Q₂・Q₃・最大）がデータを 25% ずつ 4 区間に分けていることを確認する。',
+        '箱の長さ（IQR = Q₃ − Q₁）はデータ数ではなく「中央 50% の散らばり」を表す。',
+        '右側に長い裾や外れ値がある分布では「中央値 ＜ 平均値」となる。'
+      ]
+    },
+    lesson: {
+      basics: [
+        { sym: '[[中央値と平均値]]', text: '平均値は全データの総和÷個数で外れ値に弱く、中央値は順位の真ん中なので外れ値に強い。' },
+        { sym: '[[四分位数]] Q₁, Q₂, Q₃', text: 'データを小さい順に 4 等分する 25%・50%・75% の区切り値。' },
+        { sym: '[[四分位範囲（IQR）]]', text: 'IQR = Q₃ − Q₁（箱の長さ）。範囲（最大−最小）と違い外れ値に影響されにくい。' }
+      ],
+      essence: '箱ひげ図はヒストグラムの「面積 25% ごとの区切り」を上から押しつぶした設計図です。箱が短い場所ほどデータがギュッと密集（ヒストグラムの山が高い）しており、外れ値 1 個を動かすと赤い平均線だけが引っ張られ、シアンの箱と中央値はびくともしません。',
+      proof: {
+        title: '図解証明：五数要約の 25% 分割と外れ値への頑健性',
+        svg: '<svg viewBox="0 0 320 120" class="proof-svg"><line x1="30" y1="62" x2="290" y2="62" stroke="#181A1F" stroke-width="2"/><rect x="85" y="44" width="110" height="36" fill="#B87B1822" stroke="#B87B18" stroke-width="2" data-hl="iqr"/><line x1="130" y1="44" x2="130" y2="80" stroke="#0B7A9E" stroke-width="2.6" data-hl="med"/><line x1="168" y1="26" x2="168" y2="94" stroke="#D64527" stroke-width="2" stroke-dasharray="4 2" data-hl="mean"/><circle cx="290" cy="62" r="5" fill="#D64527" data-hl="mean"/><text x="112" y="34" font-size="10" fill="#0B7A9E">中央値</text><text x="172" y="34" font-size="10" fill="#D64527">平均値→</text><text x="108" y="98" font-size="10" fill="#B87B18">IQR (中央50%)</text></svg>',
+        steps: [
+          { label: '1. 箱の中に中央 50%', hl: 'iqr', math: 'IQR = Q_3 - Q_1', note: '4区間すべてにデータの約 25% ずつが入る。' },
+          { label: '2. 中央値は順位で決まる', hl: 'med', math: 'Q_2 = 順位の中央', note: '最大値が 90 から 1000 になっても中央値は動かない。' },
+          { label: '3. 平均値だけ外れ値に反応', hl: 'mean', math: '\\bar{x} = \\frac{1}{n}\\sum x_i', note: '外れ値が 1 点ある側へ平均値が大きく引っ張られる。' }
+        ]
+      },
+      pitfalls: [
+        { ng: '× 箱が長いクラスほど人数が多いと読み違える', ok: '○ どの箱も中央 50% のデータを含む。箱が長いのは散らばりが大きいだけ。' },
+        { ng: '× 箱ひげ図だけで正確な平均値を読み取れると思う', ok: '○ 標準の箱ひげ図に表示されるのは中央値 Q₂ であり、平均値は別途 × 印がない限り確定しない。' }
+      ],
+      apply: [
+        { title: '外れ値 100 で平均値を引っ張る', desc: '外れ値を 100 へ動かすと赤い平均線だけが右へズレ、箱と中央値は動かない。', action: '外れ値 100 で実験', params: { out: 100, spread: 8, skew: 0 } },
+        { title: '外れ値なしで平均≒中央値を確認', desc: '外れ値を 45 へ戻すと平均線と中央値線がほぼ重なる。', action: '外れ値なしで実験', params: { out: 45, spread: 8, skew: 0 } }
+      ]
+    },
+    quizzes: [
+      {
+        cat: '高数I・データ',
+        q: '箱ひげ図で「箱（Q₁〜Q₃）」が極端に長いクラスと短いクラスを比較したとき、正しい解釈はどれか？',
+        choices: ['箱が長い方が人数が多い', '箱が長い方が中央50%の散らばり（IQR）が大きい', '箱が長い方が平均点が必ず高い', '箱が短い方が最大値が必ず小さい'],
+        ans: 1,
+        exp: '箱の中には常に全体の約 50% のデータが入るため、箱の長さは中央 50% の散らばり（IQR）を表す。',
+        payload: { moduleId: 'boxplot_stats', params: { out: 50, spread: 16, skew: 0 } }
+      },
+      {
+        cat: '高数I・データ',
+        q: '右端（大きい側）に極端な外れ値が 1 個混ざったとき、最も大きく値が変化する指標はどれか？',
+        choices: ['中央値 Q₂', '四分位範囲 IQR', '平均値', '第1四分位数 Q₁'],
+        ans: 2,
+        exp: '中央値や四分位数は順位で決まるため外れ値に強いが、平均値は全データの総和を割るため外れ値に大きく引っ張られる。',
+        payload: { moduleId: 'boxplot_stats', params: { out: 100, spread: 6, skew: 0 } }
       }
     ]
   });

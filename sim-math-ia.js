@@ -763,4 +763,362 @@ R.registerSim({
     }
   });
 
+  /* =========================================================
+     8. 三角形の五心とオイラー線（一発比較）
+     ========================================================= */
+  R.registerSim({
+    id: 'tri_five_centers',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数A・図形の性質',
+    tag: '高数A',
+    title: '三角形の五心とオイラー線（一発比較）',
+    subtitle: '重心G・外心O・内心I・垂心H・傍心I_A の位置と OG:GH=1:2 を一発比較',
+    hint: '頂点Aを左右へ動かすと鈍角で O・H が外へ飛び出し、正三角形で 4 心が 1 点に一致',
+    tags: ['#五心', '#オイラー線', '#外心内心'],
+    view3d: true,
+    params: [
+      { key: 'ax', label: '頂点A x', min: -3.2, max: 3.2, step: 0.1, def: 0.8, unit: '', color: 'vermilion' },
+      { key: 'ay', label: '頂点A y', min: 1.0, max: 3.8, step: 0.1, def: 2.8, unit: '', color: 'cyan' },
+      { key: 'ex', label: '傍心表示(0/1)', min: 0, max: 1, step: 1, def: 1, unit: '', color: 'amber' }
+    ],
+    snaps: { ax: [-2.8, 0.0, 2.8], ay: [1.5, 2.8], ex: [0, 1] },
+    equation: function (p, ak) {
+      const A = { x: p.ax, y: p.ay }, B = { x: -2.4, y: -1.4 }, C = { x: 2.4, y: -1.4 };
+      const a = Math.hypot(B.x - C.x, B.y - C.y);
+      const b = Math.hypot(C.x - A.x, C.y - A.y);
+      const c = Math.hypot(A.x - B.x, A.y - B.y);
+      const cosA = (b * b + c * c - a * a) / (2 * b * c);
+      const cosB = (c * c + a * a - b * b) / (2 * c * a);
+      const cosC = (a * a + b * b - c * c) / (2 * a * b);
+      const kind = (cosA < -0.02 || cosB < -0.02 || cosC < -0.02) ? '鈍角（O,Hが外部）' : (Math.abs(cosA) < 0.03 || Math.abs(cosB) < 0.03 || Math.abs(cosC) < 0.03) ? '直角' : '鋭角（O,Hが内部）';
+      return 'A(' + hl('ax', fmtNum(p.ax, 1), ak, 'vermilion') + ', ' + hl('ay', fmtNum(p.ay, 1), ak, 'cyan') + ')　O-G-H一直線(1:2)｜' + kind;
+    },
+    critical: function (p) {
+      const A = { x: p.ax, y: p.ay }, B = { x: -2.4, y: -1.4 }, C = { x: 2.4, y: -1.4 };
+      const a = Math.hypot(B.x - C.x, B.y - C.y);
+      const b = Math.hypot(C.x - A.x, C.y - A.y);
+      const c = Math.hypot(A.x - B.x, A.y - B.y);
+      if (Math.abs(a - b) < 0.18 && Math.abs(b - c) < 0.18) return '正三角形：G=O=I=H が1点に一致！';
+      if (Math.abs(p.ax) < 0.12) return '二等辺三角形：I もオイラー線上に乗る';
+      return null;
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) * 0.105, 0.5, 0.56);
+      ctx.save();
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-4, 4], [-3, 4], [-2, 2], ['x', 'y', 'z'], pal);
+
+      const A = { x: p.ax, y: p.ay }, B = { x: -2.4, y: -1.4 }, C = { x: 2.4, y: -1.4 };
+      const a = Math.hypot(B.x - C.x, B.y - C.y);
+      const b = Math.hypot(C.x - A.x, C.y - A.y);
+      const c = Math.hypot(A.x - B.x, A.y - B.y);
+      const perim = a + b + c;
+      const area = 0.5 * Math.abs((B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y));
+
+      const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+      const I = { x: (a * A.x + b * B.x + c * C.x) / perim, y: (a * A.y + b * B.y + c * C.y) / perim };
+      const rIn = (2 * area) / perim;
+      const D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+      const dSafe = Math.abs(D) < 1e-4 ? 1e-4 : D;
+      const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
+      const O = {
+        x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / dSafe,
+        y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / dSafe
+      };
+      const Rcirc = Math.hypot(A.x - O.x, A.y - O.y);
+      const Hpt = { x: A.x + B.x + C.x - 2 * O.x, y: A.y + B.y + C.y - 2 * O.y };
+      const denEx = Math.max(0.2, -a + b + c);
+      const IA = { x: (-a * A.x + b * B.x + c * C.x) / denEx, y: (-a * A.y + b * B.y + c * C.y) / denEx };
+      const rEx = (2 * area) / denEx;
+
+      function drawCircleWorld(cx, cy, rad, z, stroke, dash) {
+        ctx.save(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.3;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const th = (i / 64) * Math.PI * 2;
+          const pt = proj.project(cx + rad * Math.cos(th), cy + rad * Math.sin(th), z);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke(); ctx.restore();
+      }
+
+      if (Rcirc < 9) drawCircleWorld(O.x, O.y, Rcirc, 0, 'rgba(11,122,158,0.38)', [4, 4]);
+      drawCircleWorld(I.x, I.y, rIn, is3D ? 0.15 : 0, pal.amber, null);
+      if (p.ex >= 1 && rEx < 6.5) drawCircleWorld(IA.x, IA.y, rEx, 0, 'rgba(142,68,173,0.45)', [3, 3]);
+
+      const pA = proj.project(A.x, A.y, 0), pB = proj.project(B.x, B.y, 0), pC = proj.project(C.x, C.y, 0);
+      ctx.fillStyle = 'rgba(11,122,158,0.07)';
+      ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pC.x, pC.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.0; ctx.stroke();
+
+      const dxE = Hpt.x - O.x, dyE = Hpt.y - O.y;
+      if (Math.hypot(dxE, dyE) > 0.08) {
+        const e1 = proj.project(O.x - dxE * 0.35, O.y - dyE * 0.35, is3D ? 0.35 : 0);
+        const e2 = proj.project(Hpt.x + dxE * 0.35, Hpt.y + dyE * 0.35, is3D ? 0.35 : 0);
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.0; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(e1.x, e1.y); ctx.lineTo(e2.x, e2.y); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.ink;
+      ctx.fillText('A', pA.x - 4, pA.y - 9);
+      ctx.fillText('B', pB.x - 14, pB.y + 12);
+      ctx.fillText('C', pC.x + 6, pC.y + 12);
+
+      const pts = [
+        { pt: O, label: 'O 外心', col: pal.cyan, z: is3D ? 0.35 : 0 },
+        { pt: G, label: 'G 重心', col: pal.vermilion, z: is3D ? 0.35 : 0 },
+        { pt: Hpt, label: 'H 垂心', col: '#2E7D32', z: is3D ? 0.35 : 0 },
+        { pt: I, label: 'I 内心', col: pal.amber, z: is3D ? 0.15 : 0 }
+      ];
+      if (p.ex >= 1) pts.push({ pt: IA, label: 'I_A 傍心', col: '#8E44AD', z: 0 });
+      pts.forEach(function (item) {
+        const sp = proj.project(item.pt.x, item.pt.y, item.z);
+        ctx.fillStyle = item.col;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.fillStyle = item.col;
+        ctx.fillText(item.label, sp.x + 7, sp.y - 4);
+      });
+
+      ctx.fillStyle = pal.inkMuted;
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      const og = Math.hypot(G.x - O.x, G.y - O.y), gh = Math.hypot(Hpt.x - G.x, Hpt.y - G.y);
+      ctx.fillText('OG=' + og.toFixed(2) + '  GH=' + gh.toFixed(2) + ' (1:2)  R=' + Rcirc.toFixed(2) + '  r=' + rIn.toFixed(2), 12, 18);
+      ctx.restore();
+    }
+  });
+
+  /* =========================================================
+     9. 円の定理 一発統合（円周角・接弦・方べき）
+     ========================================================= */
+  R.registerSim({
+    id: 'circle_theorems',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数A・図形の性質',
+    tag: '高数A',
+    title: '円の定理 一発統合（円周角・接弦・方べき）',
+    subtitle: '中心角 2θ・円周角 θ・接弦角 θ と PA·PB = PT² を1盤面比較',
+    hint: 'モード 0(円周角) / 1(接弦定理) / 2(方べきの定理) を切り替えて不変量を確認',
+    tags: ['#円周角', '#接弦定理', '#方べきの定理'],
+    view3d: true,
+    params: [
+      { key: 'mode', label: 'モード(0周/1接/2方)', min: 0, max: 2, step: 1, def: 0, unit: '', color: 'vermilion' },
+      { key: 'arc', label: '弧の角 θ', min: 25, max: 75, step: 5, def: 45, unit: '°', color: 'cyan' },
+      { key: 'pos', label: '動点角 φ', min: -50, max: 50, step: 5, def: 15, unit: '°', color: 'amber' }
+    ],
+    snaps: { mode: [0, 1, 2], arc: [30, 45, 60], pos: [-30, 0, 30] },
+    equation: function (p, ak) {
+      if (p.mode < 0.5) return '円周角 θ = ' + hl('arc', fmtNum(p.arc, 0) + '°', ak, 'cyan') + ' ｜ 中心角 2θ = ' + fmtNum(2 * p.arc, 0) + '°（φ不変）';
+      if (p.mode < 1.5) return '接弦定理：接線と弦の角 = 円周角 θ = ' + hl('arc', fmtNum(p.arc, 0) + '°', ak, 'cyan');
+      const d = 3.2 + (p.pos / 50) * 1.1;
+      const pow = d * d - 2.2 * 2.2;
+      return '方べきの定理：PA·PB = PT² = d² - R² = ' + fmtNum(pow, 2);
+    },
+    critical: function (p) {
+      if (p.mode < 1.5 && Math.abs(p.arc - 45) < 1) return '中心角 90° ⇔ 円周角・接弦角 45°';
+      return null;
+    },
+    draw: function (ctx, W, H, p, pal) {
+      const is3D = S.cam.mode === '3d';
+      const proj = S.makeProjector(W, H, Math.min(W, H) * 0.115, 0.54, 0.52);
+      ctx.save();
+      if (is3D) S.drawSpaceAxes3D(ctx, proj, [-4, 4], [-3, 3], [-2, 2], ['x', 'y', 'z'], pal);
+
+      const R = 2.2;
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) {
+        const th = (i / 72) * Math.PI * 2;
+        const pt = proj.project(R * Math.cos(th), R * Math.sin(th), 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      const O = proj.project(0, 0, 0);
+      ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.arc(O.x, O.y, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      const deg = Math.PI / 180;
+      if (p.mode < 0.5) {
+        const aA = (-90 - p.arc) * deg, aB = (-90 + p.arc) * deg, aP = (90 + p.pos) * deg;
+        const A = proj.project(R * Math.cos(aA), R * Math.sin(aA), 0);
+        const B = proj.project(R * Math.cos(aB), R * Math.sin(aB), 0);
+        const P = proj.project(R * Math.cos(aP), R * Math.sin(aP), is3D ? 0.25 : 0);
+
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const t = aA + (aB - aA) * (i / 24);
+          const pt = proj.project(R * Math.cos(t), R * Math.sin(t), 0);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(O.x, O.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(P.x, P.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.amber; ctx.fillText('2θ=' + (2 * p.arc).toFixed(0) + '°', O.x + 8, O.y + 4);
+        ctx.fillStyle = pal.cyan; ctx.fillText('P (θ=' + p.arc.toFixed(0) + '°)', P.x + 8, P.y - 6);
+        ctx.fillStyle = pal.ink; ctx.fillText('A', A.x - 14, A.y + 12); ctx.fillText('B', B.x + 6, B.y + 12);
+      } else if (p.mode < 1.5) {
+        const aB = (-90 + 2 * p.arc) * deg, aC = (120 + p.pos * 0.6) * deg;
+        const T = proj.project(0, -R, 0);
+        const B = proj.project(R * Math.cos(aB), R * Math.sin(aB), 0);
+        const C = proj.project(R * Math.cos(aC), R * Math.sin(aC), 0);
+        const tL = proj.project(-3.4, -R, 0), tR = proj.project(3.4, -R, 0);
+
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(tL.x, tL.y); ctx.lineTo(tR.x, tR.y); ctx.stroke();
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(T.x, T.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.closePath(); ctx.stroke();
+
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.vermilion; ctx.fillText('接弦角 θ=' + p.arc.toFixed(0) + '°', T.x + 16, T.y - 8);
+        ctx.fillStyle = pal.cyan; ctx.fillText('内対角 θ=' + p.arc.toFixed(0) + '°', C.x - 18, C.y - 10);
+        ctx.fillStyle = pal.ink; ctx.fillText('T(接点)', T.x - 16, T.y + 16); ctx.fillText('B', B.x + 8, B.y);
+      } else {
+        const d = 3.2 + (p.pos / 50) * 1.1;
+        const Px = -d, Py = 0;
+        const ptLen = Math.sqrt(d * d - R * R);
+        const thT = Math.acos(R / d);
+        const Tx = -R * Math.cos(thT), Ty = R * Math.sin(thT);
+        const alpha = (p.arc - 45) * 0.45 * deg - 0.12;
+        const ux = Math.cos(alpha), uy = Math.sin(alpha);
+        const disc = Math.max(0.01, (d * ux) * (d * ux) - (d * d - R * R));
+        const t1 = d * ux - Math.sqrt(disc), t2 = d * ux + Math.sqrt(disc);
+        const pP = proj.project(Px, Py, 0), pT = proj.project(Tx, Ty, 0);
+        const pA = proj.project(Px + t1 * ux, Py + t1 * uy, 0), pB = proj.project(Px + t2 * ux, Py + t2 * uy, 0);
+
+        ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(pP.x, pP.y); ctx.lineTo(pT.x, pT.y); ctx.stroke();
+        ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(pP.x, pP.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+
+        [pP, pT, pA, pB].forEach(function (pt, idx) {
+          ctx.fillStyle = idx === 1 ? pal.vermilion : pal.cyan;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.ink;
+        ctx.fillText('P', pP.x - 12, pP.y + 4);
+        ctx.fillText('T (PT=' + ptLen.toFixed(2) + ')', pT.x - 8, pT.y - 10);
+        ctx.fillText('A', pA.x - 6, pA.y + 14);
+        ctx.fillText('B', pB.x + 6, pB.y + 12);
+        ctx.fillStyle = pal.amber;
+        ctx.fillText('PA=' + t1.toFixed(2) + ' × PB=' + t2.toFixed(2) + ' = ' + (t1 * t2).toFixed(2) + ' = PT²', 12, 18);
+      }
+      ctx.restore();
+    }
+  });
+
+  /* =========================================================
+     10. 代表値（平均・中央・最頻）と箱ひげ図
+     ========================================================= */
+  R.registerSim({
+    id: 'boxplot_stats',
+    subject: 'hs-math',
+    subjectLabel: '高校数学',
+    field: '数I・データの分析',
+    tag: '高数I',
+    title: '代表値（平均・中央・最頻）と箱ひげ図',
+    subtitle: 'ヒストグラムと箱ひげ図を上下連動表示し、外れ値への強さを一発比較',
+    hint: '外れ値を右端へ振ると平均値（朱）だけが動き、中央値（シアン）と箱はほぼ不変',
+    tags: ['#箱ひげ図', '#四分位数', '#外れ値'],
+    view3d: false,
+    params: [
+      { key: 'out', label: '外れ値の位置', min: 5, max: 100, step: 5, def: 90, unit: '', color: 'vermilion' },
+      { key: 'spread', label: '標準の散らばり', min: 4, max: 18, step: 2, def: 8, unit: '', color: 'cyan' },
+      { key: 'skew', label: '分布の偏り', min: -12, max: 12, step: 3, def: 0, unit: '', color: 'amber' }
+    ],
+    snaps: { out: [45, 90, 100], spread: [6, 8, 16], skew: [-9, 0, 9] },
+    equation: function (p, ak) {
+      const base = [-1.4, -1.0, -0.7, -0.5, -0.3, -0.1, 0, 0, 0.2, 0.4, 0.7, 1.0, 1.3];
+      const vals = base.map(function (z) { return Math.max(0, Math.min(100, 45 + p.skew + z * p.spread)); });
+      vals.push(p.out);
+      vals.sort(function (a, b) { return a - b; });
+      const mean = vals.reduce(function (s, v) { return s + v; }, 0) / vals.length;
+      const med = (vals[6] + vals[7]) / 2;
+      const iqr = vals[10] - vals[3];
+      return '外れ値=' + hl('out', fmtNum(p.out, 0), ak, 'vermilion') + ' ｜ 平均=' + fmtNum(mean, 1) + ' ・ 中央値=' + fmtNum(med, 1) + ' ・ IQR=' + fmtNum(iqr, 1);
+    },
+    critical: function (p) {
+      if (Math.abs(p.out - (45 + p.skew)) > 35) return '外れ値発生：平均値だけが大きく引っ張られる！';
+      return null;
+    },
+    draw: function (ctx, W, H, p, pal) {
+      ctx.save();
+      const padL = 36, padR = 24, plotW = W - padL - padR;
+      function xOf(v) { return padL + (v / 100) * plotW; }
+
+      const base = [-1.4, -1.0, -0.7, -0.5, -0.3, -0.1, 0, 0, 0.2, 0.4, 0.7, 1.0, 1.3];
+      const vals = base.map(function (z) { return Math.max(2, Math.min(98, 45 + p.skew + z * p.spread)); });
+      vals.push(p.out);
+      const sorted = vals.slice().sort(function (a, b) { return a - b; });
+      const n = sorted.length;
+      const mean = sorted.reduce(function (s, v) { return s + v; }, 0) / n;
+      const med = (sorted[6] + sorted[7]) / 2;
+      const q1 = sorted[3], q3 = sorted[10], vmin = sorted[0], vmax = sorted[n - 1];
+      const iqr = q3 - q1;
+
+      const axisY = H - 30;
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      for (let v = 0; v <= 100; v += 10) {
+        const x = xOf(v);
+        ctx.beginPath(); ctx.moveTo(x, 26); ctx.lineTo(x, axisY); ctx.stroke();
+        ctx.fillStyle = pal.inkMuted; ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillText(String(v), x - 6, axisY + 14);
+      }
+
+      const bins = new Array(10).fill(0);
+      sorted.forEach(function (v) { bins[Math.min(9, Math.floor(v / 10))]++; });
+      const histBase = H * 0.50, maxH = H * 0.34, maxB = Math.max(4, Math.max.apply(null, bins));
+      bins.forEach(function (cnt, i) {
+        if (cnt <= 0) return;
+        const bx = xOf(i * 10) + 2, bw = (plotW / 10) - 4, bh = (cnt / maxB) * maxH;
+        ctx.fillStyle = 'rgba(11,122,158,0.22)'; ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.2;
+        ctx.fillRect(bx, histBase - bh, bw, bh); ctx.strokeRect(bx, histBase - bh, bw, bh);
+      });
+
+      sorted.forEach(function (v, idx) {
+        const isOut = Math.abs(v - p.out) < 1e-6 && idx === (p.out >= med ? n - 1 : 0);
+        ctx.fillStyle = isOut ? pal.vermilion : pal.ink;
+        ctx.beginPath(); ctx.arc(xOf(v), histBase + 10, isOut ? 5 : 3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const boxY = H * 0.72, boxH = 26;
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(xOf(vmin), boxY); ctx.lineTo(xOf(q1), boxY);
+      ctx.moveTo(xOf(q3), boxY); ctx.lineTo(xOf(vmax), boxY);
+      ctx.moveTo(xOf(vmin), boxY - 8); ctx.lineTo(xOf(vmin), boxY + 8);
+      ctx.moveTo(xOf(vmax), boxY - 8); ctx.lineTo(xOf(vmax), boxY + 8);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(184,123,24,0.18)';
+      ctx.fillRect(xOf(q1), boxY - boxH / 2, Math.max(2, xOf(q3) - xOf(q1)), boxH);
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 2.2;
+      ctx.strokeRect(xOf(q1), boxY - boxH / 2, Math.max(2, xOf(q3) - xOf(q1)), boxH);
+
+      ctx.strokeStyle = pal.cyan; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(xOf(med), 30); ctx.lineTo(xOf(med), boxY + boxH / 2 + 6); ctx.stroke();
+      ctx.strokeStyle = pal.vermilion; ctx.lineWidth = 2.2; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(xOf(mean), 30); ctx.lineTo(xOf(mean), boxY + boxH / 2 + 6); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = pal.cyan; ctx.fillText('中央値 ' + med.toFixed(1), xOf(med) - 24, 22);
+      ctx.fillStyle = pal.vermilion; ctx.fillText('平均 ' + mean.toFixed(1), xOf(mean) + 4, 38);
+      ctx.fillStyle = pal.amber; ctx.fillText('IQR=' + iqr.toFixed(1) + ' (中央50%)', xOf(q1), boxY + boxH / 2 + 16);
+      ctx.restore();
+    }
+  });
+
 })(window);

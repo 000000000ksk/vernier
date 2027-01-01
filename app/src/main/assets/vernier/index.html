@@ -89,6 +89,8 @@
       </div>
     </section>
 
+    <div id="paneSplitter" class="pane-splitter" role="separator" aria-orientation="horizontal" aria-label="盤面とパネルの境界をドラッグで調整（ダブルタップで標準復帰）" tabindex="0"><span class="splitter-grip" aria-hidden="true"></span></div>
+
     <aside class="control-pane" aria-label="副尺・定石・解説パネル">
       <nav class="pane-tabs" role="tablist">
         <button type="button" class="pane-tab is-active" data-tab="dial" role="tab" aria-selected="true">
@@ -177,6 +179,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               <span>図解証明・基礎〜応用ページを開く</span>
             </button>
+            <button type="button" id="btnGuideModQuiz" class="mod-quiz-cta" data-open-mod-quiz="1">この単元のクイズを解く →</button>
           </div>
         </section>
 
@@ -191,7 +194,7 @@
   <div id="catalogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div id="catalogModalTitle" class="modal-title">単元カタログ / 用語辞典（60単元・100語）</div>
+        <div id="catalogModalTitle" class="modal-title">単元カタログ / 用語辞典（66単元・148語）</div>
         <button type="button" id="btnCloseCatalog" class="modal-close" aria-label="閉じる">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -293,13 +296,14 @@
   <div id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div id="quizModalTitle" class="modal-title">逆引きクイズ（全150問）</div>
+        <div id="quizModalTitle" class="modal-title">逆引きクイズ（全198問）</div>
         <button type="button" id="btnCloseQuiz" class="modal-close" aria-label="閉じる">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="quiz-filter-tabs" role="tablist" aria-label="出題分野フィルタ">
         <button type="button" class="quiz-filter-btn is-active" data-qfilter="all">すべて</button>
+        <button type="button" class="quiz-filter-btn" data-qfilter="current">この単元 (0)</button>
         <button type="button" class="quiz-filter-btn" data-qfilter="hs-math">高校数学</button>
         <button type="button" class="quiz-filter-btn" data-qfilter="hs-phys">高校物理</button>
         <button type="button" class="quiz-filter-btn" data-qfilter="uni">大学・自由</button>
@@ -307,7 +311,7 @@
         <button type="button" class="quiz-filter-btn" data-qfilter="wrong">苦手 (0)</button>
       </div>
       <div class="modal-body">
-        <div class="quiz-meta-row"><div id="quizMeta" class="quiz-meta"></div><button type="button" id="btnQuizShuffle" class="cat-quick-tag">シャッフル</button></div>
+        <div class="quiz-meta-row"><div id="quizMeta" class="quiz-meta"></div><button type="button" id="btnQuizShuffle" class="cat-quick-tag">シャッフル / 最初から</button></div>
         <div id="quizQuestion" class="quiz-q"></div>
         <div id="quizChoices" class="quiz-choices"></div>
         <div id="quizFeedback" class="quiz-feedback" style="display:none;"></div>
@@ -355,6 +359,7 @@
   <script defer src="quiz-bank-extra.js"></script>
   <script defer src="scanner.js"></script>
   <script defer src="missions-templates.js"></script>
+  <script defer src="foundations.js"></script>
   <script defer src="app.js"></script>
 </body>
 </html>
